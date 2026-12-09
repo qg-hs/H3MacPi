@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-Hans" data-alt-href="../gguf.html">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>使用 GGUF（量化）模型 — H3MacPi</title>
+  <meta name="description" content="如何在 H3MacPi 中下载或导入量化模型（GGUF），并用它替代官方模型（约 134 GiB）：约 35–45 GB。来源选择、支持的格式、已检查的组合、删除与磁盘空间。">
+  <link rel="canonical" href="https://qg-hs.github.io/H3MacPi/zh-Hans/gguf.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/">
+  <link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/">
+  <link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="zh_HK">
+  <meta property="og:site_name" content="H3MacPi">
+  <meta property="og:title" content="使用 GGUF（量化）模型 — H3MacPi">
+  <meta property="og:description" content="下载或导入量化模型（GGUF），用它替代官方模型，只需约 35–45 GB。">
+  <meta property="og:url" content="https://qg-hs.github.io/H3MacPi/zh-Hans/gguf.html">
+  <meta property="og:image" content="https://qg-hs.github.io/H3MacPi/assets/images/og-image-en.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3MacPi</a>
+      <nav class="site-nav" aria-label="站内">
+        <ul>
+          <li><a href="./#examples">生成示例</a></li>
+          <li><a href="./#requirements">运行要求</a></li>
+          <li><a href="getting-started.html">入门</a></li>
+          <li><a href="guide.html">使用指南</a></li>
+          <li><a href="image.html">图像</a></li>
+          <li><a href="gguf.html" aria-current="page">GGUF</a></li>
+          <li><a href="faq.html">故障排查</a></li>
+          <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+          <li class="lang-switch"><a href="../en/" hreflang="en" lang="en">English</a> <a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <h1>使用 GGUF（量化）模型</h1>
+      <p class="lead">从 H3MacPi v0.6.0 起，量化模型（GGUF）可以替代官方模型（仅 FL2VA 就约 134 GiB，用于从文本和首帧图像生成）。使用推荐文件时，需要下载和存储的量降到约 45 GB，最小约 35 GB。</p>
+      <nav class="toc" aria-label="本页内容">
+        <p>本页内容</p>
+        <ol>
+          <li><a href="#parts">哪些部分有 GGUF、哪些没有</a></li>
+          <li><a href="#wizard">使用下载向导进行设置（推荐）</a></li>
+          <li><a href="#source">更改来源</a></li>
+          <li><a href="#import">导入已有的 GGUF 文件</a></li>
+          <li><a href="#after">导入之后</a></li>
+          <li><a href="#formats">来源与支持的格式</a></li>
+          <li><a href="#checked">已检查的组合</a></li>
+          <li><a href="#hyperflow">HyperFlow H3 Flash（实验性）</a></li>
+          <li><a href="#delete">删除模型与磁盘空间</a></li>
+          <li><a href="#license">许可</a></li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="section section-narrow" id="parts" aria-labelledby="parts-title">
+      <h2 id="parts-title">哪些部分有 GGUF、哪些没有</h2>
+      <p>MiniMax H3 模型由多个部分组成。只有权重较大的部分以 GGUF 发布，其余部分来自官方模型。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">部分</th><th scope="col">来源</th><th scope="col">典型大小</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">DiT（FL2VA）<br><span class="small muted">从文本、首帧和末帧图像生成</span></th><td>GGUF</td><td>Q8_0 为 21.4 GB，Q4_K 为 11.4 GB</td></tr>
+            <tr><th scope="row">DiT（Ref2VA）<br><span class="small muted">从参考图像、视频、音频生成</span></th><td>GGUF（可选）</td><td>与 FL2VA 大致相同</td></tr>
+            <tr><th scope="row">文本编码器</th><td>GGUF</td><td>H3 专用的 Q4_K_M 为 18.2 GB，Qwen 的 Q8_0 为 34.8 GB</td></tr>
+            <tr><th scope="row">视觉部分（mmproj）</th><td>GGUF（文本编码器文件已包含时不需要）</td><td>F16 为 1.2 GB</td></tr>
+            <tr><th scope="row">Tokenizer 与配置</th><td>官方模型（无 GGUF）</td><td>数十 MB</td></tr>
+            <tr><th scope="row">视频与音频 VAE</th><td>官方模型，或 unsloth 的 safetensors（无 GGUF）</td><td>官方 11 GB，unsloth 5.9 GB</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">Tokenizer 只是几 MB 的词表，不是权重，因此没有它的 GGUF。VAE 也没有以 GGUF 发布，但 unsloth 和 Comfy-Org 将其作为单个 safetensors 文件发布（视频 VAE 为 FP16，体积减半），H3MacPi 也能读取。</p>
+    </section>
+
+    <section class="section section-narrow" id="wizard" aria-labelledby="wizard-title">
+      <h2 id="wizard-title">使用下载向导进行设置（推荐）</h2>
+      <div class="warn">
+        <p><strong>下载前请检查许可。</strong>MiniMax H3 模型（官方模型以及 unsloth 等的 GGUF 转换版本）遵循“MiniMax H3 Community License Agreement”，Qwen 的文本和图像部分遵循“Apache License 2.0”。参见<a href="#license">许可</a>。</p>
+      </div>
+      <ol class="steps">
+        <li><strong>打开向导。</strong>使用首次启动时显示的“<span class="ui">设置 MiniMax-H3 模型</span>”；模型管理器的“<span class="ui">下载并添加…</span>”也会打开它。</li>
+        <li><strong>选择“<span class="ui">GGUF（量化）及所需部分</span>”</strong>（在“<span class="ui">要下载的内容</span>”下）。</li>
+        <li><strong>为每个部分选择文件。</strong>使用默认来源时，推荐如下：
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">部分</th><th scope="col">推荐</th><th scope="col">更小</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">DiT（FL2VA）</th><td>unsloth 的 Q8_0（21.4 GB，已测试）</td><td>Q4_K（11.4 GB）</td></tr>
+                <tr><th scope="row">文本编码器</th><td>unsloth 的 H3 专用 Q4_K_M（18.2 GB，50 层，含图像部分）</td><td>—</td></tr>
+                <tr><th scope="row">VAE</th><td>unsloth 的 VAE（5.9 GB，已测试）</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          若想最大程度确保文本编码器的质量，请选择 Qwen 自己的 Q8_0（34.8 GB，已测试）。导入时会将其裁剪为所用的 50 层（约写入 27 GB），因此需要多留出这些空间；它不含图像部分，因此会自动添加 mmproj（F16，1.2 GB）。如果还要用参考图像、视频或音频生成，请打开“<span class="ui">包含 Ref2VA</span>”。若要进一步节省空间，请打开“<span class="ui">不包含标准文本编码器（Qwen3-VL-32B）</span>”：此时不包含文本编码器（约 18 GB），而是选择替代使用的<a href="settings.html#text-encoder">轻量文本编码器</a>（从 v0.13.0 起，实验性）。阅读其许可说明并勾选后，它会与模型一起准备就绪。
+        </li>
+        <li><strong>选择存放位置。</strong>“<span class="ui">位置</span>”和“<span class="ui">文件夹名称</span>”将成为导入模型的文件夹；下载的文件会保存在其中，直到导入完成。即使在外置磁盘上，导入也会在该磁盘内克隆，因此空间不会翻倍。</li>
+        <li><strong>按下“<span class="ui">下载并导入</span>”。</strong>下载、导入以及在模型管理器中的注册会自动进行。中断的下载会在下次继续。</li>
+      </ol>
+      <p>按下按钮前，向导会显示下载大小、导入将写入的大小以及目标磁盘的可用空间；空间不足时（保留 2 GB 余量），按钮不可用。</p>
+    </section>
+
+    <section class="section section-narrow" id="source" aria-labelledby="source-title">
+      <h2 id="source-title">更改来源</h2>
+      <p>每个部分的来源（Hugging Face 仓库）都可以更改。</p>
+      <ul>
+        <li><strong>已知来源</strong>：来源字段旁的菜单会列出已知提供该部分的发布者。</li>
+        <li><strong>列出</strong>：下载箭头按钮（或在字段中按 Return）会读取来源中每个文件的开头字节，并根据文件内容而非文件名列出该部分的文件，因此各发布者的命名方式无关紧要。已读取的内容会被保留，下次即可即时完成。</li>
+        <li><strong>自定义</strong>：菜单中的“<span class="ui">自定义…</span>”可输入仓库名或 Hugging Face URL：仓库（<code>https://huggingface.co/owner/name</code>）、文件夹（<code>…/tree/main/vae</code>）、单个文件（<code>…/blob/main/xxx.gguf</code>、<code>…/resolve/main/xxx.gguf</code>），可位于 main 或其他分支。自定义位置会保留在该部分的菜单中，并可通过“<span class="ui">移除自定义</span>”删除。</li>
+        <li><strong>记住</strong>：所选的来源会按部分保存，供下次使用。</li>
+      </ul>
+      <p>应用无法使用的文件也会列出，并标注“（不支持：原因）”，但无法选择；参见<a href="#formats">支持的格式</a>。</p>
+    </section>
+
+    <section class="section section-narrow" id="import" aria-labelledby="import-title">
+      <h2 id="import-title">导入已有的 GGUF 文件</h2>
+      <p>如果磁盘上已有 GGUF 文件，请使用模型管理器的“<span class="ui">导入 GGUF…</span>”。</p>
+      <ol class="steps">
+        <li><strong>选择文件。</strong>“<span class="ui">添加模型文件…</span>”用于添加文件；“<span class="ui">从文件夹添加…</span>”用于添加文件夹中的文件（向下三层）。每个文件都会被检查，并显示为 DiT、文本编码器或视觉部分。FL2VA 和 Ref2VA 的 DiT 具有相同的张量，因此文件名包含 <code>ref2va</code> 的文件会被视为 Ref2VA（可以切换）。缺失的部分会显示获取途径，并带有“<span class="ui">下载…</span>”按钮。</li>
+        <li><strong>检查。</strong>会显示每个部分使用的文件以及缺失的内容；同一部分有多个文件时，请选择一个。“<span class="ui">从以下位置克隆部分</span>”用于选择 tokenizer、VAE 和配置的来源：模型管理器中的模型、通过“<span class="ui">注册文件夹…</span>”选取的文件夹，或通过“<span class="ui">下载共享部分…</span>”获取的官方共享部分。</li>
+        <li><strong>按下“<span class="ui">导入</span>”。</strong>模型文件夹会在 <code>~/Library/Application Support/H3MacPi/Imported/</code> 中创建并注册。</li>
+      </ol>
+    </section>
+
+    <section class="section section-narrow" id="after" aria-labelledby="after-title">
+      <h2 id="after-title">导入之后</h2>
+      <ul>
+        <li>模型管理器的信息按钮会显示模型包含的内容（每个部分的格式和大小、AdaLN 形式、层数、缓存、导入记录）及其能做什么。</li>
+        <li>在 M5 上使用 int8 缓存计算模式时，请在高级设置的性能标签页中用“<span class="ui">构建缓存…</span>”构建 int8 缓存（约 19 GB）；GGUF 模型也可以有。</li>
+        <li>M1–M4 使用 SSD streaming 运行；GGUF 权重仍以量化形式读取并在 GPU 上展开，因此读取量更少。</li>
+        <li>从 v0.6.1 起，导入时没有 Ref2VA 的模型可以之后再添加：模型管理器的“…”→“<span class="ui">添加 Ref2VA…</span>”会从 Hugging Face 下载 Ref2VA DiT GGUF，或使用你已有的文件。文本编码器、VAE 和配置会从模型的 FL2VA 克隆，因此只有 DiT 占用空间。</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="formats" aria-labelledby="formats-title">
+      <h2 id="formats-title">来源与支持的格式</h2>
+      <h3>已知来源</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">来源</th><th scope="col">部分</th><th scope="col">备注</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="https://huggingface.co/unsloth/MiniMax-H3-GGUF">unsloth/MiniMax-H3-GGUF</a></th><td>DiT（FL2VA、Ref2VA）、H3 专用文本编码器、VAE</td><td>默认；DiT 使用曲线形式 AdaLN</td></tr>
+            <tr><th scope="row"><a href="https://huggingface.co/Qwen/Qwen3-VL-32B-Instruct-GGUF">Qwen/Qwen3-VL-32B-Instruct-GGUF</a></th><td>文本编码器（64 层）、mmproj</td><td>官方；导入时裁剪为 50 层</td></tr>
+            <tr><th scope="row"><a href="https://huggingface.co/Abiray/MiniMax-H3-Pruned-GGUF">Abiray/MiniMax-H3-Pruned-GGUF</a></th><td>DiT</td><td>曲线形式 AdaLN</td></tr>
+            <tr><th scope="row"><a href="https://huggingface.co/Abiray/MiniMax-H3-GGUF">Abiray/MiniMax-H3-GGUF</a></th><td>DiT、文本编码器</td><td>DiT 使用稠密 AdaLN</td></tr>
+            <tr><th scope="row"><a href="https://huggingface.co/leejet/MiniMax-H3-GGUF">leejet/MiniMax-H3-GGUF</a></th><td>DiT、文本编码器</td><td>曲线形式和稠密均有</td></tr>
+            <tr><th scope="row"><a href="https://huggingface.co/molbal/MiniMax-H3-GGUF">molbal/MiniMax-H3-GGUF</a></th><td>DiT</td><td>Q8_CR 和 U16G 不受支持</td></tr>
+            <tr><th scope="row"><a href="https://huggingface.co/realrebelai/MiniMax-H3_GGUFs">realrebelai/MiniMax-H3_GGUFs</a></th><td>DiT、文本编码器</td><td>DiT 使用稠密 AdaLN（权重与 Abiray 的相同）</td></tr>
+            <tr><th scope="row"><a href="https://huggingface.co/joeygambino/MiniMax-H3-x-Z-Image-GGUF">joeygambino/MiniMax-H3-x-Z-Image-GGUF</a></th><td>DiT</td><td>与 Z-Image 的合并模型；<code>curve</code> 文件为曲线形式</td></tr>
+            <tr><th scope="row"><a href="https://huggingface.co/nif0/Qwen3-VL-32B-Instruct-MiniMax-H3-GGUF">nif0/Qwen3-VL-32B-Instruct-MiniMax-H3-GGUF</a></th><td>文本编码器（50 层）、mmproj</td><td>IQ 类型不受支持</td></tr>
+            <tr><th scope="row"><a href="https://huggingface.co/Comfy-Org/MiniMax-H3">Comfy-Org/MiniMax-H3</a></th><td>VAE</td><td>int8 版本不受支持</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">这些来源是按在下载界面读取文件头后的结果排序的。每个来源都已检查过用典型文件（约 Q4）生成一段短视频（见下文“已检查的组合”）。</p>
+      <h3>支持的格式</h3>
+      <ul>
+        <li><strong>量化</strong>：Q8_0、Q4_0、Q4_1、Q5_0、Q5_1、Q2_K–Q6_K、F16、BF16、F32。诸如 unsloth 的“UD-…_XL”之类的混合类型，只要仅由这些类型组成即可使用。</li>
+        <li><strong>不支持</strong>（会连同原因一起列出）：包含 IQ 类型（IQ4_XS、IQ3_XXS 等）、I8 等类型的文件；拆分 GGUF 文件；safetensors 格式的 DiT 和文本编码器（只能导入 GGUF，以及从 v0.8.1 起可导入 ComfyUI int8 格式的 DiT）；采用应用无法读取的数字格式的 VAE（F8、int8 等）；少于 50 层的文本编码器。</li>
+        <li><strong>AdaLN 形式</strong>：DiT GGUF 带有曲线形式 AdaLN（ComfyUI 的“pruned”形式）或稠密 AdaLN。两者都可用；稠密文件约大 8 GB。</li>
+        <li><strong>文本编码器</strong>：引擎使用 Qwen3-VL-32B 的前 50 层；64 层的文件在导入时会裁剪为这 50 层。</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="checked" aria-labelledby="checked-title">
+      <h2 id="checked-title">已检查的组合</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">组合</th><th scope="col">检查内容</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">DiT unsloth Q8_0 + 文本编码器 Qwen Q8_0（裁剪为 50 层）+ mmproj F16</th><td>与官方权重比较数值（误差处于量化水平）、生成</td></tr>
+            <tr><th scope="row">DiT unsloth Q4_K + unsloth H3 专用文本编码器 Q4_K_M + unsloth VAE</th><td>下载、导入、生成</td></tr>
+            <tr><th scope="row">unsloth 的 VAE（视频 FP16、音频）</th><td>用官方 VAE 解码相同 latent：视频 PSNR 平均 51.7 dB，音频 SNR 72 dB（无法区分）</td></tr>
+            <tr><th scope="row">unsloth 的 H3 专用文本编码器</th><td>张量名称和形状与官方权重一致；语言部分在 Q4_K 下相对误差 7%，图像部分逐位一致</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>对于每个已知来源，使用该来源的 DiT 和文本编码器（在其提供的范围内采用相同量化），以相同的提示词和种子、通过 SSD streaming 生成一段 3 秒的 512×512 视频，并检查画面和音频（语音）（2026 年 10 月 19 日，Apple M5，24 GB）。没有文本编码器的来源与 unsloth 的 Q4_K_M 搭配；仅有文本编码器的来源与 unsloth 的 Q4_K DiT 搭配。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">来源</th><th scope="col">DiT</th><th scope="col">文本编码器</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">unsloth</th><td><code>minimax_h3_fl2va_pruned-Q4_K</code>（曲线形式）</td><td><code>qwen3vl_32b_minimax_h3-Q4_K_M</code></td></tr>
+            <tr><th scope="row">leejet (pruned)</th><td>与 unsloth 相同的文件</td><td>与 unsloth 相同的文件</td></tr>
+            <tr><th scope="row">leejet</th><td><code>minimax_h3_fl2va-Q4_K_M</code>（稠密）</td><td>与 unsloth 相同的文件</td></tr>
+            <tr><th scope="row">Abiray</th><td><code>MiniMax-H3-FL2VA-Q4_K_M</code>（稠密）</td><td><code>qwen3vl_32b_minimax_h3-Q4_K_M</code></td></tr>
+            <tr><th scope="row">Abiray (Pruned)</th><td><code>MiniMax-H3-FL2VA-Pruned-Q4_K_M</code>（曲线形式）</td><td>Abiray 的 <code>Q4_K_M</code></td></tr>
+            <tr><th scope="row">realrebelai</th><td><code>MiniMax-H3-FL2VA-Q4_K_M</code>（稠密）</td><td><code>qwen3vl-32B-MiniMax-H3-Q4_K_M</code></td></tr>
+            <tr><th scope="row">molbal</th><td><code>minimax_h3_fl2va_pruned_fp8_Q4_0</code>（曲线形式）</td><td>unsloth 的 <code>Q4_K_M</code></td></tr>
+            <tr><th scope="row">joeygambino</th><td><code>MiniMax-H3-fl2va-curve-zs05-Q4_0</code>（曲线形式）</td><td>unsloth 的 <code>Q4_K_M</code></td></tr>
+            <tr><th scope="row">Qwen</th><td>unsloth 的 <code>Q4_K</code></td><td><code>Qwen3VL-32B-Instruct-Q4_K_M</code>（裁剪为 50 层）+ mmproj F16</td></tr>
+            <tr><th scope="row">nif0</th><td>unsloth 的 <code>Q4_K</code></td><td><code>…-L0-49-Q4_K_M</code> + mmproj BF16</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">图像部分（mmproj）仅在用参考图像生成时使用，因此这次检查覆盖了它的加载。</p>
+      <p>纯 Q2_K 的 DiT（unsloth 的 <code>minimax_h3_fl2va_pruned-Q2_K</code>）会生成损坏的视频（人物融解、网格状背景、嗡嗡作响的音频）：它的块矩阵全部是 Q2_K，相对 Q8_0 的误差为 27.7%（Q3_K 为 15.6%，Q4_K 为 7.4%）。请使用 Q3_K_M 或更高量化；H3MacPi 会给这类文件标上警告。Q2_K 文本编码器可以正常工作，而诸如“UD-Q2_K_XL”的混合类型尚未测试。</p>
+    </section>
+
+    <section class="section section-narrow" id="hyperflow" aria-labelledby="hyperflow-title">
+      <h2 id="hyperflow-title">HyperFlow H3 Flash（实验性）</h2>
+      <p>从 v0.8.0 起，H3MacPi 还可以导入 Video Rebirth 的 <a href="https://huggingface.co/VideoRebirthAI/hyperflow-h3-flash">HyperFlow H3 Flash</a> 的 GGUF 文件，它是 MiniMax H3 的衍生模型。它能以 4、6 或 8 步生成视频和声音，画面质量大致与 Turbo LoRA（4 步）相当，闪烁更少。LoRA 和速度预设不适用。并排片段、耗时以及使用方法，请参见 <a href="hyperflow.html">HyperFlow H3 Flash 页面</a>。</p>
+      <p>从 v0.8.1 起，为 ComfyUI 分发的 int8 DiT（带或不带 ConvRot）也可以导入。它是单个 <code>.safetensors</code> 文件，步骤与 GGUF 相同；格式显示为“INT8 ConvRot”（不带旋转时为“INT8”）。H3MacPi 在加载文件时恢复普通权重，并照常计算，因此 ComfyUI 的速度不会延续过来。HyperFlow H3 Flash 的 int8 文件（<code>fl2va_int8_convrot_comfyui/</code>、<code>ref2va_int8_convrot_comfyui/</code>）也以相同方式导入。详情见 <a href="https://github.com/qg-hs/H3MacPi/blob/main/docs/GGUF.md#comfyui-int8-convrot-dits">GGUF.md</a>。</p>
+    </section>
+
+    <section class="section section-narrow" id="delete" aria-labelledby="delete-title">
+      <h2 id="delete-title">删除模型与磁盘空间</h2>
+      <p>GGUF 导入会以 APFS 克隆的方式将文件放在同一磁盘上，因此导入几乎不占空间；作为交换，模型之间以及与下载的原始文件之间可以共享数据。模型管理器的“…”→“<span class="ui">删除…</span>”按以下方式工作：</p>
+      <ul>
+        <li>即使只是取消注册，模型的生成缓存（int8 缓存等）也会立即删除（可以重新构建）。</li>
+        <li>使用“<span class="ui">同时删除模型文件</span>”时，模型文件夹会在再次确认后移到废纸篓；界面会显示清空废纸篓后可释放的空间。与其他模型或原始文件共享的数据会保留，因为它们仍在使用。</li>
+        <li>删除最后一个模型时，还会删除下载的共享部分和 GGUF 文件，以及没有模型使用的缓存。</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="license" aria-labelledby="license-title">
+      <h2 id="license-title">许可</h2>
+      <ul>
+        <li>MiniMax H3 模型（官方模型以及 unsloth 等的 GGUF 转换版本）遵循 <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE">MiniMax H3 Community License Agreement</a>；要点见<a href="faq.html#license">许可与条款</a>。</li>
+        <li>Qwen 的文本和图像部分（Qwen3-VL-32B-Instruct）遵循 <a href="https://huggingface.co/Qwen/Qwen3-VL-32B-Instruct-GGUF">Apache License 2.0</a>。</li>
+        <li>还请检查每个来源自身的许可。下载和使用前请阅读各自的许可，并遵守其条款。</li>
+      </ul>
+      <p class="small muted">工作原理和 API 请参见 GitHub 上的 <a href="https://github.com/qg-hs/H3MacPi/blob/main/docs/GGUF.md">GGUF.md</a>。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/issues">报告问题（Issues）</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/blob/main/README.md">README</a></li>
+        <li><a href="faq.html#license">许可</a></li>
+        <li><a href="../en/" hreflang="en" lang="en">English</a></li><li><a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
+      </ul>
+      <p>H3MacPi by qg-hs</p>
+      <p class="small muted">H3MacPi 是一款 macOS 应用，基于 Salvatore Sanfilippo（antirez）的 <a href="https://github.com/antirez/h3.c">h3.c</a>（MIT 许可）。视频由 MiniMax 的视频生成模型 <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a> 生成，该模型遵循其自身的许可，即 MiniMax H3 Community License。</p>
+    </div>
+  </footer>
+</body>
+</html>

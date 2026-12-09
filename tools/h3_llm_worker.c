@@ -1,14 +1,14 @@
 /* h3_llm_worker: the helper app's local LLM as a process of its own
- * (plans/PROMPT_PLAN.ja.md 9.6, L2). It loads one stock Qwen3-VL (the
+ * (plans/PROMPT_PLAN.md 9.6, L2). It loads one stock Qwen3-VL (the
  * light text encoders' 4B or 2B, read only), answers requests one at a
  * time, and exits when asked or when its input closes, giving the memory
  * back to the system.
  *
  *   h3_llm_worker --model DIR [--capacity 4096] [--shaders PATH] [--gpu-lock PATH|none]
  *
- * The GPU is shared with H3cApp through a file lock (H6): before loading,
- * the worker takes ~/Library/Application Support/H3cApp/gpu.lock (or
- * --gpu-lock PATH) exclusively and keeps it until it exits; H3cApp holds
+ * The GPU is shared with H3MacPi through a file lock (H6): before loading,
+ * the worker takes ~/Library/Application Support/H3MacPi/gpu.lock (or
+ * --gpu-lock PATH) exclusively and keeps it until it exits; H3MacPi holds
  * it shared while it uses the GPU. If it is held, the worker does not load
  * and answers {"event": "error", "code": "gpu_busy", ...}. The kernel lets
  * the lock go when the process ends, however it ends.
@@ -191,7 +191,7 @@ static void emit_error(const char *id, const char *message) {
     pthread_mutex_unlock(&out_lock);
 }
 
-/* ---- the GPU lock shared with H3cApp (see the top) ---- */
+/* ---- the GPU lock shared with H3MacPi (see the top) ---- */
 static int gpu_lock_fd = -1;
 
 /* 0 when taken (or turned off); otherwise writes why into `why`. */
@@ -201,7 +201,7 @@ static int take_gpu_lock(const char *path, char *why, size_t why_size) {
     if (!path) {
         const char *home = getenv("HOME");
         if (!home) return 0;
-        snprintf(fallback, sizeof(fallback), "%s/Library/Application Support/H3cApp", home);
+        snprintf(fallback, sizeof(fallback), "%s/Library/Application Support/H3MacPi", home);
         mkdir(fallback, 0755);
         strncat(fallback, "/gpu.lock", sizeof(fallback) - strlen(fallback) - 1);
         path = fallback;
@@ -209,7 +209,7 @@ static int take_gpu_lock(const char *path, char *why, size_t why_size) {
     int fd = open(path, O_RDWR | O_CREAT | O_CLOEXEC, 0644);
     if (fd < 0) return 0;                       /* no lock possible: do not refuse */
     if (flock(fd, LOCK_EX | LOCK_NB) != 0) {
-        /* Who holds it: another worker writes itself in; H3cApp does not. */
+        /* Who holds it: another worker writes itself in; H3MacPi does not. */
         char holder[256] = {0};
         ssize_t got = pread(fd, holder, sizeof(holder) - 1, 0);
         int pid = 0;
@@ -218,7 +218,7 @@ static int take_gpu_lock(const char *path, char *why, size_t why_size) {
         if (pid > 0 && kill(pid, 0) == 0)
             snprintf(why, why_size, "the GPU is in use by another LLM worker (pid %d)", pid);
         else
-            snprintf(why, why_size, "the GPU is in use by H3cApp");
+            snprintf(why, why_size, "the GPU is in use by H3MacPi");
         close(fd);
         return -1;
     }

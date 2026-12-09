@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""H5 of plans/PROMPT_PLAN.ja.md: API jobs against a running H3cApp built
+"""H5 of plans/PROMPT_PLAN.md: API jobs against a running H3MacPi built
 from this branch (it generates short videos in the test project).
 
     python3 tools/prompt_h5/job_check.py run [--port 8420]
@@ -15,7 +15,7 @@ second job is cancelled by its own id and ends "cancelled".
 "start-for-restart" starts a job and prints its id once it runs; quit the
 app (kill -TERM), start it again, then "after-restart" checks that the job
 is "interrupted" and its client id still refuses a different body.
-Standard library only; the token is read from H3cApp's file per request.
+Standard library only; the token is read from H3MacPi's file per request.
 """
 import argparse
 import json
@@ -26,8 +26,8 @@ import urllib.error
 import urllib.request
 import uuid
 
-TOKEN = os.path.expanduser("~/Library/Application Support/H3cApp/api-token")
-PROJECT = os.path.expanduser("~/H3cApp-models/prompt-h2/project/H3 Prompt Studio test")
+TOKEN = os.path.expanduser("~/Library/Application Support/H3MacPi/api-token")
+PROJECT = os.path.expanduser("~/H3MacPi-models/prompt-h2/project/H3 Prompt Studio test")
 failures = []
 
 

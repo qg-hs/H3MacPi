@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""L1 of plans/PROMPT_PLAN.ja.md: how far apart BF16 computations of the
+"""L1 of plans/PROMPT_PLAN.md: how far apart BF16 computations of the
 same model already are, to judge h3_llm's distance from the reference by.
 
 For each reference case (reference.py), the prompt plus its greedy tokens go
@@ -11,7 +11,7 @@ step at once (teacher forcing). Compared:
   thing to the exact value (h3_llm's logits come from native.json's run,
   read back from a fresh h3_llm --logits-out).
 
-    PY=~/H3cApp-models/ph3-venv/bin/python
+    PY=~/H3MacPi-models/ph3-venv/bin/python
     $PY tools/prompt_l1/noise_floor.py --model-dir <folder> --reference <dir> \
         [--f32-device cpu --h3-llm <bin>]
 """

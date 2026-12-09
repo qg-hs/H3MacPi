@@ -1,32 +1,32 @@
 #!/bin/zsh
-# Runs H3cApp through a list of video generations over its local API and
+# Runs H3MacPi through a list of video generations over its local API and
 # records, for each, whether it worked, how long it took and how much memory
 # it used. It needs nothing installed: only macOS (15 or later, as the app
 # does) and the app with a model in it. No Python, no Command Line Tools.
 #
-#     zsh app_status.sh /Applications/H3cApp.app <work dir> [--quick] [--only=a,b] [--redo] [--limit=minutes] [--list]
+#     zsh app_status.sh /Applications/H3MacPi.app <work dir> [--quick] [--only=a,b] [--redo] [--limit=minutes] [--list]
 #                        [--port=number] [--lora=file]... [--language=code] [--jobs=file]
 #
 # or, for a development build (from the repository, which then gives the
 # shaders and the other resources):
 #
 #     make libh3.a CCV_DIR=...
-#     swift build --package-path native/H3Spike --scratch-path "${TMPDIR}H3cApp-build-scratch" -c release --product H3cApp
-#     zsh tools/perf/app_status.sh "${TMPDIR}H3cApp-build-scratch/release/H3cApp" <work dir> ...
+#     swift build --package-path native/H3MacPi --scratch-path "${TMPDIR}H3MacPi-build-scratch" -c release --product H3MacPi
+#     zsh tools/perf/app_status.sh "${TMPDIR}H3MacPi-build-scratch/release/H3MacPi" <work dir> ...
 #
 #     python3 tools/perf/app_status_report.py <work dir> <report.md>
 #
-# The app under test is a copy of the executable named H3cAppDevCheck, run
+# The app under test is a copy of the executable named H3MacPiDevCheck, run
 # with CFFIXED_USER_HOME set to <work dir>/home (as tools/image_phase1 does):
 # its Application Support, its projects and its preferences (the domain
-# H3cAppDevCheck, removed before and after) are its own. A copy out of an app
+# H3MacPiDevCheck, removed before and after) are its own. A copy out of an app
 # bundle is signed again, ad hoc: the bundle's signature holds only inside the
 # bundle, and a bundle run in place would use the installed app's settings.
 # From the installed app it takes, and only reads: the model list, the LoRA
 # list, the int8 caches (as symbolic links) and the denoise preview's decoder
-# (a copy). Port 8420 must be free, so quit H3cApp first - or, with a build
+# (a copy). Port 8420 must be free, so quit H3MacPi first - or, with a build
 # that reads H3_API_PORT (after v0.11.0), give the copy a port of its own with
-# --port and leave H3cApp open. --lora adds a LoRA file to the copy's list
+# --port and leave H3MacPi open. --lora adds a LoRA file to the copy's list
 # only (the pi-H3 jobs want the pi-H3 adapters, which the installed app may
 # not have). --language starts the copy in that language ("en", "ja") rather
 # than the Mac's, for pictures of its window. --jobs runs the jobs of a JSON
@@ -76,8 +76,8 @@ typeset -F limit_seconds=$(( limit * 60.0 ))
 [[ $port == <1024-65535> ]] || { print -u2 "--port takes a number from 1024 to 65535"; exit 1 }
 repo=${0:A:h:h:h}
 eval "real_home=~$(id -un)"
-real_support="$real_home/Library/Application Support/H3cApp"
-real_domain=dev.kamahara.h3c-app
+real_support="$real_home/Library/Application Support/H3MacPi"
+real_domain=io.github.qghs.H3MacPi
 
 # 512x512, 5 s, 20 steps, reuse 2 and the quality mode are the form's own
 # defaults, and the compute mode not named is the Mac's own; a job names
@@ -86,92 +86,92 @@ real_domain=dev.kamahara.h3c-app
 BASE='{"prompt":"A cat playing with a ball of yarn.","size_profile":"square-medium","seconds":5,"steps":20,"reuse":2,"seed":7}'
 JOBS=$(jq -c . <<'EOF'
 [
- {"name": "std_resident", "label": "標準設定・常駐", "change": {"compute_mode": "resident"}, "how": {}},
- {"name": "std_cache", "label": "標準設定・int8キャッシュ", "change": {"compute_mode": "attentionCache"}, "how": {}},
- {"name": "std_ssd", "label": "標準設定・SSD streaming", "change": {"compute_mode": "ssdStreaming"}, "how": {}},
- {"name": "fast", "label": "速度モード：高速", "change": {"speed_mode": "fast"}, "how": {}},
- {"name": "fastest", "label": "速度モード：最速", "change": {"speed_mode": "fastest"}, "how": {}},
- {"name": "fast_attention", "label": "高速モード（CCV）", "change": {"fast_attention": true}, "how": {}},
- {"name": "size_small", "label": "正方形・小（256×256）", "change": {"size_profile": "square-small"}, "how": {}},
- {"name": "size_landscape", "label": "横長・中（672×384）", "change": {"size_profile": "landscape-medium"}, "how": {}},
- {"name": "size_portrait", "label": "縦長・中（384×672）", "change": {"size_profile": "portrait-medium"}, "how": {}},
- {"name": "size_large", "label": "横長・大（960×544）", "change": {"size_profile": "landscape-large"}, "how": {}},
- {"name": "length_10s", "label": "10秒", "change": {"seconds": 10}, "how": {}},
- {"name": "size_x2", "label": "2倍に拡大（512→1024）、3秒", "change": {"size_profile": "square-medium-x2", "seconds": 3}, "how": {}},
- {"name": "base_3s", "label": "3秒（以下の比較の基準）", "change": {"seconds": 3}, "how": {}},
- {"name": "ssd_3s", "label": "SSD streaming、3秒", "change": {"compute_mode": "ssdStreaming", "seconds": 3}, "how": {}},
- {"name": "reuse_1", "label": "再利用なし（reuse 1）、3秒", "change": {"reuse": 1, "seconds": 3}, "how": {}},
- {"name": "reuse_3", "label": "reuse 3、3秒", "change": {"reuse": 3, "seconds": 3}, "how": {}},
- {"name": "layers_40", "label": "DiT 40層、3秒", "change": {"dit_layers": 40, "seconds": 3}, "how": {}},
- {"name": "first_frame", "label": "最初の画像、3秒", "change": {"first_frame_path": "$FIRST", "seconds": 3}, "how": {}},
- {"name": "first_last", "label": "最初と最後の画像、3秒",
+ {"name": "std_resident", "label": "Standard settings, resident", "change": {"compute_mode": "resident"}, "how": {}},
+ {"name": "std_cache", "label": "Standard settings, int8 cache", "change": {"compute_mode": "attentionCache"}, "how": {}},
+ {"name": "std_ssd", "label": "Standard settings, SSD streaming", "change": {"compute_mode": "ssdStreaming"}, "how": {}},
+ {"name": "fast", "label": "Speed mode: Fast", "change": {"speed_mode": "fast"}, "how": {}},
+ {"name": "fastest", "label": "Speed mode: Fastest", "change": {"speed_mode": "fastest"}, "how": {}},
+ {"name": "fast_attention", "label": "Fast mode (CCV)", "change": {"fast_attention": true}, "how": {}},
+ {"name": "size_small", "label": "Square, small (256×256)", "change": {"size_profile": "square-small"}, "how": {}},
+ {"name": "size_landscape", "label": "Landscape, medium (672×384)", "change": {"size_profile": "landscape-medium"}, "how": {}},
+ {"name": "size_portrait", "label": "Portrait, medium (384×672)", "change": {"size_profile": "portrait-medium"}, "how": {}},
+ {"name": "size_large", "label": "Landscape, large (960×544)", "change": {"size_profile": "landscape-large"}, "how": {}},
+ {"name": "length_10s", "label": "10 s", "change": {"seconds": 10}, "how": {}},
+ {"name": "size_x2", "label": "2× upscale (512→1024), 3 s", "change": {"size_profile": "square-medium-x2", "seconds": 3}, "how": {}},
+ {"name": "base_3s", "label": "3 s (the baseline for the comparisons below)", "change": {"seconds": 3}, "how": {}},
+ {"name": "ssd_3s", "label": "SSD streaming, 3 s", "change": {"compute_mode": "ssdStreaming", "seconds": 3}, "how": {}},
+ {"name": "reuse_1", "label": "No reuse (reuse 1), 3 s", "change": {"reuse": 1, "seconds": 3}, "how": {}},
+ {"name": "reuse_3", "label": "reuse 3, 3 s", "change": {"reuse": 3, "seconds": 3}, "how": {}},
+ {"name": "layers_40", "label": "DiT 40 layers, 3 s", "change": {"dit_layers": 40, "seconds": 3}, "how": {}},
+ {"name": "first_frame", "label": "First frame, 3 s", "change": {"first_frame_path": "$FIRST", "seconds": 3}, "how": {}},
+ {"name": "first_last", "label": "First and last frames, 3 s",
   "change": {"first_frame_path": "$FIRST", "last_frame_path": "$LAST", "seconds": 3}, "how": {}},
- {"name": "reference", "label": "参照画像（Ref2VA）、3秒", "change": {"reference_paths": ["$FIRST"], "seconds": 3}, "how": {}},
- {"name": "refmod_make", "label": "RefModを作る（参照画像から）", "change": null, "how": {"refmod": true}},
- {"name": "refmod_use", "label": "RefModを参照に使う、3秒",
+ {"name": "reference", "label": "Reference images (Ref2VA), 3 s", "change": {"reference_paths": ["$FIRST"], "seconds": 3}, "how": {}},
+ {"name": "refmod_make", "label": "Make a RefMod (from a reference image)", "change": null, "how": {"refmod": true}},
+ {"name": "refmod_use", "label": "Use a RefMod as reference, 3 s",
   "change": {"reference_paths": [{"path": "$REFMOD"}], "seconds": 3}, "how": {}},
- {"name": "forced_audio", "label": "音声に合わせる、3秒", "change": {"forced_audio_path": "$AUDIO", "seconds": 3}, "how": {}},
- {"name": "continue", "label": "続きを作る（base_3sの続き）、3秒", "change": {"continue_from": "$VIDEO:base_3s", "seconds": 3}, "how": {}},
- {"name": "chained", "label": "つなげて生成（256×256、16秒、5秒ずつ）",
+ {"name": "forced_audio", "label": "Follow the audio, 3 s", "change": {"forced_audio_path": "$AUDIO", "seconds": 3}, "how": {}},
+ {"name": "continue", "label": "Continue a video (base_3s), 3 s", "change": {"continue_from": "$VIDEO:base_3s", "seconds": 3}, "how": {}},
+ {"name": "chained", "label": "Generate chained (256×256, 16 s, 5 s each)",
   "change": {"size_profile": "square-small", "seconds": 16, "chain_clip_seconds": 5}, "how": {}},
- {"name": "count_2", "label": "2本続けて生成、3秒", "change": {"count": 2, "seconds": 3}, "how": {}},
- {"name": "lora_turbo", "label": "Turbo LoRA（4ステップ）＋最初の画像、3秒",
+ {"name": "count_2", "label": "Generate two in a row, 3 s", "change": {"count": 2, "seconds": 3}, "how": {}},
+ {"name": "lora_turbo", "label": "Turbo LoRA (4 steps) + first frame, 3 s",
   "change": {"loras": ["$LORA:turbo_4step"], "steps": 4, "first_frame_path": "$FIRST", "seconds": 3}, "how": {}},
- {"name": "lora_dmad8", "label": "DMAD LoRA（8ステップ）、3秒",
+ {"name": "lora_dmad8", "label": "DMAD LoRA (8 steps), 3 s",
   "change": {"loras": ["$LORA:dmad_minimax_h3_8step"], "steps": 8, "seconds": 3}, "how": {}},
- {"name": "pi_h3_4step", "label": "pi-H3（4ステップ、画素ヘッド）、3秒",
+ {"name": "pi_h3_4step", "label": "pi-H3 (4 steps, pixel head), 3 s",
   "change": {"loras": ["$LORA:pi_h3_4step_dwd"], "steps": 4, "reuse": 1, "compute_mode": "attentionCache", "seconds": 3}, "how": {}},
- {"name": "pi_h3_2step", "label": "pi-H3（2ステップ、画素ヘッド）、3秒",
+ {"name": "pi_h3_2step", "label": "pi-H3 (2 steps, pixel head), 3 s",
   "change": {"loras": ["$LORA:pi_h3_2step_dwd"], "steps": 2, "reuse": 1, "compute_mode": "attentionCache", "seconds": 3}, "how": {}},
- {"name": "pi_h3_fastest", "label": "pi-H3（4ステップ）＋速度モード：最速（トークン削減は効かない）、3秒",
+ {"name": "pi_h3_fastest", "label": "pi-H3 (4 steps) + speed mode: Fastest (the token reduction has no effect), 3 s",
   "change": {"loras": ["$LORA:pi_h3_4step_dwd"], "steps": 4, "speed_mode": "fastest", "compute_mode": "attentionCache", "seconds": 3},
   "how": {}},
- {"name": "pi_h3_first_frame", "label": "pi-H3（4ステップ）＋最初の画像、3秒",
+ {"name": "pi_h3_first_frame", "label": "pi-H3 (4 steps) + first frame, 3 s",
   "change": {"loras": ["$LORA:pi_h3_4step_dwd"], "steps": 4, "reuse": 1, "compute_mode": "attentionCache",
              "first_frame_path": "$FIRST", "seconds": 3}, "how": {}},
- {"name": "pi_h3_first_last", "label": "pi-H3（4ステップ）＋最初と最後の画像、3秒",
+ {"name": "pi_h3_first_last", "label": "pi-H3 (4 steps) + first and last frames, 3 s",
   "change": {"loras": ["$LORA:pi_h3_4step_dwd"], "steps": 4, "reuse": 1, "compute_mode": "attentionCache",
              "first_frame_path": "$FIRST", "last_frame_path": "$LAST", "seconds": 3}, "how": {}},
- {"name": "pi_h3_reference", "label": "pi-H3（4ステップ）＋参照画像（Ref2VA）、3秒",
+ {"name": "pi_h3_reference", "label": "pi-H3 (4 steps) + reference images (Ref2VA), 3 s",
   "change": {"loras": ["$LORA:pi_h3_4step_dwd"], "steps": 4, "reuse": 1, "compute_mode": "attentionCache",
              "reference_paths": ["$FIRST"], "seconds": 3}, "how": {}},
- {"name": "pi_h3_continue", "label": "pi-H3（4ステップ）で続きを作る（pi_h3_4stepの続き）、3秒",
+ {"name": "pi_h3_continue", "label": "pi-H3 (4 steps) continues a video (pi_h3_4step), 3 s",
   "change": {"loras": ["$LORA:pi_h3_4step_dwd"], "steps": 4, "reuse": 1, "compute_mode": "attentionCache",
              "continue_from": "$VIDEO:pi_h3_4step", "seconds": 3}, "how": {}},
- {"name": "pi_h3_preview", "label": "pi-H3（4ステップ）＋途中の様子を表示、3秒",
+ {"name": "pi_h3_preview", "label": "pi-H3 (4 steps) + denoise preview, 3 s",
   "change": {"loras": ["$LORA:pi_h3_4step_dwd"], "steps": 4, "reuse": 1, "compute_mode": "attentionCache", "seconds": 3},
   "how": {"preview": true}},
- {"name": "pi_h3_large", "label": "pi-H3（4ステップ）、横長・大（960×544）、5秒",
+ {"name": "pi_h3_large", "label": "pi-H3 (4 steps), landscape large (960×544), 5 s",
   "change": {"loras": ["$LORA:pi_h3_4step_dwd"], "steps": 4, "reuse": 1, "compute_mode": "attentionCache",
              "size_profile": "landscape-large"}, "how": {}},
- {"name": "pi_h3_2step_large", "label": "pi-H3（2ステップ）、横長・大（960×544）、5秒",
+ {"name": "pi_h3_2step_large", "label": "pi-H3 (2 steps), landscape large (960×544), 5 s",
   "change": {"loras": ["$LORA:pi_h3_2step_dwd"], "steps": 2, "reuse": 1, "compute_mode": "attentionCache",
              "size_profile": "landscape-large"}, "how": {}},
- {"name": "pi_h3_vae_4step", "label": "pi-H3（4ステップ、画素ヘッドなしの版、VAEで復号）、3秒",
+ {"name": "pi_h3_vae_4step", "label": "pi-H3 (4 steps, no pixel head, decoded with the VAE), 3 s",
   "change": {"loras": ["$LORA:pi_h3_4step_adapter"], "steps": 4, "reuse": 1, "compute_mode": "attentionCache", "seconds": 3}, "how": {}},
- {"name": "pi_h3_vae_2step", "label": "pi-H3（2ステップ、画素ヘッドなしの版、VAEで復号）、3秒",
+ {"name": "pi_h3_vae_2step", "label": "pi-H3 (2 steps, no pixel head, decoded with the VAE), 3 s",
   "change": {"loras": ["$LORA:pi_h3_2step_adapter"], "steps": 2, "reuse": 1, "compute_mode": "attentionCache", "seconds": 3}, "how": {}},
- {"name": "pi_h3_dwd_diffusers", "label": "pi-H3（4ステップ、画素ヘッドつきのdiffusers形式）、3秒",
+ {"name": "pi_h3_dwd_diffusers", "label": "pi-H3 (4 steps, diffusers format with pixel head), 3 s",
   "change": {"loras": ["$LORA:pi_h3_4step_dwd_adapter"], "steps": 4, "reuse": 1, "compute_mode": "attentionCache", "seconds": 3}, "how": {}},
- {"name": "pi_h3_dwd_diffusers_2step", "label": "pi-H3（2ステップ、画素ヘッドつきのdiffusers形式）、3秒",
+ {"name": "pi_h3_dwd_diffusers_2step", "label": "pi-H3 (2 steps, diffusers format with pixel head), 3 s",
   "change": {"loras": ["$LORA:pi_h3_2step_dwd_adapter"], "steps": 2, "reuse": 1, "compute_mode": "attentionCache", "seconds": 3}, "how": {}},
- {"name": "pi_h3_dwd_diffusers_ssd", "label": "pi-H3（4ステップ、画素ヘッドつきのdiffusers形式）、SSD streaming、3秒",
+ {"name": "pi_h3_dwd_diffusers_ssd", "label": "pi-H3 (4 steps, diffusers format with pixel head), SSD streaming, 3 s",
   "change": {"loras": ["$LORA:pi_h3_4step_dwd_adapter"], "steps": 4, "reuse": 1, "compute_mode": "ssdStreaming", "seconds": 3}, "how": {}},
- {"name": "pi_h3_ssd", "label": "pi-H3（4ステップ）、SSD streaming、3秒",
+ {"name": "pi_h3_ssd", "label": "pi-H3 (4 steps), SSD streaming, 3 s",
   "change": {"loras": ["$LORA:pi_h3_4step_dwd"], "steps": 4, "reuse": 1, "compute_mode": "ssdStreaming", "seconds": 3}, "how": {}},
- {"name": "pi_h3_resident", "label": "pi-H3（4ステップ）、常駐、3秒",
+ {"name": "pi_h3_resident", "label": "pi-H3 (4 steps), resident, 3 s",
   "change": {"loras": ["$LORA:pi_h3_4step_dwd"], "steps": 4, "reuse": 1, "compute_mode": "resident", "seconds": 3}, "how": {}},
- {"name": "pi_h3_steps_mismatch", "label": "pi-H3（4ステップ版）に2ステップを指定（始める前に断られる）",
+ {"name": "pi_h3_steps_mismatch", "label": "pi-H3 (4-step version) with 2 steps (declined before it starts)",
   "change": {"loras": ["$LORA:pi_h3_4step_dwd"], "steps": 2, "reuse": 1, "compute_mode": "attentionCache", "seconds": 3},
   "how": {"declined": "pi-H3"}},
- {"name": "pi_h3_steps_refused", "label": "pi-H3（4ステップ版）に8ステップを指定（始める前に断られる）",
+ {"name": "pi_h3_steps_refused", "label": "pi-H3 (4-step version) with 8 steps (declined before it starts)",
   "change": {"loras": ["$LORA:pi_h3_4step_dwd"], "steps": 8, "reuse": 1, "compute_mode": "attentionCache", "seconds": 3},
   "how": {"declined": "pi-H3"}},
- {"name": "hyperflow", "label": "HyperFlow H3 Flash（別のモデル、6ステップ、reuse 1）、3秒",
+ {"name": "hyperflow", "label": "HyperFlow H3 Flash (another model, 6 steps, reuse 1), 3 s",
   "change": {"steps": 6, "reuse": 1, "seconds": 3}, "how": {"hyperflow": true}},
- {"name": "preview", "label": "途中の様子を表示、3秒", "change": {"seconds": 3}, "how": {"preview": true}},
- {"name": "cancel", "label": "生成の途中で中止", "change": {"seconds": 3}, "how": {"cancel": true}},
- {"name": "after_cancel", "label": "中止の後にもう一度生成、3秒", "change": {"seconds": 3}, "how": {}}
+ {"name": "preview", "label": "Show the denoise preview, 3 s", "change": {"seconds": 3}, "how": {"preview": true}},
+ {"name": "cancel", "label": "Cancel during generation", "change": {"seconds": 3}, "how": {"cancel": true}},
+ {"name": "after_cancel", "label": "Generate again after a cancel, 3 s", "change": {"seconds": 3}, "how": {}}
 ]
 EOF
 )
@@ -199,9 +199,9 @@ source_path=${arguments[1]:A} work=${arguments[2]:A}
 bundle=
 [[ -d $source_path ]] && bundle=$source_path
 home=$work/home
-support="$home/Library/Application Support/H3cApp"
+support="$home/Library/Application Support/H3MacPi"
 appdir=$work/app
-app=$appdir/H3cAppDevCheck
+app=$appdir/H3MacPiDevCheck
 inputs=$work/inputs
 log_path=$work/app.log
 results_path=$work/results.jsonl
@@ -224,8 +224,8 @@ now_text() {
 }
 
 forget_preferences() {
-    defaults delete H3cAppDevCheck >/dev/null 2>&1
-    rm -f -- "$real_home/Library/Preferences/H3cAppDevCheck.plist"
+    defaults delete H3MacPiDevCheck >/dev/null 2>&1
+    rm -f -- "$real_home/Library/Preferences/H3MacPiDevCheck.plist"
 }
 
 # api <path> [<JSON to post, or nothing to get>] [<timeout>]: the answer's
@@ -281,7 +281,7 @@ executable() {
         return
     fi
     local name=$(plutil -extract CFBundleExecutable raw -o - "$bundle/Contents/Info.plist" 2>/dev/null)
-    print -r -- "$bundle/Contents/MacOS/${name:-H3cApp}"
+    print -r -- "$bundle/Contents/MacOS/${name:-H3MacPi}"
 }
 
 app_version() {
@@ -289,12 +289,12 @@ app_version() {
         local info=$bundle/Contents/Info.plist
         local version=$(plutil -extract CFBundleShortVersionString raw -o - "$info" 2>/dev/null)
         local build=$(plutil -extract CFBundleVersion raw -o - "$info" 2>/dev/null)
-        print -r -- "${version:-?}（${build:-?}）"
+        print -r -- "${version:-?} (${build:-?})"
         return
     fi
     local commit=$(git -C "$repo" rev-parse --short HEAD 2>/dev/null)
     local changed=$(git -C "$repo" status --porcelain --untracked-files=no 2>/dev/null)
-    print -r -- "開発ビルド、コミット ${commit:-?}${changed:+（未コミットの変更あり）}"
+    print -r -- "Development build, commit ${commit:-?}${changed:+ (uncommitted changes)}"
 }
 
 machine() {
@@ -305,15 +305,15 @@ machine() {
 
 set_up() {
     curl -s -m 1 -o /dev/null $address/
-    (( $? == 7 )) || die "port $port is in use: quit H3cApp (or whatever listens there) first, or give another with --port"
+    (( $? == 7 )) || die "port $port is in use: quit H3MacPi (or whatever listens there) first, or give another with --port"
     local shader folders folder
     if [[ -n $bundle ]]; then
         shader=$bundle/Contents/Resources/h3_shaders.metal folders=$bundle/Contents/Resources
     else
-        shader=$repo/build/h3_shaders.metal folders=$repo/native/H3Spike/Packaging
+        shader=$repo/build/h3_shaders.metal folders=$repo/native/H3MacPi/Packaging
     fi
     [[ -f $(executable) && -f $shader ]] ||
-        die "not an H3cApp.app, or a development build without its repository: $source_path"
+        die "not an H3MacPi.app, or a development build without its repository: $source_path"
     mkdir -p "$home/Library/Preferences" "$appdir" "$inputs" || die "cannot make the work dir: $work"
     cp -f -- "$(executable)" "$app" || die "cannot copy the app"
     if [[ -n $bundle ]]; then
@@ -332,14 +332,14 @@ set_up() {
     local models_data=$(plutil -extract 'H3ModelLibrary\.models' raw -o - - <<<"$exported" 2>/dev/null)
     local models=$(base64 -d <<<"$models_data" 2>/dev/null | jq -c . 2>/dev/null)
     [[ -n $models && $(jq 'length' <<<"$models") != 0 ]] ||
-        die "the installed H3cApp has no model: start it once and add one first"
+        die "the installed H3MacPi has no model: start it once and add one first"
     local active=$(plutil -extract 'H3ModelLibrary\.activeModelID' raw -o - - <<<"$exported" 2>/dev/null)
     active=$(jq -r --arg a "$active" '([.[] | select(.id == $a)][0] // .[0]).id' <<<"$models")
     local loras_data=$(plutil -extract 'H3ModelLibrary\.loras' raw -o - - <<<"$exported" 2>/dev/null)
     [[ -n $loras_data ]] || loras_data=$(print -n '[]' | base64)
     # --lora: an entry as the app writes one for a file it is given, with the
     # step count its name says ("4step"). They go first in the list, in the
-    # order given, so that モデル管理 shows them without scrolling.
+    # order given, so that Model Manager shows them without scrolling.
     local lora steps listed added='[]'
     for lora in $extra_loras; do
         [[ -f $lora ]] || die "no such LoRA file: $lora"
@@ -361,12 +361,12 @@ set_up() {
     fi
     local own=$work/own.plist
     print '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict/></plist>' > "$own"
-    plutil -insert 'H3cApp\.apiEnabled' -bool YES "$own" &&
+    plutil -insert 'H3MacPi\.apiEnabled' -bool YES "$own" &&
         plutil -insert 'H3ModelLibrary\.models' -data "$models_data" "$own" &&
         plutil -insert 'H3ModelLibrary\.activeModelID' -string "$active" "$own" &&
         plutil -insert 'H3ModelLibrary\.loras' -data "$loras_data" "$own" || die "cannot write the copy's preferences"
     forget_preferences
-    defaults import H3cAppDevCheck "$own" || die "cannot set the copy's preferences"
+    defaults import H3MacPiDevCheck "$own" || die "cannot set the copy's preferences"
     rm -f -- "$own"
     local id entry
     for id in ${(f)"$(jq -r '.[].id' <<<"$models")"}; do
@@ -428,7 +428,7 @@ start() {
                 family $id
                 [[ $REPLY != hyperflow ]] && { found=$id; break }
             done
-            [[ -n $found ]] || die "the installed H3cApp has no MiniMax-H3 model, only HyperFlow H3 Flash"
+            [[ -n $found ]] || die "the installed H3MacPi has no MiniMax-H3 model, only HyperFlow H3 Flash"
             main_id=$found
         fi
         main_name=$(jq -r --arg m "$main_id" '.[] | select(.id == $m) | .name' <<<"$models")
@@ -645,7 +645,7 @@ make_inputs() {
     local video=$(jq -r '[.[] | select(.ok and ((.videos // []) | length > 0) and .videos[0].width == 512)
                           | .videos[0].path][0] // empty' <<<"$finished")
     if [[ -z $video ]]; then
-        skip_reason="入力に使う512×512の動画が、まだ無い（512×512の生成を先に行う）"
+        skip_reason="there is no 512×512 video to take the inputs from yet (generate a 512×512 video first)"
         return 3
     fi
     local scratch=$inputs/scratch
@@ -654,16 +654,16 @@ make_inputs() {
     local thumbnail=$scratch/${video:t}.png whole=$scratch/whole.wav
     afconvert -f WAVE -d LEI16 "$video" "$whole" >/dev/null 2>&1
     if [[ ! -e $thumbnail || ! -e $whole ]]; then
-        skip_reason="動画から画像と音声を取り出せなかった（qlmanage、afconvert）"
+        skip_reason="could not take a picture and the sound out of the video (qlmanage, afconvert)"
         return 3
     fi
     sips -f horizontal "$thumbnail" --out "$last" >/dev/null 2>&1
     if ! wav_head "$whole" "$sound" 3; then
-        skip_reason="動画の音声を読めなかった（afconvertのWAV）"
+        skip_reason="could not read the video's sound (the WAV afconvert wrote)"
         return 3
     fi
     if [[ ! -e $last ]]; then
-        skip_reason="最後の画像を作れなかった（sips）"
+        skip_reason="could not make the last frame (sips)"
         return 3
     fi
     mv -f -- "$thumbnail" "$first"
@@ -687,21 +687,21 @@ fill() {
             '$REFMOD')
                 value=$(jq -r '.refmod_make.refmod_path // empty' <<<"$finished")
                 if [[ -z $value ]]; then
-                    skip_reason="RefModが無い（refmod_makeが済んでいない）"
+                    skip_reason="no RefMod (refmod_make has not been done)"
                     return 3
                 fi ;;
             '$VIDEO:'*)
                 part=${name#*:}
                 value=$(jq -r --arg n "$part" '.[$n] | select(.ok and ((.videos // []) | length > 0)) | .videos[0].path' <<<"$finished")
                 if [[ -z $value ]]; then
-                    skip_reason="もとにする動画が無い（${part}が済んでいない）"
+                    skip_reason="no video to base this on (${part} has not been done)"
                     return 3
                 fi
                 value=${value:t}
                 # The app opens a new project each time it starts, and
                 # continues only a video of the open one.
                 if [[ ! -e $(project_folder)/$value ]]; then
-                    skip_reason="もとにする動画が、いま開いているプロジェクトに無い（アプリを起動し直した。${part}と一緒に--redoでやり直す）"
+                    skip_reason="the video to base this on is not in the project that is open (the app was started again; redo it with --redo together with ${part})"
                     return 3
                 fi ;;
             '$LORA:'*)
@@ -710,7 +710,7 @@ fill() {
                 # The LoRA of that name, or the first whose name holds it.
                 value=$(jq -r --arg p "$part" '([.[] | select(.name == $p)] + [.[] | select(.name | contains($p))])[0].name // empty' <<<"$body" 2>/dev/null)
                 if [[ -z $value ]]; then
-                    skip_reason="LoRA（名前に${part}を含むもの）が、アプリに登録されていない"
+                    skip_reason="a LoRA whose name holds ${part} is not registered with the app"
                     return 3
                 fi ;;
             *) continue ;;
@@ -768,11 +768,12 @@ make_refmod() {
 # engine's message, or the form's own), and when the int8 cache a compute
 # mode needs is not there or not for this GPU.
 is_refusal() {
-    [[ $1 == *"more than this Mac's"* || $1 == *"このMacのメモリでは生成できない"* ||
-       $1 == *"参照が多すぎて生成できません"* || $1 == *"it takes at most"* ]]
+    [[ $1 == *"more than this Mac's"* || $1 == *"This Mac does not have the memory"* ||
+       $1 == *"Too large for this Mac's memory"* || $1 == *"Too many references to generate"* ||
+       $1 == *"it takes at most"* ]]
 }
 is_no_cache() {
-    [[ $1 == *"int8キャッシュが見つかりません"* || $1 == *"int8キャッシュを使えません"* ]]
+    [[ $1 == *"int8 cache wasn't found"* || $1 == *"can't use the int8 cache"* ]]
 }
 
 # run_job <name> <label> <what it changes> <how it is run>: the record, in
@@ -808,7 +809,7 @@ run_job() {
             done
         fi
         if [[ -z $hyper_id ]]; then
-            skip_reason="HyperFlow H3 Flashのモデルが、アプリに登録されていない"
+            skip_reason="no HyperFlow H3 Flash model is registered with the app"
             return 3
         fi
         puts model "$hyper_name"
@@ -829,7 +830,7 @@ run_job() {
     api /api/generate "$request"
     if [[ $code == 409 ]] && is_no_cache "$body"; then
         if [[ $(jq 'has("compute_mode")' <<<"$request") == true ]]; then
-            skip_reason=$(jq -r '.error // "int8キャッシュが無い"' <<<"$body" 2>/dev/null)
+            skip_reason=$(jq -r '.error // "no int8 cache"' <<<"$body" 2>/dev/null)
             return 3
         fi
         # The Mac's own mode is the int8 cache and there is none: the mode a

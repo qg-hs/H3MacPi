@@ -8,7 +8,7 @@
 #   tools/perf/p0_run.sh <name> <width> <height> <frames> <steps> [VAR=value ...]
 #
 # Writes <name>.log, <name>.mp4 and <name>.json to $P0_OUT (default
-# ~/H3cApp-models/diffusers-p0, outside the synced ~/Documents). Extra
+# ~/H3MacPi-models/diffusers-p0, outside the synced ~/Documents). Extra
 # VAR=value arguments are exported for the run (H3_SDPA_MODE=chunked, ...).
 # P0_SSD=1 runs the app's "SSD streaming" mode instead (BF16 blocks read
 # from the model as they run, no int8 cache): the default where the GPU has
@@ -20,9 +20,9 @@ set -eu
 name=$1 width=$2 height=$3 frames=$4 steps=$5
 shift 5
 root=${0:A:h:h:h}
-out=${P0_OUT:-$HOME/H3cApp-models/diffusers-p0}
-model=${P0_MODEL:-$HOME/Library/Application Support/H3cApp/Imported/MiniMax-H3 GGUF}
-cache=${P0_CACHE:-$HOME/Library/Application Support/H3cApp/cache/B1596340-9D23-4162-8168-FA732395DFC3/dit_int8_v2.cache}
+out=${P0_OUT:-$HOME/H3MacPi-models/diffusers-p0}
+model=${P0_MODEL:-$HOME/Library/Application Support/H3MacPi/Imported/MiniMax-H3 GGUF}
+cache=${P0_CACHE:-$HOME/Library/Application Support/H3MacPi/cache/B1596340-9D23-4162-8168-FA732395DFC3/dit_int8_v2.cache}
 prompt=${P0_PROMPT:-A cat playing with a ball of yarn.}
 mkdir -p "$out"
 # Time only compares between runs on the same power source: this Mac turns

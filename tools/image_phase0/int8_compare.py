@@ -1,4 +1,4 @@
-"""Compare a weight as H3cApp's store restores it (raw BF16 dump from
+"""Compare a weight as H3MacPi's store restores it (raw BF16 dump from
 h3_image_dit_probe ... dump) with the reference reading of the same bytes:
 W = (int8 * row scale), each 256-wide input group multiplied by H256.
 usage: int8_compare.py <checkpoint.safetensors> <tensor name> <dump.bf16>"""

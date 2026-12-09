@@ -258,7 +258,7 @@ static const char *model_dir(char *buf, size_t size) {
     if (dir) return dir;
     const char *home = getenv("HOME") ? getenv("HOME") : ".";
     snprintf(buf, size, "%s/models/seedvr2/SeedVR2-3B-mlx-int8", home);
-    if (!exists(buf)) snprintf(buf, size, "%s/Library/Application Support/H3cApp/Upscalers/SeedVR2", home);
+    if (!exists(buf)) snprintf(buf, size, "%s/Library/Application Support/H3MacPi/Upscalers/SeedVR2", home);
     return buf;
 }
 

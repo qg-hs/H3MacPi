@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""H4 of plans/PROMPT_PLAN.ja.md: GET /api/capabilities, POST /api/validate
-and POST /api/draft against a running H3cApp built from this branch.
+"""H4 of plans/PROMPT_PLAN.md: GET /api/capabilities, POST /api/validate
+and POST /api/draft against a running H3MacPi built from this branch.
 
     python3 tools/prompt_h4/api_check.py [--port 8420] [--project-dir DIR]
 
@@ -10,7 +10,7 @@ list) whether the body is good, malformed or refused by the form's own
 checks; draft changes nothing when refused or when the revision does not
 match, and changes the form without starting a generation when it
 succeeds. Prints one line per check and exits non-zero if any fails.
-Standard library only; the token is read from H3cApp's file per request.
+Standard library only; the token is read from H3MacPi's file per request.
 """
 import argparse
 import json
@@ -19,7 +19,7 @@ import sys
 import urllib.error
 import urllib.request
 
-TOKEN = os.path.expanduser("~/Library/Application Support/H3cApp/api-token")
+TOKEN = os.path.expanduser("~/Library/Application Support/H3MacPi/api-token")
 
 
 def call(port, method, path, body=None):
@@ -43,7 +43,7 @@ def call(port, method, path, body=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--port", type=int, default=8420)
-    parser.add_argument("--project-dir", default=os.path.expanduser("~/H3cApp-models/prompt-h2/project"))
+    parser.add_argument("--project-dir", default=os.path.expanduser("~/H3MacPi-models/prompt-h2/project"))
     parser.add_argument("--project-name", default="H3 Prompt Studio test")
     arguments = parser.parse_args()
     port = arguments.port

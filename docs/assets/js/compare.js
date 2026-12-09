@@ -24,7 +24,9 @@
   var mode = "still";
   var speed = 1;
   var playing = true;
-  var english = (document.documentElement.lang || "").indexOf("en") === 0;
+  var lang = document.documentElement.lang || "";
+  var english = lang.indexOf("en") === 0;
+  var hongKong = lang.indexOf("zh-HK") === 0;
 
   function setPressed(buttons, attribute, value) {
     buttons.forEach(function (button) {
@@ -95,7 +97,9 @@
   });
   play.addEventListener("click", function () {
     playing = !playing;
-    play.textContent = playing ? (english ? "Pause" : "一時停止") : (english ? "Play" : "再生");
+    play.textContent = playing
+      ? (english ? "Pause" : (hongKong ? "暫停" : "暂停"))
+      : (english ? "Play" : "播放");
     start();
   });
   // Both restart together, so neither loops ahead of the other.

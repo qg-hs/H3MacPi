@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""L0 of plans/PROMPT_PLAN.ja.md: is a model folder the one the app's
+"""L0 of plans/PROMPT_PLAN.md: is a model folder the one the app's
 catalog pins (TextEncoderCatalog.swift at a given tag), and does it hold
 what text generation needs? Reads only; writes nothing into the folder.
 
@@ -20,7 +20,7 @@ import struct
 import subprocess
 import sys
 
-CATALOG = "native/H3Spike/Sources/H3cApp/TextEncoderCatalog.swift"
+CATALOG = "native/H3MacPi/Sources/H3MacPi/TextEncoderCatalog.swift"
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
 

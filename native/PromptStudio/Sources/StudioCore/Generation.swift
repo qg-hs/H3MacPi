@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 
 /// The settings a generation is sent with (6, GenerationProfile). Every
-/// value goes into the request: H3cApp's POST /api/generate replaces the
+/// value goes into the request: H3MacPi's POST /api/generate replaces the
 /// form with the request and falls back to defaults for what is left out
 /// (2.4), so nothing is left to the form.
 public struct GenerationProfile: Codable, Equatable, Sendable {
@@ -24,7 +24,7 @@ public struct GenerationProfile: Codable, Equatable, Sendable {
     }
 }
 
-/// What H3cApp reports and has, read just before sending (7.4).
+/// What H3MacPi reports and has, read just before sending (7.4).
 public struct H3Environment: Equatable, Sendable {
     public struct VideoModel: Equatable, Sendable {
         public var id: String, name: String, path: String
@@ -48,7 +48,7 @@ public struct H3Environment: Equatable, Sendable {
     public var generating: Bool
     public var videoModel: VideoModel?
     public var imageModel: ImageModel?
-    /// Light text encoders H3cApp reports ready (GET /api/text-encoders).
+    /// Light text encoders H3MacPi reports ready (GET /api/text-encoders).
     public var readyEncoders: Set<TargetEncoder>
     public var projectPath: String?
     public var projectUntitled: Bool
@@ -65,7 +65,7 @@ public struct H3Environment: Equatable, Sendable {
     }
 }
 
-/// One request sent to H3cApp and what came of it (6, JobRecord).
+/// One request sent to H3MacPi and what came of it (6, JobRecord).
 extension Array where Element == JobRecord {
     /// The job in place of the one with its ID, or first (the list is
     /// newest first). A finished job is not put back to running by a late
@@ -86,7 +86,7 @@ public struct JobRecord: Codable, Identifiable, Equatable, Sendable {
         /// The request may or may not have been taken (the connection broke
         /// while sending): never sent again by itself (7.5).
         case acceptanceUnknown
-        /// H3cApp quit while it ran (its job record says so after a restart).
+        /// H3MacPi quit while it ran (its job record says so after a restart).
         case interrupted
     }
     public struct ResultRef: Codable, Equatable, Sendable {
@@ -110,14 +110,14 @@ public struct JobRecord: Codable, Identifiable, Equatable, Sendable {
     public var message: String?
     public var result: ResultRef?
     public var wallSeconds: Double?
-    /// Sent as "client_request_id" to an H3cApp with jobs (API version 3,
-    /// plans/PROMPT_PLAN.ja.md H5): sending it again cannot start a second
+    /// Sent as "client_request_id" to an H3MacPi with jobs (API version 3,
+    /// plans/PROMPT_PLAN.md H5): sending it again cannot start a second
     /// generation, and the job can be found by it after a lost reply.
     public var clientRequestID: String?
-    /// H3cApp's job ID for it, once known.
+    /// H3MacPi's job ID for it, once known.
     public var appJobID: String?
 
-    /// Still to be settled, and findable in H3cApp by its client ID.
+    /// Still to be settled, and findable in H3MacPi by its client ID.
     public var canReconnect: Bool {
         clientRequestID != nil && [.submitting, .running, .acceptanceUnknown].contains(state)
     }
@@ -135,54 +135,54 @@ public struct JobRecord: Codable, Identifiable, Equatable, Sendable {
     }
 }
 
-/// From a prompt item to the body of H3cApp v0.13.1's POST /api/generate
+/// From a prompt item to the body of H3MacPi v0.13.1's POST /api/generate
 /// (7.3), with the checks that come before sending (7.4). Only fields the
 /// API takes; the writer's JSON never goes there.
 public enum H3RequestCompiler {
-    /// Why the item cannot be sent as it is (in Japanese, for the screen).
+    /// Why the item cannot be sent as it is (in English, for the screen).
     public static func problems(_ item: PromptItem, _ profile: GenerationProfile,
                                 _ environment: H3Environment) -> [String] {
         var problems: [String] = []
         if (item.rendered ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            problems.append("採用した版がありません")
+            problems.append("There is no accepted version")
         }
-        if !environment.engineReady { problems.append("H3cApp のエンジンの準備ができていません") }
-        if environment.generating { problems.append("H3cApp が別の生成をしています") }
+        if !environment.engineReady { problems.append("H3MacPi's engine is not ready") }
+        if environment.generating { problems.append("H3MacPi is generating something else") }
         if environment.projectUntitled || environment.projectPath == nil {
-            problems.append("生成先の名前付きのプロジェクトが開いていません")
+            problems.append("The named project for generation is not open")
         }
         let encoder = item.targetEncoder
         if encoder != .standard && !environment.readyEncoders.contains(encoder) {
-            problems.append("テキストエンコーダ「\(encoder.rawValue)」が H3cApp で準備されていません")
+            problems.append("The text encoder \"\(encoder.rawValue)\" is not ready in H3MacPi")
         }
         switch item.kind {
         case .video:
-            if item.mode != .t2va { problems.append("最初・最後の画像から作る動画は、まだ送れません（H2 は文章からだけ）") }
-            if !(1...15).contains(item.seconds) { problems.append("長さは 1〜15 秒です") }
+            if item.mode != .t2va { problems.append("Videos made from a first and last picture cannot be sent yet (H2 is text only)") }
+            if !(1...15).contains(item.seconds) { problems.append("The length must be 1 to 15 seconds") }
             guard let model = environment.videoModel else {
-                problems.append("H3cApp に使用中の動画モデルがありません")
+                problems.append("H3MacPi has no video model in use")
                 break
             }
             if encoder == .standard && !model.hasStandardEncoder {
-                problems.append("動画モデル「\(model.name)」には標準のテキストエンコーダ（32B）がありません。軽量のテキストエンコーダを選んでください")
+                problems.append("The video model \"\(model.name)\" has no standard text encoder (32B). Choose a light text encoder instead")
             }
             if let choices = model.stepChoices {
                 if !choices.contains(profile.steps) {
-                    problems.append("このモデル（\(model.family)）のステップ数は \(choices.map(String.init).joined(separator: "・")) のどれかです")
+                    problems.append("This model (\(model.family)) takes one of these step counts: \(choices.map(String.init).joined(separator: ", "))")
                 }
             } else if !model.stepRange.contains(profile.steps) {
-                problems.append("ステップ数は \(model.stepRange.lowerBound)〜\(model.stepRange.upperBound) です")
+                problems.append("The step count must be between \(model.stepRange.lowerBound) and \(model.stepRange.upperBound)")
             }
-            if !validSize(profile.sizeProfile) { problems.append("大きさ「\(profile.sizeProfile)」は使えません") }
+            if !validSize(profile.sizeProfile) { problems.append("The size \"\(profile.sizeProfile)\" cannot be used") }
         case .image:
             guard let model = environment.imageModel else {
-                problems.append("H3cApp に使用中の画像モデルがありません")
+                problems.append("H3MacPi has no image model in use")
                 break
             }
             if model.isPH3 && encoder != .standard {
-                problems.append("P-H3-Image では標準のテキストエンコーダだけが使えます")
+                problems.append("P-H3-Image can use only the standard text encoder")
             }
-            if !validImageSize(profile.imageSize) { problems.append("画像の大きさ「\(profile.imageSize)」は使えません") }
+            if !validImageSize(profile.imageSize) { problems.append("The image size \"\(profile.imageSize)\" cannot be used") }
         }
         return problems
     }

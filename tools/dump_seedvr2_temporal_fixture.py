@@ -1,4 +1,4 @@
-"""Reference tensors for H3cApp's temporal SeedVR2 (tests/test_seedvr2_temporal.c),
+"""Reference tensors for H3MacPi's temporal SeedVR2 (tests/test_seedvr2_temporal.c),
 from the official ByteDance-Seed/SeedVR code run on the CPU in float32 with
 the very weights the engine uses (seedvr2_ref.py). Development only; needs
 torch, diffusers, einops, omegaconf, rotary-embedding-torch, safetensors and

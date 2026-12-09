@@ -48,6 +48,6 @@ h3_generate_cli
 .DS_Store
 
 # Swift Package Manager build output.
-native/H3Spike/.build/
+native/H3MacPi/.build/
 h3_vsr_run
 __pycache__/

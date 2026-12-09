@@ -20,14 +20,24 @@
     }
   }
 
-  var english = (document.documentElement.lang || "").indexOf("en") === 0;
-  var messages = english ? {
-    ok: "Copied. Paste it into the app's prompt field.",
-    error: "Couldn't copy automatically. Press ⌘C to copy the selected text."
-  } : {
-    ok: "コピーしました。アプリのプロンプト欄に貼り付けてください。",
-    error: "自動でコピーできませんでした。選択された文字を ⌘C でコピーしてください。"
-  };
+  var lang = document.documentElement.lang || "";
+  var messages;
+  if (lang.indexOf("en") === 0) {
+    messages = {
+      ok: "Copied. Paste it into the app's prompt field.",
+      error: "Couldn't copy automatically. Press ⌘C to copy the selected text."
+    };
+  } else if (lang.indexOf("zh-HK") === 0) {
+    messages = {
+      ok: "已複製。請貼到應用程式的提示詞欄位。",
+      error: "無法自動複製。請按 ⌘C 複製選取的文字。"
+    };
+  } else {
+    messages = {
+      ok: "已复制。请粘贴到应用的提示词输入框。",
+      error: "无法自动复制。请按 ⌘C 复制选中的文字。"
+    };
+  }
 
   document.querySelectorAll("[data-copy-target]").forEach(function (button) {
     var target = document.getElementById(button.getAttribute("data-copy-target"));

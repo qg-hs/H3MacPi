@@ -497,7 +497,7 @@ int h3_vsr_session_pending_frames(const h3_vsr_session *s) {
 
 /* The DiT's per-block callback: the caller's progress over all tiles of
  * the chunk ("vsr dit", tile * blocks + block, tiles * blocks) and the
- * cancel flag, so a 中止 lands within a block rather than after the DiT. */
+ * cancel flag, so a cancel lands within a block rather than after the DiT. */
 typedef struct {
     h3_progress_callback on_progress;
     void *opaque;

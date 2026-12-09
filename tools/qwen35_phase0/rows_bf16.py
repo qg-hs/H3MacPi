@@ -25,7 +25,7 @@ from safetensors.torch import save_file
 from transformers.models.qwen3_vl.configuration_qwen3_vl import Qwen3VLTextConfig
 from transformers.models.qwen3_vl.modeling_qwen3_vl import Qwen3VLTextDecoderLayer, Qwen3VLTextRotaryEmbedding
 
-OUT = os.environ.get("Q0_OUT", os.path.expanduser("~/H3cApp-models/qwen35/q0"))
+OUT = os.environ.get("Q0_OUT", os.path.expanduser("~/H3MacPi-models/qwen35/q0"))
 PREFIX = "model.language_model."
 
 

@@ -1,15 +1,15 @@
 import Foundation
 import StudioCore
 
-/// One generation through H3cApp at a time (7.5): read what H3cApp has,
+/// One generation through H3MacPi at a time (7.5): read what H3MacPi has,
 /// open the helper's own named project, send the request once and follow it
 /// to its result.
 ///
-/// An H3cApp with jobs (API version 3, plans/PROMPT_PLAN.ja.md H5) gets the
+/// An H3MacPi with jobs (API version 3, plans/PROMPT_PLAN.md H5) gets the
 /// request with a "client_request_id": the reply names the job, which is
 /// followed by its ID, cancelled by its ID, and found again by the client ID
 /// when a reply was lost (sending again with the same ID cannot start a
-/// second generation). An older H3cApp (v0.13.1) has no job ID: the result
+/// second generation). An older H3MacPi (v0.13.1) has no job ID: the result
 /// is tied to a file of the project by comparing its lists before and
 /// after, which assumes nobody else generates in that window meanwhile;
 /// anything that does not add up stops instead of guessing.
@@ -25,7 +25,7 @@ public final class GenerationCoordinator: @unchecked Sendable {
         public var elapsed: Double?
     }
 
-    // MARK: what H3cApp has
+    // MARK: what H3MacPi has
 
     public func environment() async throws -> H3Environment {
         let status = try await api.get("/api/status")
@@ -71,7 +71,7 @@ public final class GenerationCoordinator: @unchecked Sendable {
     }
 
     /// Opens the helper's project (the folder `<directory>/<name>`),
-    /// creating it the first time. H3cApp's other projects are not touched;
+    /// creating it the first time. H3MacPi's other projects are not touched;
     /// the window switches to this one, which the screen says before.
     public func openProject(directory: URL, name: String) async throws -> String {
         let folder = directory.appendingPathComponent(name, isDirectory: true)
@@ -89,7 +89,7 @@ public final class GenerationCoordinator: @unchecked Sendable {
         let opened = try await api.get("/api/project")
         guard let path = opened["path"] as? String,
               URL(fileURLWithPath: path).standardizedFileURL == folder.standardizedFileURL else {
-            throw H3APIError(kind: .badReply, status: 200, message: "H3cApp が \(folder.path) を開きませんでした")
+            throw H3APIError(kind: .badReply, status: 200, message: "H3MacPi did not open \(folder.path)")
         }
         return path
     }
@@ -102,7 +102,7 @@ public final class GenerationCoordinator: @unchecked Sendable {
 
     /// Sends `request` (a body from H3RequestCompiler) into the open project
     /// `projectPath` and follows it to the end. Never starts two
-    /// generations. `record` gets the job before it is sent and once H3cApp
+    /// generations. `record` gets the job before it is sent and once H3MacPi
     /// names it, for the caller to keep (and reconnect to after a quit).
     public func run(kind: GenerationKind, request: String, projectPath: String, modelName: String?,
                     record: @escaping @Sendable (JobRecord) -> Void = { _ in },
@@ -120,7 +120,7 @@ public final class GenerationCoordinator: @unchecked Sendable {
         do {
             let status = try await api.get("/api/status")
             if (status["is_generating"] as? Bool) == true {
-                return finish(.failed, "H3cApp が別の生成をしています")
+                return finish(.failed, "H3MacPi is generating something else")
             }
             before = try await api.get("/api/project")
         } catch {
@@ -128,18 +128,18 @@ public final class GenerationCoordinator: @unchecked Sendable {
         }
         guard let path = before["path"] as? String,
               URL(fileURLWithPath: path).standardizedFileURL == URL(fileURLWithPath: projectPath).standardizedFileURL else {
-            return finish(.failed, "H3cApp で開いているプロジェクトが、生成先と違います")
+            return finish(.failed, "The project open in H3MacPi is not the generation target")
         }
         let known = Set(Self.files(before, kind).compactMap { $0["file"] as? String })
 
-        // Check first with POST /api/validate (H3cApp with API version 2,
-        // plans/PROMPT_PLAN.ja.md H4): it reads the request as generate
+        // Check first with POST /api/validate (H3MacPi with API version 2,
+        // plans/PROMPT_PLAN.md H4): it reads the request as generate
         // would, runs the form's own checks, and changes nothing. An app
         // without it (404) goes on as before.
         if kind == .video {
             switch await validate(request) {
             case .problems(let problems):
-                return finish(.failed, "H3cApp の検査: " + problems.joined(separator: " / "))
+                return finish(.failed, "H3MacPi's checks: " + problems.joined(separator: " / "))
             case .valid, .unavailable:
                 break
             }
@@ -153,12 +153,12 @@ public final class GenerationCoordinator: @unchecked Sendable {
         do {
             let (status, _) = try await api.postRaw("/api/generate", request)
             guard status == 202 || status == 200 else {
-                return finish(.failed, "H3cApp が受け付けませんでした（\(status)）")
+                return finish(.failed, "H3MacPi did not accept it (\(status))")
             }
         } catch let error as H3APIError {
             if error.kind == .unknownOutcome { return finish(.acceptanceUnknown, error.errorDescription) }
-            // 400/409: H3cApp may have changed its form before refusing (2.4).
-            return finish(.failed, (error.errorDescription ?? "") + "（H3cApp のフォームが変わっていることがあります）")
+            // 400/409: H3MacPi may have changed its form before refusing (2.4).
+            return finish(.failed, (error.errorDescription ?? "") + " (H3MacPi's form may have changed)")
         } catch {
             return finish(.acceptanceUnknown, "\(error)")
         }
@@ -179,14 +179,14 @@ public final class GenerationCoordinator: @unchecked Sendable {
                 if (status["is_generating"] as? Bool) != true { break }
             } catch {
                 failures += 1
-                if failures >= 30 { return finish(.failed, "H3cApp の状態を取れなくなりました（生成は続いているかもしれません）") }
+                if failures >= 30 { return finish(.failed, "H3MacPi's state can no longer be read (the generation may still be running)") }
             }
         }
         if let message = last["error_message"] as? String, !message.isEmpty {
-            return finish(.failed, "H3cApp: \(message)")
+            return finish(.failed, "H3MacPi: \(message)")
         }
         if (last["is_cancelling"] as? Bool) == true {
-            return finish(.cancelled, "中止されました")
+            return finish(.cancelled, "Cancelled")
         }
 
         // Tie the result to one new file of the same project.
@@ -194,7 +194,7 @@ public final class GenerationCoordinator: @unchecked Sendable {
             let after = try await api.get("/api/project")
             guard let pathAfter = after["path"] as? String,
                   URL(fileURLWithPath: pathAfter).standardizedFileURL == URL(fileURLWithPath: projectPath).standardizedFileURL else {
-                return finish(.failed, "生成のあいだに、H3cApp のプロジェクトが切り替わりました")
+                return finish(.failed, "H3MacPi's project switched while generating")
             }
             var new = Self.files(after, kind).filter { !known.contains($0["file"] as? String ?? "") }
             // A chain (custom clips) adds its joined video, which names the
@@ -204,8 +204,8 @@ public final class GenerationCoordinator: @unchecked Sendable {
                 if joined.count == 1 { new = joined }
             }
             guard new.count == 1, let file = new[0]["file"] as? String else {
-                return finish(.failed, new.isEmpty ? "新しい\(kind == .video ? "動画" : "画像")が見つかりません（中止されたかもしれません）"
-                                                    : "新しいファイルが \(new.count) つあり、どれか決められません")
+                return finish(.failed, new.isEmpty ? "No new \(kind == .video ? "video" : "image") was found (it may have been cancelled)"
+                                                    : "There are \(new.count) new files and none can be chosen")
             }
             let filePath = new[0]["path"] as? String
                 ?? URL(fileURLWithPath: projectPath).appendingPathComponent(kind == .video ? "videos" : "images")
@@ -229,9 +229,9 @@ public final class GenerationCoordinator: @unchecked Sendable {
         "/api/jobs?client_request_id=" + (id.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? id)
     }
 
-    /// Sends with the job's client ID. When the reply is lost, asks H3cApp
+    /// Sends with the job's client ID. When the reply is lost, asks H3MacPi
     /// for the job by that ID, and sends again (with the same ID, so at most
-    /// one generation) only when H3cApp says it has none.
+    /// one generation) only when H3MacPi says it has none.
     func runAsJob(_ start: JobRecord, began: Date, record: @Sendable (JobRecord) -> Void,
                   progress: @escaping @Sendable (Progress) -> Void) async -> JobRecord {
         var job = start
@@ -245,7 +245,7 @@ public final class GenerationCoordinator: @unchecked Sendable {
               var object = (try? JSONSerialization.jsonObject(with: Data(job.request.utf8))) as? [String: Any],
               let data = try? JSONSerialization.data(withJSONObject: { object["client_request_id"] = clientID; return object }(),
                                                      options: [.sortedKeys]) else {
-            return finish(.failed, "送る内容を JSON として読めません")
+            return finish(.failed, "The content to send cannot be read as JSON")
         }
         let body = String(decoding: data, as: UTF8.self)
         record(job)
@@ -254,7 +254,7 @@ public final class GenerationCoordinator: @unchecked Sendable {
             do {
                 let (_, reply) = try await api.postRaw("/api/generate", body)
                 guard let id = (reply as? [String: Any])?["job_id"] as? String else {
-                    return finish(.failed, "H3cApp の返事にジョブ ID がありません")
+                    return finish(.failed, "H3MacPi's reply has no job ID")
                 }
                 appID = id
             } catch let error as H3APIError where error.kind == .unknownOutcome {
@@ -262,26 +262,26 @@ public final class GenerationCoordinator: @unchecked Sendable {
                     let found = try await api.get(Self.clientQuery(clientID))
                     appID = found["job_id"] as? String
                 } catch let lookup as H3APIError where lookup.kind == .notFound {
-                    // H3cApp did not take it: sending again is safe.
+                    // H3MacPi did not take it: sending again is safe.
                     if attempt == 1 { return finish(.acceptanceUnknown, error.errorDescription) }
                 } catch _ {
-                    return finish(.acceptanceUnknown, (error.errorDescription ?? "") + "（あとで「つなぎ直す」で確かめられます）")
+                    return finish(.acceptanceUnknown, (error.errorDescription ?? "") + " (you can check later with Reconnect)")
                 }
             } catch let error as H3APIError {
-                // 400/409: H3cApp may have changed its form before refusing (2.4).
-                return finish(.failed, (error.errorDescription ?? "") + "（H3cApp のフォームが変わっていることがあります）")
+                // 400/409: H3MacPi may have changed its form before refusing (2.4).
+                return finish(.failed, (error.errorDescription ?? "") + " (H3MacPi's form may have changed)")
             } catch {
                 return finish(.acceptanceUnknown, "\(error)")
             }
         }
-        guard let appID else { return finish(.acceptanceUnknown, "H3cApp がこの要求を受け取ったか分かりません") }
+        guard let appID else { return finish(.acceptanceUnknown, "It is not known whether H3MacPi received this request") }
         job.appJobID = appID
         job.state = .running
         record(job)
         return await follow(job, began: began, progress: progress)
     }
 
-    /// Follows H3cApp's job until it ends. When H3cApp cannot be reached for
+    /// Follows H3MacPi's job until it ends. When H3MacPi cannot be reached for
     /// a minute, returns the job still running (it can be reconnected to).
     func follow(_ start: JobRecord, began: Date, progress: @escaping @Sendable (Progress) -> Void) async -> JobRecord {
         var job = start
@@ -291,7 +291,7 @@ public final class GenerationCoordinator: @unchecked Sendable {
             job.wallSeconds = Date().timeIntervalSince(began)
             return job
         }
-        guard let id = job.appJobID else { return finish(.failed, "H3cApp のジョブ ID がありません") }
+        guard let id = job.appJobID else { return finish(.failed, "H3MacPi's job ID is missing") }
         var failures = 0
         while true {
             do {
@@ -300,7 +300,7 @@ public final class GenerationCoordinator: @unchecked Sendable {
                 switch item["state"] as? String {
                 case "completed":
                     guard let path = item["result"] as? String else {
-                        return finish(.failed, "H3cApp のジョブに結果のファイルがありません")
+                        return finish(.failed, "H3MacPi's job has no result file")
                     }
                     let file = URL(fileURLWithPath: path).lastPathComponent
                     // The seed and time, from the project's list (best effort).
@@ -313,11 +313,11 @@ public final class GenerationCoordinator: @unchecked Sendable {
                                        generationSeconds: listed["generation_seconds"] as? Double)
                     return finish(.completed, nil)
                 case "failed":
-                    return finish(.failed, "H3cApp: " + ((item["message"] as? String) ?? "生成が終わりませんでした"))
+                    return finish(.failed, "H3MacPi: " + ((item["message"] as? String) ?? "the generation did not finish"))
                 case "cancelled":
-                    return finish(.cancelled, "中止されました")
+                    return finish(.cancelled, "Cancelled")
                 case "interrupted":
-                    return finish(.interrupted, "H3cApp がこの生成の途中で終了しました")
+                    return finish(.interrupted, "H3MacPi quit while this generation was running")
                 default:
                     if let status = try? await api.get("/api/status"), status["job_id"] as? String == id {
                         progress(Progress(fraction: status["progress"] as? Double,
@@ -326,11 +326,11 @@ public final class GenerationCoordinator: @unchecked Sendable {
                     }
                 }
             } catch let error as H3APIError where error.kind == .notFound {
-                return finish(.failed, "H3cApp にこのジョブの記録がありません")
+                return finish(.failed, "H3MacPi has no record of this job")
             } catch {
                 failures += 1
                 if failures >= 30 {
-                    return finish(.running, "H3cApp の状態を取れなくなりました（生成は続いているかもしれません。あとで「つなぎ直す」で確かめられます）")
+                    return finish(.running, "H3MacPi's state can no longer be read (the generation may still be running; you can check later with Reconnect)")
                 }
             }
             try? await Task.sleep(nanoseconds: UInt64(pollInterval * 1_000_000_000))
@@ -338,12 +338,12 @@ public final class GenerationCoordinator: @unchecked Sendable {
     }
 
     /// Settles a job kept from before (the helper quit, or the reply was
-    /// lost): finds it in H3cApp by its client ID and follows it to the end.
-    /// A job H3cApp never took ends "failed" saying so (it can be sent again).
+    /// lost): finds it in H3MacPi by its client ID and follows it to the end.
+    /// A job H3MacPi never took ends "failed" saying so (it can be sent again).
     public func reconnect(_ saved: JobRecord, progress: @escaping @Sendable (Progress) -> Void) async -> JobRecord {
         var job = saved
         guard Self.hasJobs(await capabilities()) else {
-            job.message = "この H3cApp にはジョブの API（バージョン 3）がありません"
+            job.message = "This H3MacPi has no job API (version 3)"
             return job
         }
         if job.appJobID == nil {
@@ -352,7 +352,7 @@ public final class GenerationCoordinator: @unchecked Sendable {
                 job.appJobID = try await api.get(Self.clientQuery(clientID))["job_id"] as? String
             } catch let error as H3APIError where error.kind == .notFound {
                 job.state = .failed
-                job.message = "H3cApp はこの要求を受け取っていませんでした（もう一度送れます）"
+                job.message = "H3MacPi had not received this request (you can send it again)"
                 return job
             } catch {
                 job.message = (error as? LocalizedError)?.errorDescription ?? "\(error)"
@@ -366,10 +366,10 @@ public final class GenerationCoordinator: @unchecked Sendable {
     public enum Validation: Equatable, Sendable {
         case valid
         case problems([String])
-        case unavailable          // an H3cApp before validate (or not reachable for it)
+        case unavailable          // an H3MacPi before validate (or not reachable for it)
     }
 
-    /// POST /api/validate: whether H3cApp would take this video request
+    /// POST /api/validate: whether H3MacPi would take this video request
     /// now, without changing its form.
     public func validate(_ request: String) async -> Validation {
         do {
@@ -378,13 +378,13 @@ public final class GenerationCoordinator: @unchecked Sendable {
             if valid { return .valid }
             var problems = object["problems"] as? [String] ?? []
             if let error = object["error"] as? String { problems.insert(error, at: 0) }
-            return .problems(problems.isEmpty ? ["H3cApp が受け付けません"] : problems)
+            return .problems(problems.isEmpty ? ["H3MacPi does not accept it"] : problems)
         } catch {
             return .unavailable
         }
     }
 
-    /// POST /api/draft: puts the request into H3cApp's form without
+    /// POST /api/draft: puts the request into H3MacPi's form without
     /// generating, only if the form is still at the revision read just
     /// before (GET /api/status "form_revision"). Returns the problems the
     /// form reports, or throws (409 when the form changed meanwhile).
@@ -392,7 +392,7 @@ public final class GenerationCoordinator: @unchecked Sendable {
         let status = try await api.get("/api/status")
         guard let revision = status["form_revision"] as? String else {
             throw H3APIError(kind: .notFound, status: 404,
-                             message: "この H3cApp には、生成せずにフォームへ反映する API（/api/draft）がありません")
+                             message: "This H3MacPi has no API to put a request into the form without generating (/api/draft)")
         }
         guard var object = (try? JSONSerialization.jsonObject(with: Data(request.utf8))) as? [String: Any] else {
             throw H3APIError(kind: .badReply, status: 0, message: "bad request JSON")
@@ -403,13 +403,13 @@ public final class GenerationCoordinator: @unchecked Sendable {
         return (body as? [String: Any])?["problems"] as? [String] ?? []
     }
 
-    /// GET /api/capabilities, or nil from an H3cApp before it.
+    /// GET /api/capabilities, or nil from an H3MacPi before it.
     public func capabilities() async -> [String: Any]? {
         try? await api.get("/api/capabilities")
     }
 
     /// Stops the generation this helper started (7.5: only when it is ours).
-    /// With H3cApp's job ID, H3cApp cancels that job only, and nothing when
+    /// With H3MacPi's job ID, H3MacPi cancels that job only, and nothing when
     /// another generation is running instead.
     public func cancel(jobID: String? = nil) async {
         _ = try? await api.post("/api/cancel", jobID.map { ["job_id": $0] } ?? [:])

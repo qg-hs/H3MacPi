@@ -1,21 +1,22 @@
 #!/usr/bin/env python3
-"""R2 of plans/PROMPT_PLAN.ja.md (12.4): the reader's effect.
+"""R2 of plans/PROMPT_PLAN.md (12.4): the reader's effect.
 
 The same adopted prompts (phase 0's Claude "standard", full instruction, all
-checks passed) are generated with each text encoder of H3cApp - the standard
+checks passed) are generated with each text encoder of H3MacPi - the standard
 one and the light ones - with the model, seed, size, steps and speed fixed,
-so only the reader differs. Japanese dialogue is also given to the 9B in
-kana as a condition of its own (the 9B misreads kanji in dialogue).
+so only the reader differs. Dialogue is also given to the 9B in
+pinyin as a condition of its own (the 9B misreads Chinese characters in
+dialogue).
 
     python3 tools/prompt_r2/reader_compare.py check   # validate every request, generate nothing
     python3 tools/prompt_r2/reader_compare.py run     # generate what is not made yet, case by case
     python3 tools/prompt_r2/reader_compare.py index   # rewrite index.html
     python3 tools/prompt_r2/reader_compare.py listen  # listen.html: dialogue cases, readers hidden
 
-Needs a running H3cApp built from this repository (api_version 3 or later)
+Needs a running H3MacPi built from this repository (api_version 3 or later)
 whose light text encoders are set up, and generates in its own project. The
-API token is read from H3cApp's file for every request and goes nowhere else.
-Videos and records go to ~/H3cApp-models/prompt-r2/gen/ (not into Git).
+API token is read from H3MacPi's file for every request and goes nowhere else.
+Videos and records go to ~/H3MacPi-models/prompt-r2/gen/ (not into Git).
 Standard library only.
 """
 import argparse
@@ -33,9 +34,9 @@ import uuid
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 CASES = os.path.join(REPO, "tools/prompt_phase0/cases.json")
-TEXT = os.path.expanduser("~/H3cApp-models/prompt-p0/text/full")
-BASE = os.path.expanduser("~/H3cApp-models/prompt-r2")
-TOKEN = os.path.expanduser("~/Library/Application Support/H3cApp/api-token")
+TEXT = os.path.expanduser("~/H3MacPi-models/prompt-p0/text/full")
+BASE = os.path.expanduser("~/H3MacPi-models/prompt-r2")
+TOKEN = os.path.expanduser("~/Library/Application Support/H3MacPi/api-token")
 
 # (condition name, text_encoder, prompt variant)
 CONDITIONS = [
@@ -46,11 +47,11 @@ CONDITIONS = [
     ("9b-mlx4", "qwen3.5-9b-mlx4", "as-written"),
     ("9b-mlx4-kana", "qwen3.5-9b-mlx4", "kana"),
 ]
-# The Japanese dialogue of the phase 0 cases, in kana (the same words).
+# The dialogue of the phase 0 cases, in pinyin (the same words).
 KANA = {
-    "熱いから気をつけてね": "あついから きをつけてね",
-    "明日、転校するんだ": "あした、てんこうするんだ",
-    "…知ってた": "…しってた",
+    "小心烫": "xiǎo xīn tàng",
+    "明天我要转学了": "míng tiān wǒ yào zhuǎn xué le",
+    "…我早就知道": "…wǒ zǎo jiù zhī dào",
 }
 SEED = "20261121"
 SIZE = "landscape-medium"
@@ -94,7 +95,7 @@ def prompt_for(case, variant):
 
 def jobs(cases, conditions):
     """Every (case, condition) to make, case by case so each case is complete early.
-    The kana condition only where the prompt has Japanese dialogue to change."""
+    The kana condition only where the prompt has a Chinese line to change."""
     for case in cases:
         for name, encoder, variant in CONDITIONS:
             if conditions and name not in conditions.split(","):
@@ -137,12 +138,12 @@ def open_project(port):
 def ready(port):
     status, state = call(port, "GET", "/api/status")
     if status != 200:
-        sys.exit("H3cApp's API did not answer: %s %s" % (status, state))
+        sys.exit("H3MacPi's API did not answer: %s %s" % (status, state))
     if not str(state.get("engine_state", "")).startswith("ready"):
         sys.exit("the engine is not ready: %s" % state.get("engine_state"))
     _, caps = call(port, "GET", "/api/capabilities")
     if (caps or {}).get("api_version", 0) < 3:
-        sys.exit("H3cApp is older than this script (api_version %s)" % (caps or {}).get("api_version"))
+        sys.exit("H3MacPi is older than this script (api_version %s)" % (caps or {}).get("api_version"))
     return state, caps
 
 
@@ -261,14 +262,14 @@ def write_listening(out_dir, seed):
         key[case["id"]] = {chr(65 + i): name for i, name in enumerate(stems)}
         cells = "".join('<td><b>%s</b><br><video src="%s_%s.mp4" controls preload="metadata" width="336"></video></td>'
                         % (chr(65 + i), case["id"], name) for i, name in enumerate(stems))
-        sections.append("<h2>%s</h2><p>%s<br>台詞: %s</p><table><tr>%s</tr></table>"
+        sections.append("<h2>%s</h2><p>%s<br>Dialogue: %s</p><table><tr>%s</tr></table>"
                         % (case["id"], html.escape(case["prompt"]),
                            " / ".join(html.escape(d) for d in case["dialogue"]), cells))
     with open(os.path.join(out_dir, "listen.html"), "w") as handle:
         handle.write("<!doctype html><meta charset=utf-8><title>R2 listening</title><style>"
                      "body{font:14px system-ui;margin:16px}td{vertical-align:top;padding:4px}</style>"
-                     "<p>読み手（テキストエンコーダ）の名前を伏せてあります。台詞が聞き取れるか、言い間違い・"
-                     "読み間違いがないかを A〜F ごとに書いてください。対応は listen-key.json にあります。</p>%s"
+                     "<p>The readers (text encoders) are hidden behind letters. For each of A to F, write whether "
+                     "the dialogue is audible, and whether any word is mispronounced. The key is in listen-key.json.</p>%s"
                      % "".join(sections))
     with open(os.path.join(out_dir, "listen-key.json"), "w") as handle:
         json.dump({"seed": seed, "key": key}, handle, ensure_ascii=False, indent=1)

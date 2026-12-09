@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Prompts to fit a small text encoder on (plans/QWEN35_ENCODER_PLAN.ja.md,
-A.9): written from word lists with a fixed seed, in the shapes H3cApp's
+"""Prompts to fit a small text encoder on (plans/QWEN35_ENCODER_PLAN.md,
+A.9): written from word lists with a fixed seed, in the shapes H3MacPi's
 prompts take - the three-part description (with and without lines of
-dialogue in <d>...</d>, English and Japanese, kanji and kana), plain
-English and plain Japanese.
+dialogue in <d>...</d>, English and Chinese, simplified and traditional),
+plain English and plain Chinese.
 
     corpus.py <out dir> [count]
 
@@ -98,35 +98,35 @@ LINES_EN = ["Good morning! Your coffee is ready.", "Careful, it's still hot.", "
             "Two tickets to the harbor, please.", "Thank you for coming all this way.", "Don't worry, I'll fix it by tomorrow.",
             "Look how much the garden has grown.", "Happy birthday, little one.", "No sugar for me, thanks.",
             "That's the best bread in the whole town.", "Are you sure this is the right road?"]
-# (as written, in kana)
-LINES_JA = [("熱いから気をつけてね", "あついからきをつけてね"), ("おはよう、今日は早いね", "おはよう、きょうははやいね"),
-            ("雨が止んだら出かけよう", "あめがやんだらでかけよう"), ("もう少しで出来上がりますよ", "もうすこしでできあがりますよ"),
-            ("この道をまっすぐ行ってください", "このみちをまっすぐいってください"), ("久しぶりだね、元気だった？", "ひさしぶりだね、げんきだった？"),
-            ("お茶をもう一杯いかがですか", "おちゃをもういっぱいいかがですか"), ("終電は十二時ですよ", "しゅうでんはじゅうにじですよ"),
-            ("ゆっくりでいいから、落とさないでね", "ゆっくりでいいから、おとさないでね"), ("明日の朝、駅で待っています", "あしたのあさ、えきでまっています"),
-            ("いらっしゃいませ、どうぞ中へ", "いらっしゃいませ、どうぞなかへ"), ("海の音が聞こえる？", "うみのおとがきこえる？"),
-            ("これは祖父の船なんです", "これはそふのふねなんです"), ("傘を忘れてますよ", "かさをわすれてますよ"),
-            ("今年の桜は遅いね", "ことしのさくらはおそいね"), ("ありがとう、助かったよ", "ありがとう、たすかったよ"),
-            ("晩ごはん、あと十分でできるよ", "ばんごはん、あとじゅっぷんでできるよ"), ("この歌、覚えてる？", "このうた、おぼえてる？"),
-            ("寒いから窓を閉めてくれる？", "さむいからまどをしめてくれる？"), ("大丈夫、明日までに直します", "だいじょうぶ、あしたまでになおします"),
-            ("お誕生日おめでとう", "おたんじょうびおめでとう"), ("切符を二枚ください", "きっぷをにまいください"),
-            ("もう一度、最初からやってみよう", "もういちど、さいしょからやってみよう"), ("庭の花がきれいに咲いたね", "にわのはながきれいにさいたね"),
-            ("暗くなる前に帰りましょう", "くらくなるまえにかえりましょう"), ("遠いところをありがとうございます", "とおいところをありがとうございます"),
-            ("砂糖は入れないでください", "さとうはいれないでください"), ("ほら、雪が降ってきた", "ほら、ゆきがふってきた"),
-            ("手を洗ってから食べなさい", "てをあらってからたべなさい"), ("写真を撮ってもいいですか", "しゃしんをとってもいいですか")]
-JA_WHO = ["赤い傘をさした女性", "麦わら帽子の少年", "白い割烹着のおばあさん", "作業着の男性", "制服姿の高校生", "年老いた漁師",
-          "眼鏡をかけた店主", "三毛猫", "柴犬", "着物姿の女性", "自転車に乗った郵便配達員", "ギターを抱えた青年",
-          "小さな女の子", "白衣の研究者", "黒いコートの男"]
-JA_WHERE = ["雨上がりの路地", "夕暮れの商店街", "雪の積もった神社の境内", "朝の漁港", "満員の電車の中", "古い喫茶店",
-            "竹林の小道", "海の見える坂道", "夜のコンビニの前", "田んぼのあぜ道", "川沿いの桜並木", "屋上の物干し場",
-            "湯気の立つ台所", "駅のホーム", "砂浜"]
-JA_DO = ["ゆっくり歩いていく", "立ち止まって空を見上げる", "手を振りながら走ってくる", "湯のみにお茶を注ぐ", "本のページをめくる",
-         "提灯に火を入れる", "洗濯物を干している", "カメラに向かって微笑む", "窓の外を眺めている", "包丁で野菜を刻む",
-         "ベンチに腰かけて弁当を開ける", "落ち葉をほうきで掃く", "自動販売機で缶コーヒーを買う", "網を引き上げる", "折り紙で鶴を折る"]
-JA_CAM = ["カメラは後ろから追いかける。", "カメラはゆっくり寄っていく。", "低い位置から見上げるように撮る。", "カメラは固定で、遠くから捉える。",
-          "横から並走するように撮影する。", "手持ちカメラで、少し揺れながら近づく。", "俯瞰でゆっくり回り込む。", "", "", ""]
-JA_MOOD = ["柔らかい朝の光が差し込んでいる。", "街灯の光が濡れた地面に反射している。", "遠くで電車の音が聞こえる。", "風が強く、木の葉が舞っている。",
-           "湯気がゆっくり立ちのぼる。", "蝉の声が響いている。", "静かに雪が降り続いている。", "", "", ""]
+# (simplified, then traditional)
+LINES_JA = [("小心烫", "小心燙"), ("早上好，今天来得真早", "早上好，今天來得真早"),
+            ("雨停了就出门吧", "雨停了就出門吧"), ("快做好了", "快做好了"),
+            ("请沿这条路一直走", "請沿這條路一直走"), ("好久不见，你还好吗？", "好久不見，你還好嗎？"),
+            ("再喝一杯茶怎么样？", "再喝一杯茶怎麼樣？"), ("末班车是十二点", "末班車是十二點"),
+            ("慢慢来就好，别掉了", "慢慢來就好，別掉了"), ("明天早上在车站等你", "明天早上在車站等你"),
+            ("欢迎光临，请进", "歡迎光臨，請進"), ("听得见海的声音吗？", "聽得見海的聲音嗎？"),
+            ("这是我祖父的船", "這是我祖父的船"), ("你忘了伞", "你忘了傘"),
+            ("今年的樱花开得晚", "今年的櫻花開得晚"), ("谢谢，帮大忙了", "謝謝，幫大忙了"),
+            ("晚饭再有十分钟就好了", "晚飯再有十分鐘就好了"), ("这首歌你还记得吗？", "這首歌你還記得嗎？"),
+            ("好冷，能把窗关上吗？", "好冷，能把窗關上嗎？"), ("没问题，明天之前修好", "沒問題，明天之前修好"),
+            ("生日快乐", "生日快樂"), ("请给我两张票", "請給我兩張票"),
+            ("再来一次，从头开始吧", "再來一次，從頭開始吧"), ("院子里的花开得真好", "院子裡的花開得真好"),
+            ("天黑之前回去吧", "天黑之前回去吧"), ("这么远过来，谢谢您", "這麼遠過來，謝謝您"),
+            ("请不要放糖", "請不要放糖"), ("看，下雪了", "看，下雪了"),
+            ("洗完手再吃", "洗完手再吃"), ("可以拍照吗？", "可以拍照嗎？")]
+JA_WHO = ["撑红伞的女子", "戴草帽的少年", "穿白色围裙的老奶奶", "穿工作服的男子", "穿校服的高中生", "年老的渔夫",
+          "戴眼镜的店主", "三花猫", "柴犬", "穿和服的女子", "骑自行车的邮递员", "抱着吉他的青年",
+          "小女孩", "穿白大褂的研究员", "穿黑大衣的男人"]
+JA_WHERE = ["雨后的巷子", "黄昏的商店街", "积雪的神社院内", "清晨的渔港", "满员的电车", "老咖啡馆",
+            "竹林小径", "看得见海的山坡路", "夜晚的便利店门口", "水田的田埂", "河边的樱花道", "楼顶的晾衣场",
+            "冒着热气的厨房", "车站站台", "沙滩"]
+JA_DO = ["慢慢走去", "停下脚步仰望天空", "挥着手跑过来", "往茶杯里倒茶", "翻书的书页",
+         "点亮灯笼", "晾着衣服", "对着镜头微笑", "望着窗外", "用菜刀切菜",
+         "坐在长椅上打开便当", "用扫帚扫落叶", "在自动售货机买罐装咖啡", "拉起渔网", "用折纸折鹤"]
+JA_CAM = ["镜头从后面跟随。", "镜头慢慢靠近。", "从低处向上仰拍。", "镜头固定，从远处拍摄。",
+          "从侧面并排跟拍。", "手持镜头，微微晃动着靠近。", "从高处俯瞰，慢慢绕行。", "", "", ""]
+JA_MOOD = ["柔和的晨光照射进来。", "路灯的光反射在湿润的地面上。", "远处传来电车的声音。", "风很大，树叶飞舞。",
+           "热气缓缓升腾。", "蝉鸣声回荡。", "雪静静地下个不停。", "", "", ""]
 EN_SHORT = ["{thing} in {place}.", "{who} {action} {where}.", "{who} {action}, {second}.",
             "A time-lapse of clouds over {thing}.", "{thing} at golden hour, shallow depth of field.",
             "{who}, {look}, {action} {where} {light}.", "Macro shot of {thing}, slow motion.",
@@ -155,7 +155,7 @@ def description(rng, line=None):
         if rng.random() < 0.3:
             text += "After a moment, %s adds: <d>%s</d> " % (pronoun, rng.choice(
                 ["[English] " + rng.choice(LINES_EN)] if line.startswith("[English]") else
-                ["[Japanese] " + rng.choice(LINES_JA)[rng.randrange(2)]]))
+                ["[Chinese] " + rng.choice(LINES_JA)[rng.randrange(2)]]))
     text += "%s %s." % (cap(pronoun), rng.choice(ACTIONS))
     sound = "%s %s. %s %s." % (rng.choice(SOUNDS), rng.choice(SOUNDS2), rng.choice(SOUNDS), rng.choice(SOUNDS2))
     return ("integrated_multimodal_description: %s\n\noverall_soundscape: %s\n\nnon_diegetic_music: %s"
@@ -171,18 +171,18 @@ def short_english(rng):
 
 
 def japanese(rng, line=None):
-    text = "%sで、%sが%s。" % (rng.choice(JA_WHERE), rng.choice(JA_WHO), rng.choice(JA_DO))
+    text = "%s，%s%s。" % (rng.choice(JA_WHERE), rng.choice(JA_WHO), rng.choice(JA_DO))
     text += rng.choice(JA_CAM) + rng.choice(JA_MOOD)
     if line:
-        text += "%sが言う: <d>[Japanese] %s</d>" % (rng.choice(["その人", "彼女", "彼", "店主"]), line)
+        text += "%s说：<d>[Chinese] %s</d>" % (rng.choice(["那个人", "她", "他", "店主"]), line)
     return text
 
 
 KINDS = [  # (kind, share, maker)
     ("en", 0.24, lambda rng: description(rng)),
     ("en_line", 0.18, lambda rng: description(rng, "[English] " + rng.choice(LINES_EN))),
-    ("ja_line", 0.14, lambda rng: description(rng, "[Japanese] " + rng.choice(LINES_JA)[0])),
-    ("kana_line", 0.10, lambda rng: description(rng, "[Japanese] " + rng.choice(LINES_JA)[1])),
+    ("ja_line", 0.14, lambda rng: description(rng, "[Chinese] " + rng.choice(LINES_JA)[0])),
+    ("kana_line", 0.10, lambda rng: description(rng, "[Chinese] " + rng.choice(LINES_JA)[1])),
     ("ja", 0.14, lambda rng: japanese(rng)),
     ("ja_ja_line", 0.08, lambda rng: japanese(rng, rng.choice(LINES_JA)[rng.randrange(2)])),
     ("short", 0.12, lambda rng: short_english(rng)),

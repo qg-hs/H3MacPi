@@ -3,20 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script src="../assets/js/lang.js"></script>
-  <title>Troubleshooting — H3cApp</title>
-  <meta name="description" content="What to check when H3cApp says the model isn't found, generation is slow, a download stops, the attention setting (Fast (int8), Sol-Attn) is missing; where files are saved, supported systems, reporting problems and licenses.">
-  <link rel="canonical" href="https://junzokamahara.github.io/H3cApp/en/faq.html">
-  <link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/faq.html">
-  <link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/faq.html">
-  <link rel="alternate" hreflang="x-default" href="https://junzokamahara.github.io/H3cApp/faq.html">
+  <title>Troubleshooting — H3MacPi</title>
+  <meta name="description" content="What to check when H3MacPi says the model isn't found, generation is slow, a download stops, the attention setting (Fast (int8), Sol-Attn) is missing; where files are saved, supported systems, reporting problems and licenses.">
+  <link rel="canonical" href="https://qg-hs.github.io/H3MacPi/en/faq.html">
+
+  <link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/">
+  <link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/faq.html">
+  <link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en_US">
-  <meta property="og:site_name" content="H3cApp">
-  <meta property="og:title" content="Troubleshooting — H3cApp">
+  <meta property="og:site_name" content="H3MacPi">
+  <meta property="og:title" content="Troubleshooting — H3MacPi">
   <meta property="og:description" content="What to check when the model isn't found, generation is slow, and more.">
-  <meta property="og:url" content="https://junzokamahara.github.io/H3cApp/en/faq.html">
-  <meta property="og:image" content="https://junzokamahara.github.io/H3cApp/assets/images/og-image-en.jpg">
+  <meta property="og:url" content="https://qg-hs.github.io/H3MacPi/en/faq.html">
+  <meta property="og:image" content="https://qg-hs.github.io/H3MacPi/assets/images/og-image-en.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
   <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
@@ -27,7 +28,7 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3cApp</a>
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3MacPi</a>
       <nav class="site-nav" aria-label="Site">
         <ul>
           <li><a href="./#examples">Examples</a></li>
@@ -37,8 +38,8 @@
           <li><a href="image.html">Images</a></li>
           <li><a href="gguf.html">GGUF</a></li>
           <li><a href="faq.html" aria-current="page">Troubleshooting</a></li>
-          <li><a href="https://github.com/JunzoKamahara/H3cApp">GitHub</a></li>
-          <li class="lang-switch"><a href="../faq.html?lang=ja" hreflang="ja" lang="ja">日本語</a></li>
+          <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+          <li class="lang-switch"><a href="../zh-Hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
         </ul>
       </nav>
     </div>
@@ -47,7 +48,7 @@
   <main id="main">
     <div class="page-head">
       <h1>Troubleshooting</h1>
-      <p class="lead">Common stumbling points and what to check, in order. Written for H3cApp v0.9.0.</p>
+      <p class="lead">Common stumbling points and what to check, in order. Written for H3MacPi v0.9.0.</p>
       <nav class="toc" aria-label="On this page">
         <p>On this page</p>
         <ol>
@@ -110,10 +111,10 @@
       <div class="table-wrap">
         <table>
           <tbody>
-            <tr><th scope="row">Named project</th><td>In the project folder (by default <code>~/Movies/H3cApp/&lt;name&gt;</code>): an MP4 named with the date, time and seed, plus a record of its settings (.json) and its latent file (.h3lt). It stays until you delete it.</td></tr>
-            <tr><th scope="row">Untitled project</th><td>Inside <code>~/Library/Application Support/H3cApp/Untitled</code>, in the same form as a named project (from v0.7.10). Naming it with “<span class="ui">Save as Project…</span>” moves it wherever you choose.</td></tr>
-            <tr><th scope="row">Model</th><td>The destination chosen at download time (by default <code>~/Library/Application Support/H3cApp/MiniMax-H3</code>).</td></tr>
-            <tr><th scope="row">int8 cache</th><td>Inside <code>~/Library/Application Support/H3cApp/cache</code>.</td></tr>
+            <tr><th scope="row">Named project</th><td>In the project folder (by default <code>~/Movies/H3MacPi/&lt;name&gt;</code>): an MP4 named with the date, time and seed, plus a record of its settings (.json) and its latent file (.h3lt). It stays until you delete it.</td></tr>
+            <tr><th scope="row">Untitled project</th><td>Inside <code>~/Library/Application Support/H3MacPi/Untitled</code>, in the same form as a named project (from v0.7.10). Naming it with “<span class="ui">Save as Project…</span>” moves it wherever you choose.</td></tr>
+            <tr><th scope="row">Model</th><td>The destination chosen at download time (by default <code>~/Library/Application Support/H3MacPi/MiniMax-H3</code>).</td></tr>
+            <tr><th scope="row">int8 cache</th><td>Inside <code>~/Library/Application Support/H3MacPi/cache</code>.</td></tr>
           </tbody>
         </table>
       </div>
@@ -126,7 +127,7 @@
 
     <section class="section section-narrow" id="old-mac" aria-labelledby="q7">
       <h2 id="q7">It doesn't run on an older macOS or an Intel Mac</h2>
-      <p>H3cApp is for Apple Silicon Macs with macOS 15 Sequoia or later. It won't launch on macOS 14 or earlier, and Intel Macs are not supported.</p>
+      <p>H3MacPi is for Apple Silicon Macs with macOS 15 Sequoia or later. It won't launch on macOS 14 or earlier, and Intel Macs are not supported.</p>
       <p class="small muted">Up to v0.4.3 the description said “macOS 13 or later”, but the generation engine actually needed macOS 15, so the requirement was corrected in v0.4.4.</p>
     </section>
 
@@ -134,20 +135,20 @@
       <h2 id="q8">A warning appears at launch</h2>
       <p>The DMG on the GitHub releases page is signed and notarized by Apple. If you still see a warning, check:</p>
       <ul>
-        <li>that you downloaded it from the <a href="https://github.com/JunzoKamahara/H3cApp/releases/latest">official releases page</a>;</li>
-        <li>the app version (“About H3cApp” in the app menu) and that your Mac runs macOS 15 or later.</li>
+        <li>that you downloaded it from the <a href="https://github.com/qg-hs/H3MacPi/releases/latest">official releases page</a>;</li>
+        <li>the app version (“About H3MacPi” in the app menu) and that your Mac runs macOS 15 or later.</li>
       </ul>
       <p>We don't recommend turning off Gatekeeper or similar. If unsure, see Apple's guide <a href="https://support.apple.com/en-us/102445">Safely open apps on your Mac</a>.</p>
     </section>
 
     <section class="section section-narrow" id="update" aria-labelledby="q9">
       <h2 id="q9">Updating from an earlier version</h2>
-      <p>Open the new DMG and drag H3cApp into Applications to replace the old one. Settings, presets and registered models carry over. Up to v0.3.0 the app was called “h3c-app”, so once you have v0.4.0 or later installed you can delete the old <code>h3c-app.app</code>. In v0.6.0 the folder for models and caches is renamed too, from <code>~/Library/Application Support/h3c-app</code> to <code>H3cApp</code>. The app renames it on its first launch and updates the locations of registered models and LoRAs, so there is nothing to move by hand.</p>
+      <p>Open the new DMG and drag H3MacPi into Applications to replace the old one. Settings, presets and registered models carry over. If an older version is still installed under a different name, delete that app after installing. On first launch the app also migrates the older model and cache folder and updates the locations of registered models and LoRAs, so there is nothing to move by hand.</p>
     </section>
 
     <section class="section section-narrow" id="report" aria-labelledby="q10">
       <h2 id="q10">Reporting a problem</h2>
-      <p>Please use <a href="https://github.com/JunzoKamahara/H3cApp/issues">GitHub Issues</a>. This information helps:</p>
+      <p>Please use <a href="https://github.com/qg-hs/H3MacPi/issues">GitHub Issues</a>. This information helps:</p>
       <ul>
         <li>App version (e.g. 0.4.7), macOS version, chip (e.g. M5), memory</li>
         <li>How you generated (from text or images), shape, size, length, and advanced settings (compute mode, speed, attention, …)</li>
@@ -159,13 +160,13 @@
     <section class="section section-narrow" id="license" aria-labelledby="q11">
       <h2 id="q11">Licenses and terms</h2>
       <ul>
-        <li><strong>The app (H3cApp)</strong>: <a href="https://github.com/JunzoKamahara/H3cApp/blob/main/LICENSE">MIT License</a>, based on <a href="https://github.com/antirez/h3.c">h3.c</a> by Salvatore Sanfilippo (antirez). Notices for bundled software are in <a href="https://github.com/JunzoKamahara/H3cApp/blob/main/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>.</li>
-        <li><strong>The video model (MiniMax H3)</strong>: H3cApp generates videos with MiniMax H3 by MiniMax. The model comes under its own, somewhat unusual license, the MiniMax H3 Community License, separate from the app, and it differs from typical open-source licenses. The main points (a summary):
+        <li><strong>The app (H3MacPi)</strong>: <a href="https://github.com/qg-hs/H3MacPi/blob/main/LICENSE">MIT License</a>, based on <a href="https://github.com/antirez/h3.c">h3.c</a> by Salvatore Sanfilippo (antirez). Notices for bundled software are in <a href="https://github.com/qg-hs/H3MacPi/blob/main/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>.</li>
+        <li><strong>The video model (MiniMax H3)</strong>: H3MacPi generates videos with MiniMax H3 by MiniMax. The model comes under its own, somewhat unusual license, the MiniMax H3 Community License, separate from the app, and it differs from typical open-source licenses. The main points (a summary):
           <ul>
             <li>The license defines the regions it applies to and excludes the European Union, the United Kingdom, the Republic of Korea and the United States.</li>
             <li>An Acceptable Use Policy lists prohibited uses.</li>
             <li>The model and its outputs may not be used to improve other AI models.</li>
-            <li>A video you publish must clearly say that it is AI-generated (Acceptable Use Policy, item 12). MiniMax's answers say a platform's AI label plus “MiniMax H3” in the description is enough, with no text needed in the video itself. H3cApp's “<span class="ui">Export Video…</span>” can put “AI-generated with MiniMax H3” in the lower right (on by default), and the file's metadata always records it. The prompt, the model and the settings to make it again are also recorded in the video with IPTC's standard fields (XMP); they can be left out on export.</li>
+            <li>A video you publish must clearly say that it is AI-generated (Acceptable Use Policy, item 12). MiniMax's answers say a platform's AI label plus “MiniMax H3” in the description is enough, with no text needed in the video itself. H3MacPi's “<span class="ui">Export Video…</span>” can put “AI-generated with MiniMax H3” in the lower right (on by default), and the file's metadata always records it. The prompt, the model and the settings to make it again are also recorded in the video with IPTC's standard fields (XMP); they can be left out on export.</li>
             <li>Commercial products and services have extra conditions (prior permission above a revenue threshold, showing “MiniMax H3” in the interface, and more).</li>
           </ul>
           Before use, read the <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE">full license</a> and the provider's <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/docs/QA-about-License.md">license Q&amp;A</a>.</li>
@@ -179,14 +180,14 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <ul class="footer-links">
-        <li><a href="https://github.com/JunzoKamahara/H3cApp">GitHub</a></li>
-        <li><a href="https://github.com/JunzoKamahara/H3cApp/issues">Report a problem (Issues)</a></li>
-        <li><a href="https://github.com/JunzoKamahara/H3cApp/blob/main/README.md">README</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/issues">Report a problem (Issues)</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/blob/main/README.en.md">README</a></li>
         <li><a href="faq.html#license">License</a></li>
-        <li><a href="../faq.html?lang=ja" hreflang="ja" lang="ja">日本語</a></li>
+        <li><a href="../zh-Hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
       </ul>
-      <p>H3cApp by Junzo Kamahara, Faculty of Data Science, Osaka Seikei University</p>
-      <p class="small muted">H3cApp is a macOS app based on <a href="https://github.com/antirez/h3.c">h3.c</a> by Salvatore Sanfilippo (antirez) (MIT License). Videos are generated with <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a>, a video generation model by MiniMax, which comes under its own license, the MiniMax H3 Community License.</p>
+      <p>H3MacPi by qg-hs</p>
+      <p class="small muted">H3MacPi is a macOS app based on <a href="https://github.com/antirez/h3.c">h3.c</a> by Salvatore Sanfilippo (antirez) (MIT License). Videos are generated with <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a>, a video generation model by MiniMax, which comes under its own license, the MiniMax H3 Community License.</p>
     </div>
   </footer>
   <script src="../assets/js/main.js" defer></script>

@@ -14,7 +14,7 @@ set -eu
 name=$1 width=$2 height=$3 frames=$4 steps=$5 only_b=$6
 shift 6
 run=${0:A:h}/p0_run.sh
-out=${P0_OUT:-$HOME/H3cApp-models/diffusers-p0}
+out=${P0_OUT:-$HOME/H3MacPi-models/diffusers-p0}
 mkdir -p "$out"
 for side in a b; do
     extra=("$@")

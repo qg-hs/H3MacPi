@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    # macos-15 is the GitHub-hosted Apple Silicon (arm64) runner.
+    runs-on: macos-15
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Build the engine
+        run: make -j"$(sysctl -n hw.ncpu)" libh3.a
+
+      - name: Build H3MacPi.app
+        run: ./package_app.sh
+        working-directory: native/H3MacPi
+
+      - name: Create the DMG
+        run: ./make_dmg.sh
+        working-directory: native/H3MacPi
+
+      - name: Upload the DMG as an artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: H3MacPi-dmg
+          path: native/H3MacPi/.build/H3MacPi-*.dmg
+
+      - name: Publish the GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: native/H3MacPi/.build/H3MacPi-*.dmg
+          generate_release_notes: true

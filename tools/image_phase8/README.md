@@ -1,8 +1,8 @@
 # Phase-8 scripts (P-H3-Image)
 
-Helpers behind the results in `plans/IMAGE_PLAN.ja.md`, appendix I. They are
+Helpers behind the results in `plans/IMAGE_PLAN.md`, appendix I. They are
 tools, not part of the build or of `make test`; outputs go outside the
-repository (`~/H3cApp-models/`).
+repository (`~/H3MacPi-models/`).
 
 The PyTorch references run in their own Python 3.12 environment with torch,
 transformers (5.x, for Qwen3-VL), safetensors, numpy and pillow from PyPI:

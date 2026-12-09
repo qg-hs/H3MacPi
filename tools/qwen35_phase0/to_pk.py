@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""A matrix of fit.py (format h3capp_text_ridge_v1) rewritten in
+"""A matrix of fit.py (format h3macpi_text_ridge_v1) rewritten in
 the published Plato's Key layout (format platos_key_v3_streaming_ridge, as
 the keys of Alissonerdx/TE-PK-Minimax-H3 are stored), for one file that
-H3cApp and loaders of those keys both read.
+H3MacPi and loaders of those keys both read.
 
     to_pk.py --key <fit.py key> --report <fit.py report .json>
              --donor-model <HF id> --out <file> [--no-sink]
@@ -19,7 +19,7 @@ donor_layer is the hidden state's number in transformers' hidden_states
 after the final norm). A matrix over several hidden states has
 donor_layers, a JSON list, instead: R, donor_mean are the layers' blocks
 one under the other. sink_out (the 32B's measured
-first row) is kept as an extra tensor unless --no-sink; h3capp_tags says
+first row) is kept as an extra tensor unless --no-sink; h3macpi_tags says
 how H3's <d> and </d> were fed when fitting. The written file is checked
 against the original on random hidden states.
 """
@@ -43,7 +43,7 @@ def main():
     with safe_open(args.key, "pt") as f:
         meta = f.metadata()
         key = {name: f.get_tensor(name).double() for name in f.keys()}
-    assert meta.get("format") == "h3capp_text_ridge_v1", meta.get("format")
+    assert meta.get("format") == "h3macpi_text_ridge_v1", meta.get("format")
     layers = json.loads(meta["layers"])
     report = json.load(open(args.report))
     held = report["description"]["held"]
@@ -71,8 +71,8 @@ def main():
         "val_cosine_median": str(held["cos_median"]),
         "val_cosine_p10": str(held["cos_p10"]),
         "first_row": "sink_out" if not args.no_sink else "projected",
-        "h3capp_tags": meta["tags"],
-        "h3capp_source_format": "h3capp_text_ridge_v1",
+        "h3macpi_tags": meta["tags"],
+        "h3macpi_source_format": "h3macpi_text_ridge_v1",
     }
     if len(layers) == 1:
         metadata.update({"donor_layer": str(layers[0]), "tap_layer": str(layers[0]),

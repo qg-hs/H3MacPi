@@ -6,15 +6,15 @@ import Security
 import SharedModels
 import StudioCore
 
-/// Which writer the user chose (8, 設定).
+/// Which writer the user chose (8, Settings).
 enum WriterKind: String, CaseIterable, Identifiable {
     case worker, openAI, mock
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .worker: return "ローカル（H3cApp と共有する Qwen3-VL）"
-        case .openAI: return "OpenAI 互換のサーバー"
-        case .mock: return "試し（決まった返事）"
+        case .worker: return "Local (Qwen3-VL shared with H3MacPi)"
+        case .openAI: return "OpenAI-compatible server"
+        case .mock: return "Try-out (canned replies)"
         }
     }
 }
@@ -80,12 +80,12 @@ final class AppModel: ObservableObject {
     @Published var planningProject: UUID? { didSet { workerUsageChanged() } }
     let clipStore: ClipStore
 
-    // H3cApp (H2)
+    // H3MacPi (H2)
     @Published var h3Environment: H3Environment?
     @Published var h3Problem: String?
     @Published var generatingItem: UUID?
     @Published var generationProgress: String = ""
-    /// H3cApp's job ID for the generation running now (API version 3).
+    /// H3MacPi's job ID for the generation running now (API version 3).
     @Published var currentAppJobID: String?
 
     let store: PlanStore
@@ -104,7 +104,7 @@ final class AppModel: ObservableObject {
     /// else the app's own, else a development build.
     var resolvedWorkerPath: String {
         if !workerPath.isEmpty, FileManager.default.isExecutableFile(atPath: workerPath) { return workerPath }
-        return Self.bundledWorkerPath ?? (NSHomeDirectory() + "/H3cApp-models/prompt-h6/build/bin/h3_llm_worker")
+        return Self.bundledWorkerPath ?? (NSHomeDirectory() + "/H3MacPi-models/prompt-h6/build/bin/h3_llm_worker")
     }
 
     /// Stops the idle local LLM after idleStopMinutes; called whenever it
@@ -118,7 +118,7 @@ final class AppModel: ObservableObject {
             guard !Task.isCancelled, let self, self.busyItem == nil, self.planningProject == nil,
                   self.workerRunning else { return }
             self.stopWorker()
-            self.message = "ローカルの LLM を、\(self.idleStopMinutes) 分使わなかったので終了しました（メモリを空けました）"
+            self.message = "The local LLM was stopped after \(self.idleStopMinutes) minutes idle (memory freed)"
         }
     }
 
@@ -178,7 +178,7 @@ final class AppModel: ObservableObject {
 
     func newItem() {
         var item = PromptItem()
-        item.title = "新しいプロンプト"
+        item.title = "New prompt"
         items.insert(item, at: 0)
         selection = item.id
         save(item)
@@ -203,7 +203,7 @@ final class AppModel: ObservableObject {
 
     func save(_ item: PromptItem) {
         guard !readOnly.contains(item.id) else { return }
-        do { try store.save(item) } catch { message = "保存できません: \(error.localizedDescription)" }
+        do { try store.save(item) } catch { message = "Could not save: \(error.localizedDescription)" }
     }
 
     func delete(_ id: UUID) {
@@ -211,7 +211,7 @@ final class AppModel: ObservableObject {
             try store.delete(id)
             items.removeAll { $0.id == id }
             if selection == id { selection = items.first?.id }
-        } catch { message = "削除できません: \(error.localizedDescription)" }
+        } catch { message = "Could not delete: \(error.localizedDescription)" }
     }
 
     // MARK: writing
@@ -220,9 +220,9 @@ final class AppModel: ObservableObject {
         switch writerKind {
         case .worker:
             let name = URL(fileURLWithPath: modelDirectory).lastPathComponent
-            return modelDirectory.isEmpty ? "ローカル（モデル未選択）" : "ローカル: \(name)"
-        case .openAI: return "OpenAI 互換: \(serverModel) @ \(URL(string: serverURL)?.host ?? serverURL)"
-        case .mock: return "試し"
+            return modelDirectory.isEmpty ? "Local (no model selected)" : "Local: \(name)"
+        case .openAI: return "OpenAI-compatible: \(serverModel) @ \(URL(string: serverURL)?.host ?? serverURL)"
+        case .mock: return "Try-out"
         }
     }
 
@@ -239,29 +239,29 @@ final class AppModel: ObservableObject {
             made = MockProvider(replies: Array(repeating: MockProvider.sampleVideoReply, count: 1000))
         case .openAI:
             guard serverConsent else {
-                throw ProviderError.badReply("外部のサーバーに依頼文を送ることに、設定で同意してください")
+                throw ProviderError.badReply("Agree in the settings to send the request to an external server")
             }
             guard let url = URL(string: serverURL), !serverModel.isEmpty else {
-                throw ProviderError.badReply("設定でサーバーの URL とモデル名を入れてください")
+                throw ProviderError.badReply("Enter the server URL and model name in the settings")
             }
             made = OpenAICompatibleProvider(baseURL: url, model: serverModel,
                                             apiKey: Keychain.read(serverURL + " " + serverModel))
         case .worker:
             let status = sharedModels.first { $0.directory.path == modelDirectory }
             guard let status, status.isReady else {
-                throw ProviderError.workerFailed("設定で、準備済みのモデルを選んでください")
+                throw ProviderError.workerFailed("Choose a ready model in the settings")
             }
             let workerPath = resolvedWorkerPath
             guard FileManager.default.isExecutableFile(atPath: workerPath) else {
-                throw ProviderError.workerFailed("ワーカー（h3_llm_worker）が見つかりません: \(workerPath)")
+                throw ProviderError.workerFailed("The worker (h3_llm_worker) was not found: \(workerPath)")
             }
             let worker = WorkerProvider(workerURL: URL(fileURLWithPath: workerPath),
                                         modelDirectory: status.directory,
                                         revision: status.model.revision)
             worker.onEvent = { [weak self] event, value in
                 Task { @MainActor in
-                    if event == "progress" { self?.progress = "\(value) トークン" }
-                    if event == "started" { self?.progress = "プロンプト \(value) トークンを読んでいます" }
+                    if event == "progress" { self?.progress = "\(value) tokens" }
+                    if event == "started" { self?.progress = "Reading \(value) prompt tokens" }
                 }
             }
             made = worker
@@ -282,7 +282,7 @@ final class AppModel: ObservableObject {
             }
         }
         busyItem = id
-        progress = "準備しています"
+        progress = "Preparing"
         var sampling = Sampling.qwenDefault
         sampling.temperature = temperature
         sampling.seed = UInt64.random(in: 1...UInt64(UInt32.max))
@@ -302,7 +302,7 @@ final class AppModel: ObservableObject {
         (provider as? WorkerProvider)?.cancelCurrent()
     }
 
-    /// Lets the local LLM's memory go (9.2), before H3cApp generates.
+    /// Lets the local LLM's memory go (9.2), before H3MacPi generates.
     func stopWorker() {
         (provider as? WorkerProvider)?.stop()
         provider = nil
@@ -320,7 +320,7 @@ final class AppModel: ObservableObject {
         guard let text = binding(for: id)?.rendered else { return }
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
-        message = "送る版をコピーしました"
+        message = "Copied the version to send"
     }
 
     func export(_ id: UUID) {
@@ -330,12 +330,12 @@ final class AppModel: ObservableObject {
         panel.allowedContentTypes = [.json]
         if panel.runModal() == .OK, let url = panel.url {
             do { try data.write(to: url, options: .atomic) } catch {
-                message = "書き出せません: \(error.localizedDescription)"
+                message = "Could not export: \(error.localizedDescription)"
             }
         }
     }
 
-    // MARK: H3cApp (H2)
+    // MARK: H3MacPi (H2)
 
     var coordinator: GenerationCoordinator { GenerationCoordinator(api: H3API(port: h3Port)) }
 
@@ -351,10 +351,10 @@ final class AppModel: ObservableObject {
 
     func profile(for item: PromptItem) -> GenerationProfile { item.profile ?? .standard }
 
-    /// The problems that would stop sending, against what H3cApp reported
+    /// The problems that would stop sending, against what H3MacPi reported
     /// last; the project is checked again when it is opened.
     func sendProblems(_ item: PromptItem) -> [String] {
-        guard let environment = h3Environment else { return [h3Problem ?? "H3cApp の状態をまだ読んでいません"] }
+        guard let environment = h3Environment else { return [h3Problem ?? "H3MacPi's state has not been read yet"] }
         var assumed = environment
         assumed.projectPath = projectPath
         assumed.projectUntitled = false
@@ -370,13 +370,13 @@ final class AppModel: ObservableObject {
         H3RequestCompiler.body(item, profile(for: item), seed: profile(for: item).seed ?? 0)
     }
 
-    /// 9.2: the local LLM gives its memory back, H3cApp opens the helper's
+    /// 9.2: the local LLM gives its memory back, H3MacPi opens the helper's
     /// project, and the request goes once.
     func generate(_ id: UUID) {
         guard generatingItem == nil, busyItem == nil, let item = binding(for: id) else { return }
         stopWorker()
         generatingItem = id
-        generationProgress = "H3cApp を確かめています"
+        generationProgress = "Checking H3MacPi"
         let coordinator = self.coordinator
         let directory = URL(fileURLWithPath: NSString(string: projectDirectory).expandingTildeInPath, isDirectory: true)
         let name = projectName
@@ -399,29 +399,29 @@ final class AppModel: ObservableObject {
                     Task { @MainActor in
                         var text = progress.phase
                         if let fraction = progress.fraction { text += String(format: " %.0f%%", fraction * 100) }
-                        if let elapsed = progress.elapsed { text += String(format: "（%.0f 秒）", elapsed) }
+                        if let elapsed = progress.elapsed { text += String(format: " (%.0f s)", elapsed) }
                         self.generationProgress = text
                     }
                 }
                 self.keepJob(job, for: id)
-                if job.state != .completed { self.message = job.message ?? "生成が終わりませんでした" }
+                if job.state != .completed { self.message = job.message ?? "The generation did not finish" }
             } catch {
                 self.message = (error as? LocalizedError)?.errorDescription ?? "\(error)"
             }
         }
     }
 
-    /// POST /api/draft: the request goes into H3cApp's form (the window's
+    /// POST /api/draft: the request goes into H3MacPi's form (the window's
     /// current project) without generating, so the user can look at it and
-    /// press 生成 there. Refused when the form changed since it was read.
+    /// press Generate there. Refused when the form changed since it was read.
     func sendToH3Form(_ body: String) {
         let coordinator = self.coordinator
         Task {
             do {
                 let problems = try await coordinator.draft(body)
                 self.message = problems.isEmpty
-                    ? "H3cApp のフォームに入れました（生成はしていません）"
-                    : "H3cApp のフォームに入れました（生成はしていません）。H3cApp の注意: " + problems.joined(separator: " / ")
+                    ? "Put into H3MacPi's form (nothing was generated)"
+                    : "Put into H3MacPi's form (nothing was generated). H3MacPi's notes: " + problems.joined(separator: " / ")
             } catch {
                 self.message = (error as? LocalizedError)?.errorDescription ?? "\(error)"
             }
@@ -465,12 +465,12 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// 「つなぎ直す」: finds a kept job in H3cApp by its client ID and follows
+    /// "Reconnect": finds a kept job in H3MacPi by its client ID and follows
     /// it to the end (after the helper quit or a reply was lost). Sends nothing.
     func reconnect(_ job: JobRecord, for id: UUID) {
         guard generatingItem == nil, job.canReconnect else { return }
         generatingItem = id
-        generationProgress = "H3cApp でこの生成を探しています"
+        generationProgress = "Looking for this generation in H3MacPi"
         currentAppJobID = job.appJobID
         let coordinator = self.coordinator
         Task {
@@ -483,7 +483,7 @@ final class AppModel: ObservableObject {
                 }
             }
             self.keepJob(settled, for: id)
-            if settled.state != .completed { self.message = settled.message ?? "生成はまだ終わっていません" }
+            if settled.state != .completed { self.message = settled.message ?? "The generation has not finished yet" }
         }
     }
 
@@ -497,7 +497,7 @@ final class AppModel: ObservableObject {
 
     func newClipProject() {
         var project = ClipProject()
-        project.title = "新しいクリップの制作プラン"
+        project.title = "New clip plan"
         clipProjects.insert(project, at: 0)
         clipSelection = project.id
         saveClip(project)
@@ -518,7 +518,7 @@ final class AppModel: ObservableObject {
 
     func saveClip(_ project: ClipProject) {
         guard !readOnly.contains(project.id) else { return }
-        do { try clipStore.save(project) } catch { message = "保存できません: \(error.localizedDescription)" }
+        do { try clipStore.save(project) } catch { message = "Could not save: \(error.localizedDescription)" }
     }
 
     func deleteClip(_ id: UUID) {
@@ -526,7 +526,7 @@ final class AppModel: ObservableObject {
             try clipStore.delete(id)
             clipProjects.removeAll { $0.id == id }
             if clipSelection == id { clipSelection = clipProjects.first?.id }
-        } catch { message = "削除できません: \(error.localizedDescription)" }
+        } catch { message = "Could not delete: \(error.localizedDescription)" }
     }
 
     /// The writer makes the plan; on a reply that cannot be read the plan
@@ -539,7 +539,7 @@ final class AppModel: ObservableObject {
             return
         }
         planningProject = id
-        progress = "プランを書いています"
+        progress = "Writing the plan"
         var sampling = Sampling.qwenDefault
         sampling.temperature = temperature
         sampling.seed = UInt64.random(in: 1...UInt64(UInt32.max))
@@ -554,7 +554,7 @@ final class AppModel: ObservableObject {
                     current.summaryJa = plan.summaryJa
                     current.lastRawReply = nil
                     if !outcome.failedChecks.isEmpty {
-                        self.message = "プランを入れました。確かめてください: " + outcome.failedChecks.joined(separator: ", ")
+                        self.message = "The plan is in. Please check: " + outcome.failedChecks.joined(separator: ", ")
                     }
                 } else {
                     current.lastRawReply = outcome.rawReply
@@ -585,13 +585,13 @@ final class AppModel: ObservableObject {
         panel.allowedContentTypes = [.json]
         if panel.runModal() == .OK, let url = panel.url {
             do { try ClipRequest.storyboard(project).write(to: url, options: .atomic) } catch {
-                message = "書き出せません: \(error.localizedDescription)"
+                message = "Could not export: \(error.localizedDescription)"
             }
         }
     }
 
     func clipProblems(_ project: ClipProject) -> [String] {
-        guard let environment = h3Environment else { return [h3Problem ?? "H3cApp の状態をまだ読んでいません"] }
+        guard let environment = h3Environment else { return [h3Problem ?? "H3MacPi's state has not been read yet"] }
         var assumed = environment
         assumed.projectPath = projectPath
         assumed.projectUntitled = false
@@ -608,7 +608,7 @@ final class AppModel: ObservableObject {
         guard generatingItem == nil, planningProject == nil, let project = clipProject(id) else { return }
         stopWorker()
         generatingItem = id
-        generationProgress = "H3cApp を確かめています"
+        generationProgress = "Checking H3MacPi"
         let coordinator = self.coordinator
         let directory = URL(fileURLWithPath: NSString(string: projectDirectory).expandingTildeInPath, isDirectory: true)
         let name = projectName
@@ -631,8 +631,8 @@ final class AppModel: ObservableObject {
                 if independently {
                     for (index, item) in ClipRequest.independentItems(project).enumerated() {
                         let problems = H3RequestCompiler.problems(item, profile, environment)
-                        guard problems.isEmpty else { self.message = "クリップ \(index + 1): " + problems.joined(separator: "\n"); break }
-                        self.generationProgress = "クリップ \(index + 1) / \(project.clips.count)"
+                        guard problems.isEmpty else { self.message = "Clip \(index + 1): " + problems.joined(separator: "\n"); break }
+                        self.generationProgress = "Clip \(index + 1) / \(project.clips.count)"
                         let job = await coordinator.run(kind: .video, request: H3RequestCompiler.body(item, profile, seed: seed),
                                                         projectPath: path, modelName: environment.videoModel?.name,
                                                         record: self.recorder(for: id), progress: report)
@@ -675,21 +675,21 @@ final class AppModel: ObservableObject {
         let fromApp = await SharedModelResolver.directoriesFromApp()
         let found = SharedModelResolver.scan(extraFolders: extraFolderURLs, appDirectories: fromApp)
         sharedModels = found
-        // The 4B first (the first release's model, plans/PROMPT_PLAN.ja.md H6).
+        // The 4B first (the first release's model, plans/PROMPT_PLAN.md H6).
         if modelDirectory.isEmpty,
            let first = found.first(where: { $0.isReady && $0.model.id == "qwen3vl-4b" }) ?? found.first(where: { $0.isReady }) {
             modelDirectory = first.directory.path
         }
     }
 
-    /// Opens H3cApp's own text encoder setup for a model the helper lacks:
+    /// Opens H3MacPi's own text encoder setup for a model the helper lacks:
     /// the helper never downloads or accepts a licence itself (9.6).
     func showSetupInH3(_ modelID: String) {
         let api = H3API(port: h3Port)
         Task {
             do {
                 _ = try await api.post("/api/window/show", ["panel": "text_encoder_setup", "section": modelID])
-                self.message = "H3cApp でテキストエンコーダの準備を開きました。準備が終わったら「探し直す」を押してください"
+                self.message = "Opened the text encoder setup in H3MacPi. When it finishes, press Search again"
             } catch {
                 self.message = (error as? LocalizedError)?.errorDescription ?? "\(error)"
             }

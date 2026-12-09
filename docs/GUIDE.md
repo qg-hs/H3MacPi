@@ -1,8 +1,8 @@
-# H3cApp user guide
+# H3MacPi user guide
 
-[English](GUIDE.md) | [日本語](GUIDE.ja.md)
+[English](GUIDE.md) | [简体中文](GUIDE.zh-Hans.md) | [繁體中文](GUIDE.zh-HK.md)
 
-For your first video, start with the [README](../README.md) or [illustrated getting-started guide](https://junzokamahara.github.io/H3cApp/en/getting-started.html). This guide explains projects, making and editing still images, continuation and joined generation.
+For your first video, start with the [README](../README.en.md) or [illustrated getting-started guide](https://qg-hs.github.io/H3MacPi/en/getting-started.html). This guide explains projects, making and editing still images, continuation and joined generation.
 
 ## Projects
 
@@ -17,10 +17,10 @@ and for Open-H3 regeneration).
   continued right away. They are named “Untitled Project”, “Untitled
   Project 2” and so on, with a number no other untitled project has (open
   in a window or kept with its videos). Untitled projects live in the app's own folder
-  (`~/Library/Application Support/H3cApp/UntitledProjects`; one made with
+  (`~/Library/Application Support/H3MacPi/UntitledProjects`; one made with
   version 0.9 or earlier stays in `Untitled`).
 - **Saving under a name.** “Project” → “Save as Project…” asks for a
-  project name and a location (default `~/Movies/H3cApp`); the untitled
+  project name and a location (default `~/Movies/H3MacPi`); the untitled
   project's folder moves there with every video made so far.
 - **On closing.** An untitled project with no video in it goes away when
   its window closes or another project opens. One with videos stays and is
@@ -209,7 +209,7 @@ Good to know:
   the prompt alone). With 15 s Joined, “Edit the clips one by one…” in the
   panel switches to Custom Clips.
 - **Continuing a video made elsewhere.** In the menu bar, Project → “Continue a
-  Video File…” takes a video not made in H3cApp (from another tool, or one you
+  Video File…” takes a video not made in H3MacPi (from another tool, or one you
   filmed). A sheet then shows the video's size and the size to generate at:
   the one closest to the video's own by default (for a large video, generated
   at half and upscaled), or the current one or a preset. The sheet shows
@@ -221,7 +221,7 @@ Good to know:
   can be chosen too - longer makes importing and generating take longer, and
   the continuation adds less - and that much of its end, picture and sound,
   is turned into the model's own data. Then it continues and joins like a
-  video made in H3cApp. Because it is converted, the seam differs slightly
+  video made in H3MacPi. Because it is converted, the seam differs slightly
   from the original.
 - **Make it longer.** With the joined video shown, “Continue” in the panel
   makes one more clip; “Join and Export” then joins the whole run again.
@@ -256,15 +256,15 @@ Good to know:
     enlarges it while drawing texture and detail back in. It works 24 frames
     at a time and takes far longer than Real-ESRGAN. Its weights are not
     bundled: the first time, choose SwiftVR in the sheet and press
-    "モデルを準備…" (also in モデル管理 → 拡大モデル), read the license notice,
+    "Set Up Model…" (also in Model Manager → Upscaler Models), read the license notice,
     and the app downloads the weights (about 20 GB, resumable) from the
     version whose model card declared them under the Apache License 2.0,
     checks each file's SHA-256 against that version's record (the result is
     shown in the sheet and kept in the model folder; see
     THIRD_PARTY_NOTICES.md) and converts them
     for this Mac (about 4.6 GB on an M5, 8.9 GB otherwise). Once converted,
-    "元の重みを削除…" in the setup sheet deletes the 20 GB original weights
-    (tick "変換が終わったら、元の重みを削除する" to have it done
+    "Delete Original Weights…" in the setup sheet deletes the 20 GB original weights
+    (tick "Delete the original weights once converted" to have it done
     automatically). The converted cache stays and keeps working; converting
     again, for example after an app update, needs a new download. It waits for a
     running generation to finish, since it needs the whole GPU
@@ -291,7 +291,7 @@ Good to know:
     960×544 to 1920×1088 takes about 10 s per frame (21 minutes for 5
     seconds) and 13 GB. Macs without the M5's tensor hardware take several
     times longer. Its weights are not bundled: press
-    "モデルを準備…" (also in モデル管理 → 拡大モデル), read the license notice,
+    "Set Up Model…" (also in Model Manager → Upscaler Models), read the license notice,
     and the app downloads the MLX 8-bit export of the weights (about 4.7 GB,
     resumable) from the pinned revision whose model card declares them under
     the Apache License 2.0, checks each file's SHA-256 against that
@@ -300,7 +300,7 @@ Good to know:
     are matched to its input with the reference's wavelet and L*a*b*
     transfer. It waits for a running generation to finish (plans/UPSCALE_PLAN.md
     appendix A.7).
-  - **Open-H3 再生成 (regeneration by H3, up to 1344×768; very slow,
+  - **Open-H3 Regenerate (regeneration by H3, up to 1344×768; very slow,
     experimental)**: not an enlargement of the frames but H3 itself
     redrawing the clip on a larger canvas. The latents it was generated
     from (the `.h3lt` beside the video) are widened onto the larger grid by
@@ -326,7 +326,7 @@ Good to know:
     qualifies too; you choose where to save the result then.
     The time is a generation's: about 12 minutes for 5 seconds at 1344×768
     on an M5, with a generation's memory (about 15 GB). The weights are not
-    bundled: "モデルを準備…" shows the license notice and then downloads
+    bundled: "Set Up Model…" shows the license notice and then downloads
     NVIDIA's merged LoRA (FP32, about 12.5 GB) and the latent upscaler,
     checks their SHA-256, extracts the refiner part alone (ranks 0–383) as
     BF16 on this Mac (about 4.2 GB) and deletes the merged file. Turbo v1.2

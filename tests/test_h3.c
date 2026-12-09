@@ -876,7 +876,7 @@ static void test_text_projection(void) {
     }
     /* fit.py's format: the layers as a JSON list, the depth they count
      * to, how H3's tags were fed. */
-    projection_case ridge = {"\"format\":\"h3capp_text_ridge_v1\","
+    projection_case ridge = {"\"format\":\"h3macpi_text_ridge_v1\","
                              "\"layers\":\"[24]\",\"depth\":\"36\","
                              "\"tags\":\"quotes\"", 0, 0, 0, 0, 2.0f};
     write_projection_file(path, &ridge);
@@ -886,11 +886,11 @@ static void test_text_projection(void) {
           h3_text_projection_last_tap(&projection) == 24);
     h3_text_projection_free(&projection);
     const char *bad_ridges[] = {
-        "\"format\":\"h3capp_text_ridge_v1\",\"layers\":\"[40]\",\"depth\":\"36\"",
-        "\"format\":\"h3capp_text_ridge_v1\",\"layers\":\"[24,24]\",\"depth\":\"36\"",
-        "\"format\":\"h3capp_text_ridge_v1\",\"layers\":\"[24]\"",
-        "\"format\":\"h3capp_text_ridge_v1\",\"layers\":\"24\",\"depth\":\"36\"",
-        "\"format\":\"h3capp_text_ridge_v1\",\"layers\":\"[24]\",\"depth\":\"36\",\"tags\":\"other\"",
+        "\"format\":\"h3macpi_text_ridge_v1\",\"layers\":\"[40]\",\"depth\":\"36\"",
+        "\"format\":\"h3macpi_text_ridge_v1\",\"layers\":\"[24,24]\",\"depth\":\"36\"",
+        "\"format\":\"h3macpi_text_ridge_v1\",\"layers\":\"[24]\"",
+        "\"format\":\"h3macpi_text_ridge_v1\",\"layers\":\"24\",\"depth\":\"36\"",
+        "\"format\":\"h3macpi_text_ridge_v1\",\"layers\":\"[24]\",\"depth\":\"36\",\"tags\":\"other\"",
         "\"format\":\"another_v9\",\"tap\":\"24\""};
     for (size_t index = 0; index < sizeof(bad_ridges) / sizeof(*bad_ridges);
          index++) {

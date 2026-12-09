@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The clip-plan instruction, measured with the native worker
-(plans/PROMPT_PLAN.ja.md A.15): what goes in front of every clip.
+(plans/PROMPT_PLAN.md A.15): what goes in front of every clip.
 
     python3 tools/prompt_h3/plan_eval.py --worker <h3_llm_worker> \
         --model-dir <Qwen3-VL-4B-Instruct> --version v2
@@ -23,16 +23,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "prompt_l2"))
 from worker_run import Worker  # noqa: E402
 
-DEFAULT_OUT = os.path.expanduser("~/H3cApp-models/prompt-h3/plan-eval")
+DEFAULT_OUT = os.path.expanduser("~/H3MacPi-models/prompt-h3/plan-eval")
 STORIES = [
-    ("warrior", 13, "豹頭の戦士が霧の森で目を覚まし、ゆっくり立ち上がる。そのまま森の奥へ歩き出す。場面が変わり、古い石の廃墟の入口に戦士が立つ。"),
-    ("station", 12, "雨の夜、駅のホームで少女が電車を待っている。電車が来て乗り込む。車内で窓の外を見つめる。"),
-    ("kitchen", 12, "祖母が台所で味噌汁をよそいながら「熱いから気をつけてね」と言う。孫がお椀を受け取り、食卓で飲む。"),
-    ("cafe", 10, "古い喫茶店「珈琲 月光」の前を黒い猫が歩いている。店主がドアを開けて、猫に餌をやる。"),
-    ("moon", 12, "宇宙飛行士が月面を歩き、旗を立てる。振り返って、空に浮かぶ地球を見上げる。"),
-    ("kite", 10, "夕暮れの海辺で少年が凧を揚げる。凧が高く上がり、少年が笑いながら走って追いかける。"),
-    ("samurai", 14, "侍が竹林で刀を抜いて構える。風が吹き、竹の葉が舞う。場面が変わり、侍が城の門をくぐる。"),
-    ("robot", 12, "小さなロボットが工場で箱を運び、棚に置く。夜になり、ロボットが窓から星を見る。"),
+    ("warrior", 13, "豹头战士在雾林中醒来，慢慢站起身。随后向森林深处走去。场景切换，战士站在古老石废墟的入口。"),
+    ("station", 12, "雨夜，少女在站台等电车。电车到站，她上了车。在车厢里凝望窗外。"),
+    ("kitchen", 12, "祖母在厨房一边盛味噌汤一边说「小心烫」。孙子接过碗，在餐桌上喝。"),
+    ("cafe", 10, "老咖啡馆「咖啡 月光」门前，一只黑猫走过。店主打开门喂猫。"),
+    ("moon", 12, "宇航员在月面行走，插下一面旗。回头仰望天空中漂浮的地球。"),
+    ("kite", 10, "黄昏的海边，少年在放风筝。风筝高高飞起，少年笑着奔跑追赶。"),
+    ("samurai", 14, "武士在竹林中拔刀摆好架势。风吹过，竹叶飞舞。场景切换，武士穿过城门。"),
+    ("robot", 12, "小机器人在工厂搬运箱子，放到架子上。夜晚降临，机器人从窗口望着星星。"),
 ]
 # What each story says about who appears, which the common text must keep
 # (A.15: v3 turned the leopard-headed warrior into a man): one pattern per
@@ -52,7 +52,7 @@ ACTION = re.compile(r"\b(stand|stands|standing|stood|walk|walks|walking|run|runs
                     r"wakes|waking|turn|turns|turning|enter|enters|entering|open|opens|wait|waits|waiting|"
                     r"carry|carries|drink|drinks|say|says|speak|speaks|pans|panning|zoom|zooms|tracking|cut|"
                     r"still|motionless|faces|facing|gazes|gazing|watches|watching)\b", re.I)
-CJK = re.compile(r"[぀-ヿ㐀-鿿＀-￯]")
+CJK = re.compile(r"[\u3040-\u30FF\u3400-\u9FFF\uFF00-\uFFEF]")
 QUOTED = re.compile(r"「([^」]+)」|“([^”]+)”|\"([^\"]+)\"")
 STOP = {"with", "from", "into", "that", "this", "their", "there", "where", "which", "while", "under", "over",
         "the", "and", "of", "a", "an", "in", "on", "at", "to", "its", "old", "dark", "small", "large", "night",

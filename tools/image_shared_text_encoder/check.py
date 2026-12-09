@@ -1,10 +1,10 @@
 """Check of the text encoder MiniMax H3 Image shares with a video model
-(SharedTextEncoder in native/H3Spike/Sources/H3cApp), driven over the app's
+(SharedTextEncoder in native/H3MacPi/Sources/H3MacPi), driven over the app's
 local HTTP API. Nothing is generated and no weights are loaded: the video
 models are stand-ins holding a few megabytes named like a text encoder, one
 in the work dir and one on a small disk image made here (another volume).
 
-usage: check.py <H3cApp binary> <empty work dir> <weights dir>
+usage: check.py <H3MacPi binary> <empty work dir> <weights dir>
 
 <weights dir> holds MiniMax H3 Image's files as Comfy-Org publishes them:
 diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors and
@@ -12,19 +12,19 @@ vae/minimax_h3_image_vae_fp16.safetensors. They are cloned into the work
 dir, which must be on their (APFS) volume, and a record of their hashes is
 written beside them so that the app does not read all 22 GB to check them.
 
-The app is run as a copy named H3cAppDevCheck with CFFIXED_USER_HOME set to
+The app is run as a copy named H3MacPiDevCheck with CFFIXED_USER_HOME set to
 <work dir>/home (as tools/image_phase1/roundtrip_check.py does): its
 Application Support folder is under the work dir and its preferences are a
 domain of its own, deleted before and after. Port 8420 must be free (quit
-H3cApp first). The setup fetches the model's LICENSE (and, when they are not
+H3MacPi first). The setup fetches the model's LICENSE (and, when they are not
 in <weights dir>, vae/config.json and tokenizer.json) from Hugging Face."""
 import atexit, hashlib, json, os, shutil, signal, subprocess, sys, time, urllib.error, urllib.request
 
 binary, work, weights = (os.path.realpath(path) for path in sys.argv[1:4])
 home = os.path.join(work, "home")
-support = os.path.join(home, "Library", "Application Support", "H3cApp")
+support = os.path.join(home, "Library", "Application Support", "H3MacPi")
 image = os.path.join(support, "ImageModels", "MiniMax-H3-Image")
-app = os.path.join(work, "H3cAppDevCheck")
+app = os.path.join(work, "H3MacPiDevCheck")
 disk_image = os.path.join(work, "other.dmg")
 volume = "/Volumes/H3ShareCheck"
 base = "http://127.0.0.1:8420"
@@ -47,9 +47,9 @@ SMALL = {
 
 
 def forget_preferences():
-    subprocess.run(["defaults", "delete", "H3cAppDevCheck"], capture_output=True)
+    subprocess.run(["defaults", "delete", "H3MacPiDevCheck"], capture_output=True)
     import pwd
-    leftover = os.path.join(pwd.getpwuid(os.getuid()).pw_dir, "Library", "Preferences", "H3cAppDevCheck.plist")
+    leftover = os.path.join(pwd.getpwuid(os.getuid()).pw_dir, "Library", "Preferences", "H3MacPiDevCheck.plist")
     if os.path.exists(leftover):
         os.remove(leftover)
 
@@ -92,7 +92,7 @@ def start():
     process = subprocess.Popen([app], env=dict(os.environ, CFFIXED_USER_HOME=home), cwd=work,
                                stdout=open(os.path.join(work, "app.log"), "a"), stderr=subprocess.STDOUT)
     if not wait(lambda: api("/api/status")[0] == 200):
-        sys.exit("the app did not answer on " + base + " (see app.log; is H3cApp already running?)")
+        sys.exit("the app did not answer on " + base + " (see app.log; is H3MacPi already running?)")
 
 
 def stop():
@@ -202,7 +202,7 @@ if os.path.exists(home):
 os.makedirs(os.path.join(home, "Library", "Preferences"))
 shutil.copy(binary, app)
 # The local API is off until it is turned on (General Settings).
-subprocess.run(["defaults", "write", "H3cAppDevCheck", "H3cApp.apiEnabled", "-bool", "true"], check=True)
+subprocess.run(["defaults", "write", "H3MacPiDevCheck", "H3MacPi.apiEnabled", "-bool", "true"], check=True)
 
 # The image model's files, as a finished download: clones, and the record
 # of a check already made.
@@ -368,7 +368,7 @@ state = setup_state()
 check(state["text_encoder"] == "needs_choice" and state["text_encoder_directory"] is None and not state["installed"],
       "its disk away: the same size and first MiB with another tail is not read (%s)" % state["text_encoder"])
 status, answer = api("/api/generate", {"kind": "image", "prompt": "a red apple"})
-check(status == 409 and "自動では切り替えません" in answer.get("error", ""),
+check(status == 409 and "none is taken automatically" in answer.get("error", ""),
       "generating says why (%s %s)" % (status, answer.get("error", "")))
 status, answer, phase = share({"video_model": near})
 state = setup_state()
@@ -388,7 +388,7 @@ state = setup_state()
 check(state["text_encoder"] == "missing" and state["text_encoder_directory"] is None and not state["installed"],
       "no text encoder to read: the model is not usable")
 status, answer = api("/api/generate", {"kind": "image", "prompt": "a red apple"})
-check(status == 409 and "テキストエンコーダが見つかりません" in answer.get("error", ""),
+check(status == 409 and "reads was not found" in answer.get("error", ""),
       "generating says why (%s %s)" % (status, answer.get("error", "")))
 attach()
 check(setup_state()["text_encoder"] == "shared" and setup_state()["installed"], "the disk back: usable again")

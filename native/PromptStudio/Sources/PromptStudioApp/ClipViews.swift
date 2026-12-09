@@ -2,7 +2,7 @@ import SwiftUI
 import StudioCore
 
 /// H3: a clip plan (5): the story, the settings, the common prompt, the
-/// clips, their length, the storyboard file and the chain through H3cApp.
+/// clips, their length, the storyboard file and the chain through H3MacPi.
 struct ClipProjectEditor: View {
     @EnvironmentObject var model: AppModel
     let id: UUID
@@ -47,48 +47,48 @@ struct ClipProjectEditor: View {
         let busy = model.generatingItem == id
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                TextField("題名", text: field(\.title)).font(.title3)
-                Text("ストーリー（原文）").font(.headline)
+                TextField("Title", text: field(\.title)).font(.title3)
+                Text("Story (original)").font(.headline)
                 TextEditor(text: field(\.story)).frame(minHeight: 70).border(.quaternary)
                 HStack {
-                    Stepper("目標の長さ \(project.targetSeconds) 秒", value: field(\.targetSeconds), in: 5...90)
-                    Button(planning ? "書いています…" : (project.clips.isEmpty ? "プランを作る" : "プランを作り直す")) {
+                    Stepper("Target length: \(project.targetSeconds) s", value: field(\.targetSeconds), in: 5...90)
+                    Button(planning ? "Writing…" : (project.clips.isEmpty ? "Make a plan" : "Make the plan again")) {
                         model.planClips(id)
                     }
                     .disabled(planning || project.story.isEmpty || model.planningProject != nil || model.busyItem != nil)
                     if planning {
                         ProgressView().controlSize(.small)
                         Text(model.progress).font(.caption).foregroundStyle(.secondary)
-                        Button("中止") { model.cancelWriting() }
+                        Button("Cancel") { model.cancelWriting() }
                     }
                     Spacer()
-                    Text("書き手: \(model.writerDescription)").font(.caption).foregroundStyle(.secondary)
+                    Text("Writer: \(model.writerDescription)").font(.caption).foregroundStyle(.secondary)
                 }
                 if let summary = project.summaryJa, !summary.isEmpty { Text(summary).font(.callout) }
                 if let raw = project.lastRawReply {
-                    DisclosureGroup("読めなかった返事（そのまま）") {
+                    DisclosureGroup("Reply that could not be read (as it came)") {
                         Text(raw).font(.system(.caption2, design: .monospaced)).textSelection(.enabled)
                     }.font(.caption)
                 }
 
-                Text("設定").font(.headline)
+                Text("Settings").font(.headline)
                 Grid(alignment: .leading) {
-                    GridRow { Text("画風"); TextField("", text: field(\.bible.style, staleAll: true)) }
+                    GridRow { Text("Style"); TextField("", text: field(\.bible.style, staleAll: true)) }
                     GridRow {
-                        Text("人物").bold()
+                        Text("Characters").bold()
                         VStack(alignment: .leading, spacing: 2) {
                             TextField("", text: field(\.bible.characters, staleAll: true))
-                            Text("ストーリーで指定した人物の特徴（動物の頭、面、色、数など）が残っているか確かめてください")
+                            Text("Check that the traits the story gives each character (an animal head, a mask, colors, numbers) are kept")
                                 .font(.caption2).foregroundStyle(.secondary)
                         }
                     }
-                    GridRow { Text("舞台"); TextField("", text: field(\.bible.setting, staleAll: true)) }
-                    GridRow { Text("音"); TextField("", text: field(\.bible.sound, staleAll: true)) }
+                    GridRow { Text("Setting"); TextField("", text: field(\.bible.setting, staleAll: true)) }
+                    GridRow { Text("Sound"); TextField("", text: field(\.bible.sound, staleAll: true)) }
                 }.font(.callout)
                 HStack {
-                    Text("共通のプロンプト（どのクリップにも先に入る。画風と人物の見た目だけ）").font(.headline)
+                    Text("Common prompt (goes in front of every clip: the style and how the characters look only)").font(.headline)
                     Spacer()
-                    Button("設定から組み立て直す") {
+                    Button("Rebuild from settings") {
                         guard var current = model.clipProject(id) else { return }
                         current.commonPrompt = ClipPlanner.assembleCommon(current.bible)
                         for index in current.clips.indices { current.clips[index].stale = true }
@@ -96,22 +96,22 @@ struct ClipProjectEditor: View {
                     }.font(.caption)
                 }
                 ForEach(ClipPlanner.commonWarnings(project.commonPrompt, setting: project.bible.setting), id: \.self) { warning in
-                    Text(warning == "action_in_common" ? "共通のプロンプトに動きやカメラの語があります。動きは各クリップに書きます"
-                                                       : "共通のプロンプトに場所の語があります。場所は各クリップに書きます")
+                    Text(warning == "action_in_common" ? "The common prompt has motion or camera words. Put motion in each clip"
+                                                       : "The common prompt has place words. Put the place in each clip")
                         .font(.caption).foregroundStyle(.orange)
                 }
                 TextEditor(text: field(\.commonPrompt, staleAll: true)).frame(minHeight: 60).border(.quaternary)
                     .font(.system(.body, design: .monospaced))
 
                 HStack {
-                    Text("クリップ").font(.headline)
+                    Text("Clips").font(.headline)
                     Spacer()
-                    Text(String(format: "合計 %d コマ ≈ %.1f 秒（目標 %d 秒）", ClipMath.totalFrames(project.clips),
+                    Text(String(format: "Total %d frames ≈ %.1f s (target %d s)", ClipMath.totalFrames(project.clips),
                                 ClipMath.totalSeconds(project.clips), project.targetSeconds))
                         .font(.caption).foregroundStyle(.secondary)
-                    Button("クリップを足す") {
+                    Button("Add a clip") {
                         guard var current = model.clipProject(id) else { return }
-                        current.clips.append(ClipSpec(title: "クリップ \(current.clips.count + 1)"))
+                        current.clips.append(ClipSpec(title: "Clip \(current.clips.count + 1)"))
                         model.updateClip(current)
                     }
                 }
@@ -129,15 +129,15 @@ struct ClipProjectEditor: View {
 
                 Divider()
                 HStack {
-                    Text("H3cApp で生成").font(.headline)
+                    Text("Generate in H3MacPi").font(.headline)
                     Spacer()
-                    Button("確かめ直す") { Task { await model.refreshH3() } }
+                    Button("Check again") { Task { await model.refreshH3() } }
                 }
                 HStack {
-                    Picker("生成のテキストエンコーダ", selection: field(\.targetEncoder)) {
+                    Picker("Generation text encoder", selection: field(\.targetEncoder)) {
                         ForEach(TargetEncoder.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                     }.frame(width: 340)
-                    TextField("大きさ", text: Binding(
+                    TextField("Size", text: Binding(
                         get: { (model.clipProject(id)?.profile ?? .standard).sizeProfile },
                         set: { value in
                             guard var current = model.clipProject(id) else { return }
@@ -146,7 +146,7 @@ struct ClipProjectEditor: View {
                             current.profile = profile
                             model.updateClip(current)
                         })).frame(width: 160)
-                    Stepper("ステップ \((project.profile ?? .standard).steps)", value: Binding(
+                    Stepper("Steps \((project.profile ?? .standard).steps)", value: Binding(
                         get: { (model.clipProject(id)?.profile ?? .standard).steps },
                         set: { value in
                             guard var current = model.clipProject(id) else { return }
@@ -157,32 +157,32 @@ struct ClipProjectEditor: View {
                         }), in: 2...40)
                 }
                 let problems = model.clipProblems(project)
-                ForEach(problems, id: \.self) { Text("・" + $0).font(.caption).foregroundStyle(.orange) }
+                ForEach(problems, id: \.self) { Text("• " + $0).font(.caption).foregroundStyle(.orange) }
                 HStack {
-                    Button("H3cApp のフォームに入れる") { model.sendToH3Form(model.formBody(project)) }
+                    Button("Put into H3MacPi's form") { model.sendToH3Form(model.formBody(project)) }
                         .disabled(project.clips.isEmpty || busy)
-                        .help("H3cApp のいま開いているウィンドウのフォームを、このカスタムクリップに置き換えます。生成は始めません（H3cApp が /api/draft を持つとき）")
-                    Button("ストーリーボードとして書き出す…") { model.exportStoryboard(id) }
-                        .help("H3cApp のカスタムクリップの画面で読み込めます（生成は始まりません）")
+                        .help("Replaces the form in H3MacPi's open window with this custom clip. Does not start generating (when H3MacPi has /api/draft)")
+                    Button("Export as storyboard…") { model.exportStoryboard(id) }
+                        .help("H3MacPi's custom clip screen can read it (nothing starts generating)")
                         .disabled(project.clips.isEmpty)
                     if project.targetEncoder == .standard {
-                        Button(busy ? "生成しています…" : "つなげて生成…") { confirming = true }
+                        Button(busy ? "Generating…" : "Generate the chain…") { confirming = true }
                             .disabled(busy || model.generatingItem != nil || !problems.isEmpty)
                     } else {
-                        Button(busy ? "生成しています…" : "1 本ずつ別の動画として生成") { model.generateClips(id, independently: true) }
+                        Button(busy ? "Generating…" : "Generate each clip as a separate video") { model.generateClips(id, independently: true) }
                             .disabled(busy || model.generatingItem != nil || project.clips.isEmpty)
-                            .help("軽量のエンコーダはつなげて生成に使えないので、つなぎも続きもない別々の動画になります")
+                            .help("A light encoder cannot be used for chained generation, so each clip becomes a separate video with no join or continuation")
                     }
                     if busy {
                         ProgressView().controlSize(.small)
                         Text(model.generationProgress).font(.caption).foregroundStyle(.secondary)
-                        Button("中止") { model.cancelGeneration() }
+                        Button("Cancel") { model.cancelGeneration() }
                     }
                 }
                 .sheet(isPresented: $confirming) {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("H3cApp でつなげて生成します").font(.headline)
-                        Text("H3cApp のウィンドウのプロジェクトを「\(model.projectPath)」に切り替えます。ローカルの LLM は止めます。合計 約 \(String(format: "%.1f", ClipMath.totalSeconds(project.clips))) 秒。")
+                        Text("Generate the chain in H3MacPi").font(.headline)
+                        Text("Switches H3MacPi's window to the project \"\(model.projectPath)\". Stops the local LLM. Total about \(String(format: "%.1f", ClipMath.totalSeconds(project.clips))) s.")
                             .font(.callout)
                         ScrollView {
                             Text(model.clipPreviewBody(project)).font(.system(.caption, design: .monospaced))
@@ -190,8 +190,8 @@ struct ClipProjectEditor: View {
                         }.frame(height: 240).border(.quaternary)
                         HStack {
                             Spacer()
-                            Button("やめる") { confirming = false }.keyboardShortcut(.cancelAction)
-                            Button("生成する") { confirming = false; model.generateClips(id, independently: false) }
+                            Button("Cancel") { confirming = false }.keyboardShortcut(.cancelAction)
+                            Button("Generate") { confirming = false; model.generateClips(id, independently: false) }
                                 .keyboardShortcut(.defaultAction)
                         }
                     }.padding().frame(width: 640)
@@ -202,14 +202,14 @@ struct ClipProjectEditor: View {
                         Text(job.state.rawValue).font(.caption).foregroundStyle(job.state == .completed ? .green : .orange)
                         if let result = job.result {
                             Text(result.file).font(.caption).textSelection(.enabled)
-                            Button("Finder で表示") { model.reveal(result.path) }.font(.caption)
+                            Button("Show in Finder") { model.reveal(result.path) }.font(.caption)
                         } else if let message = job.message {
                             Text(message).font(.caption).foregroundStyle(.secondary)
                         }
                         if job.canReconnect {
-                            Button("つなぎ直す") { model.reconnect(job, for: id) }.font(.caption)
+                            Button("Reconnect") { model.reconnect(job, for: id) }.font(.caption)
                                 .disabled(model.generatingItem != nil)
-                                .help("H3cApp でこの生成を探して、終わりまで見届けます（送り直しはしません）")
+                                .help("Finds this generation in H3MacPi and follows it to the end (it is not sent again)")
                         }
                     }
                 }
@@ -257,16 +257,16 @@ struct ClipRow: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text("\(index + 1)").font(.headline)
-                TextField("題名", text: field(\.title)).frame(width: 200)
-                Stepper("\(clip.seconds) 秒", value: Binding(get: { clip.seconds }, set: { value in update { $0.seconds = value } }),
+                TextField("Title", text: field(\.title)).frame(width: 200)
+                Stepper("\(clip.seconds) s", value: Binding(get: { clip.seconds }, set: { value in update { $0.seconds = value } }),
                         in: 3...15).frame(width: 110)
                 if index > 0 {
                     Picker("", selection: Binding(get: { clip.connection }, set: { value in update { $0.connection = value } })) {
-                        Text("続き").tag(ClipConnection.continuation)
-                        Text("カット").tag(ClipConnection.cut)
+                        Text("Continuation").tag(ClipConnection.continuation)
+                        Text("Cut").tag(ClipConnection.cut)
                     }.pickerStyle(.segmented).frame(width: 130)
                 }
-                if clip.stale { Text("変更あり").font(.caption2).foregroundStyle(.orange) }
+                if clip.stale { Text("Changed").font(.caption2).foregroundStyle(.orange) }
                 Spacer()
                 Button { moveUp() } label: { Image(systemName: "arrow.up") }.disabled(index == 0)
                 Button { moveDown() } label: { Image(systemName: "arrow.down") }
@@ -274,15 +274,15 @@ struct ClipRow: View {
             }
             if index > 0 && clip.connection == .cut {
                 HStack {
-                    Text("最初の画像:").font(.caption)
-                    Text(clip.firstFramePath.map { URL(fileURLWithPath: $0).lastPathComponent } ?? "未解決（選んでください）")
+                    Text("First picture:").font(.caption)
+                    Text(clip.firstFramePath.map { URL(fileURLWithPath: $0).lastPathComponent } ?? "Unresolved (choose one)")
                         .font(.caption).foregroundStyle(clip.firstFramePath == nil ? .orange : .primary)
-                    Button("画像を選ぶ…") { model.chooseFirstFrame(projectID, clip: clip.id) }.font(.caption)
+                    Button("Choose a picture…") { model.chooseFirstFrame(projectID, clip: clip.id) }.font(.caption)
                 }
             }
             TextEditor(text: field(\.prompt)).frame(minHeight: 44).border(.quaternary)
                 .font(.system(.callout, design: .monospaced))
-            DisclosureGroup("H3cApp が読むプロンプト（共通＋このクリップ）", isExpanded: $showSent) {
+            DisclosureGroup("The prompt H3MacPi reads (common + this clip)", isExpanded: $showSent) {
                 Text(sentPrompt).font(.system(.caption, design: .monospaced)).textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }.font(.caption)

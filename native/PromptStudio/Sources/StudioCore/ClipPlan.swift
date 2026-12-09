@@ -1,6 +1,6 @@
 import Foundation
 
-/// How a clip meets the one before (5.2). H3cApp v0.13.1 continues by
+/// How a clip meets the one before (5.2). H3MacPi v0.13.1 continues by
 /// default (the last 22 frames carry over); a clip with its own first frame
 /// starts afresh and joins with a cut.
 public enum ClipConnection: String, Codable, CaseIterable, Sendable {
@@ -86,7 +86,7 @@ public struct ClipProject: Codable, Identifiable, Equatable, Sendable {
         self.updatedAt = createdAt
     }
 
-    /// What H3cApp reads for each clip: the common prompt, a blank line, the
+    /// What H3MacPi reads for each clip: the common prompt, a blank line, the
     /// clip's own (chainClipPrompt, ChainGeneration.swift:66). This is what
     /// the screen shows as each clip's prompt (5.4).
     public func sentPrompt(for clip: ClipSpec) -> String {
@@ -108,7 +108,7 @@ public struct ClipProject: Codable, Identifiable, Equatable, Sendable {
     }
 }
 
-/// The length arithmetic of H3cApp's chains (5.3): each clip's frames are
+/// The length arithmetic of H3MacPi's chains (5.3): each clip's frames are
 /// rounded up to 5 + 17k at 24 fps; a continuation overlaps 22 frames, a
 /// cut none.
 public enum ClipMath {
@@ -143,47 +143,47 @@ public enum ClipMath {
     }
 }
 
-/// What H3cApp can be asked for with a plan, and the request (7.3, 5.2).
+/// What H3MacPi can be asked for with a plan, and the request (7.3, 5.2).
 public enum ClipRequest {
-    /// Why the plan cannot go to H3cApp as one custom-clip chain.
+    /// Why the plan cannot go to H3MacPi as one custom-clip chain.
     public static func problems(_ project: ClipProject, _ profile: GenerationProfile,
                                 _ environment: H3Environment) -> [String] {
         var problems: [String] = []
-        if project.clips.isEmpty { problems.append("クリップがありません") }
+        if project.clips.isEmpty { problems.append("There are no clips") }
         if project.targetEncoder != .standard {
-            problems.append("軽量のテキストエンコーダ（\(project.targetEncoder.rawValue)）は、つなげて生成・カスタムクリップに使えません。標準のエンコーダのあるモデルで生成するか、クリップを 1 本ずつ別の動画として生成するか、プランを保存しておいてください")
+            problems.append("A light text encoder (\(project.targetEncoder.rawValue)) cannot be used for chained generation or custom clips. Generate with a model that has the standard encoder, generate each clip as a separate video, or save the plan")
         }
         for (index, clip) in project.clips.enumerated() {
-            if !(3...15).contains(clip.seconds) { problems.append("クリップ \(index + 1): 長さは 3〜15 秒です") }
-            if project.sentPrompt(for: clip).isEmpty { problems.append("クリップ \(index + 1): プロンプトがありません") }
+            if !(3...15).contains(clip.seconds) { problems.append("Clip \(index + 1): the length must be 3 to 15 seconds") }
+            if project.sentPrompt(for: clip).isEmpty { problems.append("Clip \(index + 1): there is no prompt") }
             if index > 0 && clip.connection == .cut {
                 if let path = clip.firstFramePath {
                     if !FileManager.default.fileExists(atPath: path) {
-                        problems.append("クリップ \(index + 1): 最初の画像が見つかりません（\(path)）")
+                        problems.append("Clip \(index + 1): the first picture was not found (\(path))")
                     }
                 } else {
-                    problems.append("クリップ \(index + 1): カットには最初の画像が要ります（未解決）")
+                    problems.append("Clip \(index + 1): a cut needs a first picture (unresolved)")
                 }
             }
         }
-        if !environment.engineReady { problems.append("H3cApp のエンジンの準備ができていません") }
-        if environment.generating { problems.append("H3cApp が別の生成をしています") }
+        if !environment.engineReady { problems.append("H3MacPi's engine is not ready") }
+        if environment.generating { problems.append("H3MacPi is generating something else") }
         if environment.projectUntitled || environment.projectPath == nil {
-            problems.append("生成先の名前付きのプロジェクトが開いていません")
+            problems.append("The named project for generation is not open")
         }
         if let model = environment.videoModel {
             if project.targetEncoder == .standard && !model.hasStandardEncoder {
-                problems.append("動画モデル「\(model.name)」には標準のテキストエンコーダ（32B）がありません。つなげて生成には標準のエンコーダが要ります")
+                problems.append("The video model \"\(model.name)\" has no standard text encoder (32B). Chained generation needs the standard encoder")
             }
             if let choices = model.stepChoices, !choices.contains(profile.steps) {
-                problems.append("このモデルのステップ数は \(choices.map(String.init).joined(separator: "・")) のどれかです")
+                problems.append("This model's step count must be one of \(choices.map(String.init).joined(separator: ", "))")
             } else if model.stepChoices == nil && !model.stepRange.contains(profile.steps) {
-                problems.append("ステップ数は \(model.stepRange.lowerBound)〜\(model.stepRange.upperBound) です")
+                problems.append("The step count must be between \(model.stepRange.lowerBound) and \(model.stepRange.upperBound)")
             }
         } else {
-            problems.append("H3cApp に使用中の動画モデルがありません")
+            problems.append("H3MacPi has no video model in use")
         }
-        if !H3RequestCompiler.validSize(profile.sizeProfile) { problems.append("大きさ「\(profile.sizeProfile)」は使えません") }
+        if !H3RequestCompiler.validSize(profile.sizeProfile) { problems.append("The size \"\(profile.sizeProfile)\" cannot be used") }
         return problems
     }
 
@@ -224,10 +224,10 @@ public enum ClipRequest {
         }
     }
 
-    /// The storyboard file (version 2) H3cApp's custom-clip editor reads
+    /// The storyboard file (version 2) H3MacPi's custom-clip editor reads
     /// (StoryboardFile in ClipPrompts.swift): the plan goes to the form
     /// without starting anything and without a new API (2.4).
-    /// H3cApp's StoryboardFile, written with JSONEncoder as H3cApp writes
+    /// H3MacPi's StoryboardFile, written with JSONEncoder as H3MacPi writes
     /// it (so 5.17 stays 5.17).
     struct StoryboardFile: Encodable {
         struct Clip: Encodable {

@@ -33,7 +33,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## ccv (linked into builds made with `CCV_DIR`, including the release .dmg)
 
-The optional fast mode (高速モード) links [liuliu/ccv](https://github.com/liuliu/ccv)'s
+The optional fast mode links [liuliu/ccv](https://github.com/liuliu/ccv)'s
 `libccv.a` into the app, built from commit
 `6a611be1aab6470ae279115ae4eaf7e01bc87135` with the patches in
 [tools/ccv_eval](tools/ccv_eval/README.md). ccv itself is under the
@@ -41,7 +41,7 @@ BSD-3-Clause license reproduced above (Copyright (c) 2010, Liu Liu). ccv's
 `COPYING` file also carries the licenses of the third-party code ccv bundles
 (among them Apple's metal-cpp under the Apache License 2.0); builds made
 with `CCV_DIR` ship that file unchanged as
-`H3cApp.app/Contents/Resources/ccv-COPYING.txt`.
+`H3MacPi.app/Contents/Resources/ccv-COPYING.txt`.
 
 Parts of ccv's Metal FlashAttention kernels are marked
 "Copyright (c) 2024 Philip Turner. See MIT LICENSE":
@@ -66,17 +66,17 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-## Real-ESRGAN (weights bundled for 2倍に拡大 / Enlarge 2x)
+## Real-ESRGAN (weights bundled for Enlarge 2x)
 
-The AI upscalers "Real-ESRGAN 汎用" and "Real-ESRGAN アニメ" run
+The AI upscalers "Real-ESRGAN General" and "Real-ESRGAN Anime" run
 [xinntao/Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN)'s pretrained
 SRVGGNetCompact models in the app (`RealESRGAN.swift`, on MPSGraph). Their
-weights are bundled as `H3cApp.app/Contents/Resources/Upscalers/`, converted
+weights are bundled as `H3MacPi.app/Contents/Resources/Upscalers/`, converted
 to F16 safetensors by [tools/convert_realesrgan.py](tools/convert_realesrgan.py)
 from the release v0.2.5.0 files `realesr-general-x4v3.pth` blended with
 `realesr-general-wdn-x4v3.pth` (0.5 each, the reference script's default
 denoise strength) and `realesr-animevideov3.pth`. Real-ESRGAN is distributed
-under the following BSD-3-Clause license; H3cApp is not endorsed by its
+under the following BSD-3-Clause license; H3MacPi is not endorsed by its
 authors:
 
 BSD 3-Clause License
@@ -111,7 +111,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## SwiftVR, LightX2V and TAEHV (the "SwiftVR" upscaler; no weights bundled)
 
-The "SwiftVR（AI動画超解像）" upscaler is the engine's own C/Metal
+The "SwiftVR (AI video super-resolution)" upscaler is the engine's own C/Metal
 implementation (`h3_vsr*.c`, `h3_shaders.metal`) of the SwiftVR one-step
 video restoration model: the Wan2.2-based transformer with mask-free
 shifted-window attention and the Restoration-aware Autoencoder, transcribed
@@ -134,7 +134,7 @@ non-commercial use); its section 14, "Historical Releases", keeps versions
 previously released under the Apache License 2.0 under that license, and the
 weight files are the same objects at both revisions. The app only reads
 weights the user has downloaded and converted for this Mac (the
-"SwiftVRのモデルを準備" sheet, `POST /api/upscalers/swiftVR/setup`, or the
+"Set Up SwiftVR Model" sheet, `POST /api/upscalers/swiftVR/setup`, or the
 `build_vsr_cache` tool), and shows this notice, the declaring model card and
 both license texts before the download. Which conditions apply to a use is
 the user's judgement; the app records facts and labels nothing "commercial".
@@ -142,7 +142,7 @@ the user's judgement; the app records facts and labels nothing "commercial".
 
 ## SeedVR2 and mflux (the "SeedVR2" upscaler; no weights bundled)
 
-The "SeedVR2（AI超解像・細部重視）" and "SeedVR2 動画（ちらつきを抑える）"
+The "SeedVR2 (AI super-resolution, detail-focused)" and "SeedVR2 Video (reduces flicker)"
 upscalers are the engine's own C/Metal implementation (`h3_seedvr2.c`,
 `h3_seedvr2_vae.c`, `h3_seedvr2_video.c`, `h3_shaders.metal`) of
 SeedVR2-3B, the one-step diffusion restoration model by ByteDance Seed
@@ -166,14 +166,14 @@ file's SHA-256 is checked against that revision's object ids before and
 after the download, the upstream repository's Apache License 2.0 text is
 saved beside the weights (`LICENSE`, hash-checked) and the record written
 (`H3VSR_PROVENANCE.json`). The app shows this notice, the declaring model
-card and the license text before the download (the "SeedVR2のモデルを準備"
+card and the license text before the download (the "Set Up SeedVR2 Model"
 sheet or `POST /api/upscalers/seedVR2/setup`). Which conditions apply to a
 use is the user's judgement; the app records facts and labels nothing
 "commercial".
 
-## Open-H3-Regenerate-2K and the LBH latent upscaler (the "Open-H3 再生成" upscaler; no weights bundled)
+## Open-H3-Regenerate-2K and the LBH latent upscaler (the "Open-H3 Regenerate" upscaler; no weights bundled)
 
-The "Open-H3 再生成" upscaler is H3's own generation run again from a clip's
+The "Open-H3 Regenerate" upscaler is H3's own generation run again from a clip's
 latents on a larger canvas (`OpenH3Regenerate.swift`, the engine's
 `initial_latent_path` / `video_sigmas` parameters), following the recipe of
 NVIDIA's [Open-H3-Regenerate-2K](https://huggingface.co/Efficient-Large-Model/Open-H3-Regenerate-2K)
@@ -208,7 +208,7 @@ refiner LoRA, the fast VAE decoder and `base_model/` follow the
 (territory, use and redistribution terms included), while the components
 NVIDIA did not train (the latent upscaler, the merged Turbo and LMS Sharp
 LoRAs) follow their own licenses. The app shows this notice and the links
-before the download (the "Open-H3 再生成のモデルを準備" sheet or
+before the download (the "Set Up Open-H3 Regenerate Model" sheet or
 `POST /api/upscalers/openH3/setup`) and writes the record
 (`H3VSR_PROVENANCE.json`: every hash, the extracted range, the license
 statement). Which conditions apply to a use is the user's judgement; the
@@ -218,9 +218,9 @@ Base model notice, as the repository's `NOTICE` states it: "MiniMax H3 is
 licensed under the MiniMax H3 Community License Agreement, Copyright © 2026
 MiniMax. All Rights Reserved."
 
-## Light text encoders (Qwen3-VL-2B/4B with H3cApp's keys, Qwen3.5-9B with the H3 projection and LoRA; no weights bundled)
+## Light text encoders (Qwen3-VL-2B/4B with H3MacPi's keys, Qwen3.5-9B with the H3 projection and LoRA; no weights bundled)
 
-For text-to-video, H3cApp can make H3's text conditioning with a small
+For text-to-video, H3MacPi can make H3's text conditioning with a small
 model in place of H3's own text encoder (the first 50 layers of
 Qwen/Qwen3-VL-32B-Instruct, which MiniMax H3 ships unchanged). The engine
 runs these models with its own C/Metal code: the small Qwen3-VL as for the
@@ -243,7 +243,7 @@ declares Apache License 2.0:
 | [Qwen/Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B) | `c202236235762e1c871ad0ccb60c8ee5ba337b9a` | the model as published, with its `LICENSE` |
 | [mlx-community/Qwen3.5-9B-MLX-4bit](https://huggingface.co/mlx-community/Qwen3.5-9B-MLX-4bit) | `938d8919941c6e7efd3c7150eff7fe9d12afa631` | the MLX 4-bit conversion as published |
 | [Alissonerdx/Qwen3.5-9B-Minimax-H3](https://huggingface.co/Alissonerdx/Qwen3.5-9B-Minimax-H3) | `d47830a2576ffac2f20ff31bcf754d73250dea33` | `minimax_h3_qwen3.5_9b_projection_v2.safetensors`, `minimax_h3_qwen3.5_9b_lora_v2.safetensors` |
-| [kamahara/Qwen3-VL-PK-MiniMax-H3](https://huggingface.co/kamahara/Qwen3-VL-PK-MiniMax-H3) | `7fd37b0104f3f8ed055de9b50946be33554a843a` | the three keys of `qwen3-vl/` (fitted by H3cApp's tools, `tools/qwen35_phase0/`) |
+| [kamahara/Qwen3-VL-PK-MiniMax-H3](https://huggingface.co/kamahara/Qwen3-VL-PK-MiniMax-H3) | `7fd37b0104f3f8ed055de9b50946be33554a843a` | the three keys of `qwen3-vl/` (fitted by H3MacPi's tools, `tools/qwen35_phase0/`) |
 
 The keys follow the layout of the Plato's Key files published for MiniMax
 H3 ([Alissonerdx/TE-PK-Minimax-H3](https://huggingface.co/Alissonerdx/TE-PK-Minimax-H3)),
@@ -256,7 +256,7 @@ license, as before.
 
 ## HyperFlow H3 Flash (a model family the app can import; no weights bundled)
 
-H3cApp runs the GGUF files of [VideoRebirthAI/hyperflow-h3-flash](https://huggingface.co/VideoRebirthAI/hyperflow-h3-flash)
+H3MacPi runs the GGUF files of [VideoRebirthAI/hyperflow-h3-flash](https://huggingface.co/VideoRebirthAI/hyperflow-h3-flash)
 (checked at revision `9e9ed14b8be4b751d7517b8ca58dd199d509720c`; the FL2VA
 Q4_K_M file has SHA-256
 `ee251661dffdebfa4a8c2555d2967b642f0efe9f2e350830a6e5c691935e23c3`) with
@@ -286,7 +286,7 @@ judgement; the app records facts and labels nothing "commercial".
 
 ## MiniMax H3 Image (the still-image model; no weights bundled)
 
-H3cApp makes still images with MiniMax H3 Image
+H3MacPi makes still images with MiniMax H3 Image
 ([MiniMaxAI/MiniMax-H3-Image](https://huggingface.co/MiniMaxAI/MiniMax-H3-Image))
 using the engine's own C/Metal code: the image VAE decoder
 (`src/model/h3_image_vae.c`), the DiT's still-image paths (`h3_dit_setup.c`,
@@ -347,7 +347,7 @@ and labels nothing "commercial".
 
 ## P-H3-Image (a still-image model by Pruna AI; no weights bundled)
 
-H3cApp can also make still images with P-H3-Image by Pruna AI
+H3MacPi can also make still images with P-H3-Image by Pruna AI
 ([PrunaAI/P-H3-Image](https://huggingface.co/PrunaAI/P-H3-Image)), which is
 MiniMax H3's audio-video DiT with Pruna AI's image LoRA merged in, run on one
 latent frame and two audio latents, a fine-tuned Qwen3-VL-4B text encoder

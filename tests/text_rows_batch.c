@@ -1,5 +1,5 @@
 /* Helper for fitting a small text encoder to H3's own (plans/
- * QWEN35_ENCODER_PLAN.ja.md, A.9): the text rows H3's Qwen3-VL-32B gives
+ * QWEN35_ENCODER_PLAN.md, A.9): the text rows H3's Qwen3-VL-32B gives
  * for many prompts, one after the other, with the token IDs they belong
  * to. Text only. Not in `make test`.
  *

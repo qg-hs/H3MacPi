@@ -1,5 +1,5 @@
 # Fits the linear map the app draws an image's in-progress preview with
-# (native/H3Spike/Sources/H3cApp/ImageDenoisePreview.swift): each latent
+# (native/H3MacPi/Sources/H3MacPi/ImageDenoisePreview.swift): each latent
 # pixel's 3x3 neighbourhood (24 channels each, edges repeated, plus a 1)
 # to the 16x16 RGB patch the VAE decodes it to. Ridge least squares over
 # pictures the engine generated, with the latents it saved beside them

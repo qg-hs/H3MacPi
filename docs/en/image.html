@@ -3,21 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script src="../assets/js/lang.js"></script>
-  <title>Making and editing still images — H3cApp</title>
-  <meta name="description" content="Still images in H3cApp from v0.10.0: make pictures from a prompt, change them with reference images and instructions, and turn one into the first frame of a video. The two image models (MiniMax H3 Image and P-H3-Image), times and licenses.">
-  <link rel="canonical" href="https://junzokamahara.github.io/H3cApp/en/image.html">
-  <link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/image.html">
-  <link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/image.html">
-  <link rel="alternate" hreflang="x-default" href="https://junzokamahara.github.io/H3cApp/image.html">
+  <title>Making and editing still images — H3MacPi</title>
+  <meta name="description" content="Still images in H3MacPi from v0.10.0: make pictures from a prompt, change them with reference images and instructions, and turn one into the first frame of a video. The two image models (MiniMax H3 Image and P-H3-Image), times and licenses.">
+  <link rel="canonical" href="https://qg-hs.github.io/H3MacPi/en/image.html">
+
+  <link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/">
+  <link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/image.html">
+  <link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en_US">
-  <meta property="og:locale:alternate" content="ja_JP">
-  <meta property="og:site_name" content="H3cApp">
-  <meta property="og:title" content="Making and editing still images — H3cApp">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:site_name" content="H3MacPi">
+  <meta property="og:title" content="Making and editing still images — H3MacPi">
   <meta property="og:description" content="Make a picture from a prompt, change it with an instruction, then set it in motion. On your Mac.">
-  <meta property="og:url" content="https://junzokamahara.github.io/H3cApp/en/image.html">
-  <meta property="og:image" content="https://junzokamahara.github.io/H3cApp/assets/images/og-image-en.jpg">
+  <meta property="og:url" content="https://qg-hs.github.io/H3MacPi/en/image.html">
+  <meta property="og:image" content="https://qg-hs.github.io/H3MacPi/assets/images/og-image-en.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
   <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
@@ -28,7 +29,7 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3cApp</a>
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3MacPi</a>
       <nav class="site-nav" aria-label="Site">
         <ul>
           <li><a href="./#examples">Examples</a></li>
@@ -38,8 +39,8 @@
           <li><a href="image.html" aria-current="page">Images</a></li>
           <li><a href="gguf.html">GGUF</a></li>
           <li><a href="faq.html">Troubleshooting</a></li>
-          <li><a href="https://github.com/JunzoKamahara/H3cApp">GitHub</a></li>
-          <li class="lang-switch"><a href="../image.html?lang=ja" hreflang="ja" lang="ja">日本語</a></li>
+          <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+          <li class="lang-switch"><a href="../zh-Hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
         </ul>
       </nav>
     </div>
@@ -48,7 +49,7 @@
   <main id="main">
     <div class="page-head">
       <h1>Making and editing still images</h1>
-      <p class="lead">From v0.10.0, H3cApp makes still images in the same window as videos. Draw a picture from a prompt, change one of your own with an instruction, and use the result as the first frame of a video. All of it runs on your Mac.</p>
+      <p class="lead">From v0.10.0, H3MacPi makes still images in the same window as videos. Draw a picture from a prompt, change one of your own with an instruction, and use the result as the first frame of a video. All of it runs on your Mac.</p>
       <nav class="toc" aria-label="On this page">
         <p>On this page</p>
         <ol>
@@ -66,7 +67,7 @@
 
     <section class="section" id="examples" aria-labelledby="examples-title">
       <h2 id="examples-title">Examples</h2>
-      <p><strong>Every picture on this page is AI-generated</strong> (by H3cApp's image generation with P-H3-Image; Powered by MiniMax H3). They are shrunk to JPEG for the page.</p>
+      <p><strong>Every picture on this page is AI-generated</strong> (by H3MacPi's image generation with P-H3-Image; Powered by MiniMax H3). They are shrunk to JPEG for the page.</p>
       <div class="examples">
         <figure class="example">
           <div class="media media-still">
@@ -202,21 +203,21 @@
         <li><strong>P-H3-Image</strong>: comes under the same <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE">MiniMax H3 Community License Agreement</a> as the video model. Products and services using it display “Powered by MiniMax H3”.</li>
         <li>For both, the app shows the main points and a link to the full text before the download. When you publish generated pictures, say they are AI-generated (the PNG metadata always records it). The video model's license is summarized in <a href="faq.html#license">Licenses and terms</a>.</li>
       </ul>
-      <p class="small muted">For the details, see <a href="https://github.com/JunzoKamahara/H3cApp/blob/main/docs/GUIDE.md">GUIDE.md</a> and <a href="https://github.com/JunzoKamahara/H3cApp/blob/main/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a> on GitHub.</p>
+      <p class="small muted">For the details, see <a href="https://github.com/qg-hs/H3MacPi/blob/main/docs/GUIDE.md">GUIDE.md</a> and <a href="https://github.com/qg-hs/H3MacPi/blob/main/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a> on GitHub.</p>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="footer-inner">
       <ul class="footer-links">
-        <li><a href="https://github.com/JunzoKamahara/H3cApp">GitHub</a></li>
-        <li><a href="https://github.com/JunzoKamahara/H3cApp/issues">Report a problem (Issues)</a></li>
-        <li><a href="https://github.com/JunzoKamahara/H3cApp/blob/main/README.md">README</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/issues">Report a problem (Issues)</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/blob/main/README.en.md">README</a></li>
         <li><a href="faq.html#license">License</a></li>
-        <li><a href="../image.html?lang=ja" hreflang="ja" lang="ja">日本語</a></li>
+        <li><a href="../zh-Hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
       </ul>
-      <p>H3cApp by Junzo Kamahara, Faculty of Data Science, Osaka Seikei University</p>
-      <p class="small muted">H3cApp is a macOS app based on <a href="https://github.com/antirez/h3.c">h3.c</a> by Salvatore Sanfilippo (antirez) (MIT License). Videos are generated with <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a>, a video generation model by MiniMax, which comes under its own license, the MiniMax H3 Community License.</p>
+      <p>H3MacPi by qg-hs</p>
+      <p class="small muted">H3MacPi is a macOS app based on <a href="https://github.com/antirez/h3.c">h3.c</a> by Salvatore Sanfilippo (antirez) (MIT License). Videos are generated with <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a>, a video generation model by MiniMax, which comes under its own license, the MiniMax H3 Community License.</p>
     </div>
   </footer>
 </body>

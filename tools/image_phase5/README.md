@@ -1,6 +1,6 @@
 # Phase-5 scripts: editing with reference images
 
-Helpers behind appendix F of `plans/IMAGE_PLAN.ja.md`: the reference
+Helpers behind appendix F of `plans/IMAGE_PLAN.md`: the reference
 implementation's edit as a baseline, and the comparisons of the engine with
 it. They read model files and write outside the repository; nothing here is
 part of the build or of `make test`.
@@ -33,7 +33,7 @@ comparison is of the DiT alone.
 `h3_image_cli … plan` prints what a request would take (`h3_image_plan`:
 tokens, memory per stage, verdict) and generates nothing.
 
-The runs of 2026-11-15 are in `~/H3cApp-models/image-phase5/` (outside
+The runs of 2026-11-15 are in `~/H3MacPi-models/image-phase5/` (outside
 `~/Documents`, which is mirrored to a cloud drive on the development
 machine): `refs/` (the two reference pictures, the 1024x1024 baselines of
 phase 0), `edit1/` (one reference) and `edit2/` (two), each with `upstream/`

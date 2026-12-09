@@ -3,21 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script src="../assets/js/lang.js"></script>
-  <title>Which model to choose (for first-time users) — H3cApp</title>
-  <meta name="description" content="How to choose the MiniMax H3 model for H3cApp: the recommended set, the disk space each needs, how long a video takes and how the results differ, by what matters most to you.">
-  <link rel="canonical" href="https://junzokamahara.github.io/H3cApp/en/choose-model.html">
-  <link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/choose-model.html">
-  <link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/choose-model.html">
-  <link rel="alternate" hreflang="x-default" href="https://junzokamahara.github.io/H3cApp/choose-model.html">
+  <title>Which model to choose (for first-time users) — H3MacPi</title>
+  <meta name="description" content="How to choose the MiniMax H3 model for H3MacPi: the recommended set, the disk space each needs, how long a video takes and how the results differ, by what matters most to you.">
+  <link rel="canonical" href="https://qg-hs.github.io/H3MacPi/en/choose-model.html">
+
+  <link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/">
+  <link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/choose-model.html">
+  <link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en_US">
-  <meta property="og:locale:alternate" content="ja_JP">
-  <meta property="og:site_name" content="H3cApp">
-  <meta property="og:title" content="Which model to choose (for first-time users) — H3cApp">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:site_name" content="H3MacPi">
+  <meta property="og:title" content="Which model to choose (for first-time users) — H3MacPi">
   <meta property="og:description" content="The recommended set, and what to pick for disk space, speed or quality.">
-  <meta property="og:url" content="https://junzokamahara.github.io/H3cApp/en/choose-model.html">
-  <meta property="og:image" content="https://junzokamahara.github.io/H3cApp/assets/images/og-image.jpg">
+  <meta property="og:url" content="https://qg-hs.github.io/H3MacPi/en/choose-model.html">
+  <meta property="og:image" content="https://qg-hs.github.io/H3MacPi/assets/images/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
   <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
@@ -28,7 +29,7 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3cApp</a>
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3MacPi</a>
       <nav class="site-nav" aria-label="Site">
         <ul>
           <li><a href="./#examples">Examples</a></li>
@@ -38,8 +39,8 @@
           <li><a href="image.html">Images</a></li>
           <li><a href="gguf.html">GGUF</a></li>
           <li><a href="faq.html">Troubleshooting</a></li>
-          <li><a href="https://github.com/JunzoKamahara/H3cApp">GitHub</a></li>
-          <li class="lang-switch"><a href="../choose-model.html?lang=ja" hreflang="ja" lang="ja">日本語</a></li>
+          <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+          <li class="lang-switch"><a href="../zh-Hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
         </ul>
       </nav>
     </div>
@@ -48,7 +49,7 @@
   <main id="main">
     <div class="page-head">
       <h1>Which model to choose (for first-time users)</h1>
-      <p class="lead">To make videos with H3cApp, you download a MiniMax H3 “model” (the AI's weight files) separately. There are a few ways to set it up, but <strong>if you are unsure, keep the recommended choice that the window shown at first launch already has selected.</strong> This page sorts the choices by what matters most to you: disk space, the time a video takes, or the result.</p>
+      <p class="lead">To make videos with H3MacPi, you download a MiniMax H3 “model” (the AI's weight files) separately. There are a few ways to set it up, but <strong>if you are unsure, keep the recommended choice that the window shown at first launch already has selected.</strong> This page sorts the choices by what matters most to you: disk space, the time a video takes, or the result.</p>
       <nav class="toc" aria-label="Contents">
         <p>On this page</p>
         <ol>
@@ -89,7 +90,7 @@
             <tr><th scope="row">Speed</th><td>GGUF, standard, with pi-H3 (an add-on model)</td><td class="num">+ about 2.2 GB</td><td>Generates in 2 or 4 steps. At 672x384 for 5 s, about 10 min 45 s at 20 steps becomes about 1–2 minutes.</td></tr>
             <tr><th scope="row">The result closest to the original</th><td>GGUF, standard, at 20 steps</td><td class="num">about 45 GB</td><td>The official model (about 145 GB) can be chosen too, but it differs from GGUF only by about the quantization error.</td></tr>
             <tr><th scope="row">Reference images, videos or audio</th><td>Turn on “Include Ref2VA”</td><td class="num">+ about 11–21 GB</td><td>It can also be added later in the Model Manager.</td></tr>
-            <tr><th scope="row">Describing scenes in Japanese (experimental)</th><td>The light text encoder “Qwen3.5-9B”</td><td class="num">+ about 19.9 GB</td><td>Strong at Japanese prose, but spoken lines in kanji tend to break, so write them in kana.</td></tr>
+            <tr><th scope="row">Describing scenes in Chinese (experimental)</th><td>The light text encoder “Qwen3.5-9B”</td><td class="num">+ about 19.9 GB</td><td>Strong at Chinese prose; use it when the standard encoder does not follow a Chinese prompt closely.</td></tr>
           </tbody>
         </table>
       </div>
@@ -182,14 +183,14 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <ul class="footer-links">
-        <li><a href="https://github.com/JunzoKamahara/H3cApp">GitHub</a></li>
-        <li><a href="https://github.com/JunzoKamahara/H3cApp/issues">Report a problem (Issues)</a></li>
-        <li><a href="https://github.com/JunzoKamahara/H3cApp/blob/main/README.md">README</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/issues">Report a problem (Issues)</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/blob/main/README.en.md">README</a></li>
         <li><a href="faq.html#license">License</a></li>
-        <li><a href="../choose-model.html?lang=ja" hreflang="ja" lang="ja">日本語</a></li>
+        <li><a href="../zh-Hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
       </ul>
-      <p>H3cApp by Junzo Kamahara, Faculty of Data Science, Osaka Seikei University</p>
-      <p class="small muted">H3cApp is a macOS app based on <a href="https://github.com/antirez/h3.c">h3.c</a> by Salvatore Sanfilippo (antirez) (MIT License). Videos are generated with <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a>, a video generation model by MiniMax, which comes under its own license, the MiniMax H3 Community License.</p>
+      <p>H3MacPi by qg-hs</p>
+      <p class="small muted">H3MacPi is a macOS app based on <a href="https://github.com/antirez/h3.c">h3.c</a> by Salvatore Sanfilippo (antirez) (MIT License). Videos are generated with <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a>, a video generation model by MiniMax, which comes under its own license, the MiniMax H3 Community License.</p>
     </div>
   </footer>
   <script src="../assets/js/main.js" defer></script>

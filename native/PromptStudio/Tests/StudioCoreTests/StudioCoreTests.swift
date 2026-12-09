@@ -18,7 +18,7 @@ final class ScriptedWriter: LLMProvider, @unchecked Sendable {
 }
 
 let goodVideo = """
-{"integrated_multimodal_description": "[Shot 1] Live-action, cinematic, a medium shot frames an old coffee shop whose sign reads \\"珈琲 月光\\". The door opens and the owner steps out. The camera remains static.", "overall_soundscape": "Light rain on the street. A door bell rings once.", "non_diegetic_music": "N/A", "summary_ja": "古い喫茶店の看板と、出てくる店主の場面です。"}
+{"integrated_multimodal_description": "[Shot 1] Live-action, cinematic, a medium shot frames an old coffee shop whose sign reads \\"咖啡 月光\\". The door opens and the owner steps out. The camera remains static.", "overall_soundscape": "Light rain on the street. A door bell rings once.", "non_diegetic_music": "N/A", "summary_ja": "老咖啡店的招牌，以及店主走出来的场景。"}
 """
 
 final class ReplyParserTests: XCTestCase {
@@ -43,49 +43,49 @@ final class ReplyParserTests: XCTestCase {
 
 final class VideoChecksTests: XCTestCase {
     let fields = VideoFields(
-        description: "[Shot 1] Live-action, cinematic, a medium shot frames a grandmother (S1) in a kitchen. She says, <d>[Japanese] 熱いから気をつけてね</d>. [Shot 2] At 00:03.500, the camera cuts to the bowl.",
-        soundscape: "A quiet kitchen. Soup simmers.", music: "N/A", summaryJa: "台所の祖母の場面です。")
+        description: "[Shot 1] Live-action, cinematic, a medium shot frames a grandmother (S1) in a kitchen. She says, <d>[Chinese] 小心烫</d>. [Shot 2] At 00:03.500, the camera cuts to the bowl.",
+        soundscape: "A quiet kitchen. Soup simmers.", music: "N/A", summaryJa: "厨房里的祖母的场景。")
 
     func testPassingPrompt() {
         XCTAssertEqual(VideoChecks.check(fields, mode: .t2va, level: .standard, seconds: 6,
-                                         dialogue: ["熱いから気をつけてね"]), [])
+                                         dialogue: ["小心烫"]), [])
     }
 
     func testFailures() {
         XCTAssertEqual(VideoChecks.check(fields, mode: .t2va, level: .minimal, seconds: 6), ["minimal_has_cuts", "dialogue_added"])
         XCTAssertTrue(VideoChecks.check(fields, mode: .t2va, level: .standard, seconds: 3).contains("cut_time_outside_clip"))
         XCTAssertTrue(VideoChecks.check(fields, mode: .t2va, level: .standard, seconds: 6,
-                                        dialogue: ["熱いよ"]).contains("dialogue_not_verbatim"))
+                                        dialogue: ["好烫啊"]).contains("dialogue_not_verbatim"))
         var broken = fields
-        broken.description = broken.description.replacingOccurrences(of: "[Japanese] ", with: "日本語] ")
+        broken.description = broken.description.replacingOccurrences(of: "[Chinese] ", with: "中文] ")
         XCTAssertTrue(VideoChecks.check(broken, mode: .t2va, level: .standard, seconds: 6,
-                                        dialogue: ["熱いから気をつけてね"]).contains("dialogue_language_tag"))
+                                        dialogue: ["小心烫"]).contains("dialogue_language_tag"))
         var english = fields
         english.summaryJa = "A summary."
         english.soundscape = "柴犬 barks."
         let failed = VideoChecks.check(english, mode: .fl2va, level: .standard, seconds: 6,
-                                       dialogue: ["熱いから気をつけてね"])
+                                       dialogue: ["小心烫"])
         XCTAssertTrue(failed.contains("summary_not_japanese"))
         XCTAssertTrue(failed.contains("not_english_outside_quotes"))
         XCTAssertTrue(failed.contains("fl2va_has_cuts"))
     }
 
     func testQuotedText() {
-        XCTAssertEqual(QuotedText.spans(in: "看板に「珈琲 月光」と書かれ、彼が「やあ」と言う"), ["珈琲 月光", "やあ"])
-        let shop = VideoFields(description: "[Shot 1] A sign reads \"珈琲 月光\".", soundscape: "Rain.",
-                               music: "N/A", summaryJa: "看板です。")
-        XCTAssertEqual(VideoChecks.check(shop, mode: .t2va, level: .standard, seconds: 5, quoted: ["珈琲 月光"]), [])
-        XCTAssertEqual(VideoChecks.check(shop, mode: .t2va, level: .standard, seconds: 5, quoted: ["コーヒー 月光"]),
+        XCTAssertEqual(QuotedText.spans(in: "招牌上写着「咖啡 月光」，他说「你好」"), ["咖啡 月光", "你好"])
+        let shop = VideoFields(description: "[Shot 1] A sign reads \"咖啡 月光\".", soundscape: "Rain.",
+                               music: "N/A", summaryJa: "招牌。")
+        XCTAssertEqual(VideoChecks.check(shop, mode: .t2va, level: .standard, seconds: 5, quoted: ["咖啡 月光"]), [])
+        XCTAssertEqual(VideoChecks.check(shop, mode: .t2va, level: .standard, seconds: 5, quoted: ["咖啡 日光"]),
                        ["quoted_text_not_verbatim"])
     }
 
     func testQuoteNormalization() {
-        let (fixed, changed) = QuotedText.normalizeQuotes("a sign reads '珈琲 月光' and 'other'", spans: ["珈琲 月光"])
+        let (fixed, changed) = QuotedText.normalizeQuotes("a sign reads '咖啡 月光' and 'other'", spans: ["咖啡 月光"])
         XCTAssertTrue(changed)
-        XCTAssertEqual(fixed, "a sign reads \"珈琲 月光\" and 'other'")
+        XCTAssertEqual(fixed, "a sign reads \"咖啡 月光\" and 'other'")
         XCTAssertFalse(QuotedText.normalizeQuotes("no quotes", spans: ["x"]).1)
-        XCTAssertEqual(TranslationChecks.check(TranslationFields(english: "She says 「熱い」.", summaryJa: "訳"), quoted: ["熱い"]), [])
-        XCTAssertEqual(TranslationChecks.check(TranslationFields(english: "A 柴犬 runs.", summaryJa: "訳"), quoted: []),
+        XCTAssertEqual(TranslationChecks.check(TranslationFields(english: "She says 「好烫」.", summaryJa: "译文"), quoted: ["好烫"]), [])
+        XCTAssertEqual(TranslationChecks.check(TranslationFields(english: "A 柴犬 runs.", summaryJa: "译文"), quoted: []),
                        ["not_english_outside_quotes"])
     }
 
@@ -98,7 +98,7 @@ final class VideoChecksTests: XCTestCase {
     func testAlignmentLineIsWrittenByTheAppAndTakenOffTheDescription() {
         let line = VideoChecks.alignmentLine(mode: .i2va, shots: 1, seconds: 5)!
         let written = VideoFields(description: line + "\n[Shot 1] Live-action, a cat wakes.", soundscape: "Quiet.",
-                                  music: "N/A", summaryJa: "猫です。")
+                                  music: "N/A", summaryJa: "猫。")
         let cleaned = VideoChecks.cleaned(written, mode: .i2va, seconds: 5)
         XCTAssertEqual(cleaned.description, "[Shot 1] Live-action, a cat wakes.")
         XCTAssertEqual(VideoChecks.assemble(cleaned, mode: .i2va, seconds: 5),
@@ -115,13 +115,13 @@ final class TemplateTests: XCTestCase {
         XCTAssertTrue(text.hasSuffix("It has exactly these four keys, each a string: \"integrated_multimodal_description\", \"overall_soundscape\", \"non_diegetic_music\", \"summary_ja\".\n"))
         // The same text local_write.py and worker_run.py sent in L0 and L2
         // (sha256 of enhance.system_text("short") + local_write.JSON_RULE).
-        XCTAssertEqual(Templates.video.hash, "28c43e6297aa87027027e16c8f22410d953f0e1b421e48dc4a34f10e1b98dd59")
+        XCTAssertEqual(Templates.video.hash, "c8f5954c0e5750fb7c4526aa9a517aa1dca94e8bb80522d82e652373777916d9")
     }
 
     func testUserText() {
-        var item = PromptItem(mode: .i2va, seconds: 6, original: "猫が伸びをする", level: .minimal)
+        var item = PromptItem(mode: .i2va, seconds: 6, original: "猫伸懒腰", level: .minimal)
         XCTAssertEqual(Templates.userText(for: item),
-                       "mode: i2va\nclip length: 6 seconds\nlevel: minimal\n\nThe user's text:\n猫が伸びをする")
+                       "mode: i2va\nclip length: 6 seconds\nlevel: minimal\n\nThe user's text:\n猫伸懒腰")
         item.level = .translateOnly
         XCTAssertEqual(Templates.template(for: item).id, "translate")
     }
@@ -129,7 +129,7 @@ final class TemplateTests: XCTestCase {
 
 final class EnhancerTests: XCTestCase {
     let item = PromptItem(kind: .video, mode: .t2va, seconds: 6,
-                          original: "古い喫茶店の看板に「珈琲 月光」と書かれている", level: .standard)
+                          original: "老咖啡店的招牌上写着「咖啡 月光」", level: .standard)
 
     func testGoodReply() async {
         let writer = ScriptedWriter([goodVideo])
@@ -187,7 +187,7 @@ final class PlanStoreTests: XCTestCase {
 
     func testRoundTripAndAcceptedKeptApart() throws {
         let store = PlanStore(folder: folder)
-        var item = PromptItem(original: "森で立ち上がる")
+        var item = PromptItem(original: "在森林中站起")
         item.candidates = [PromptCandidate(level: .standard, templateID: "t", templateHash: "h", writer: nil,
                                            fields: nil, text: "A", failedChecks: [])]
         item.accepted = AcceptedPrompt(text: "A (edited)", fromCandidate: item.candidates[0].id, editedByUser: true)
@@ -196,7 +196,7 @@ final class PlanStoreTests: XCTestCase {
         XCTAssertEqual(loaded.items.count, 1)
         XCTAssertEqual(loaded.items[0].accepted?.text, "A (edited)")
         XCTAssertEqual(loaded.items[0].candidates[0].text, "A")
-        XCTAssertEqual(loaded.items[0].original, "森で立ち上がる")
+        XCTAssertEqual(loaded.items[0].original, "在森林中站起")
     }
 
     func testNewerSchemaIsReadButNotWritten() throws {

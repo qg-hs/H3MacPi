@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-Hans" data-alt-href="../refmod.html">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>使用 RefMod（保存的参考） — H3MacPi</title>
+  <meta name="description" content="如何在 H3MacPi 中制作和使用 RefMod。参考图像、视频或音频文件只需编码一次，保存为一个小文件，任何生成都可以使用。图像堆叠、强度、捆绑包、模型管理器，以及与 ComfyUI 共用的格式。">
+  <link rel="canonical" href="https://qg-hs.github.io/H3MacPi/zh-Hans/refmod.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/">
+  <link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/">
+  <link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="zh_HK">
+  <meta property="og:site_name" content="H3MacPi">
+  <meta property="og:title" content="使用 RefMod（保存的参考） — H3MacPi">
+  <meta property="og:description" content="将参考图像、视频或音频编码一次，保存为一个小文件，并放入任何生成中。">
+  <meta property="og:url" content="https://qg-hs.github.io/H3MacPi/zh-Hans/refmod.html">
+  <meta property="og:image" content="https://qg-hs.github.io/H3MacPi/assets/images/og-image-en.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3MacPi</a>
+      <nav class="site-nav" aria-label="站点">
+        <ul>
+          <li><a href="./#examples">生成示例</a></li>
+          <li><a href="./#requirements">系统要求</a></li>
+          <li><a href="getting-started.html">入门</a></li>
+          <li><a href="guide.html" aria-current="page">使用指南</a></li>
+          <li><a href="image.html">图像</a></li>
+          <li><a href="gguf.html">GGUF</a></li>
+          <li><a href="faq.html">故障排查</a></li>
+          <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+          <li class="lang-switch"><a href="../en/" hreflang="en" lang="en">English</a> <a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <h1>使用 RefMod（保存的参考）</h1>
+      <p class="lead">从 H3MacPi v0.7.7 起，参考用的图像、视频或音频可以只编码一次，并保存为一个小文件（.safetensors）。这称为 RefMod。保存好的 RefMod 可以作为参考加入任何生成，且不会再被编码。提示词中也不需要为它写 <code>&lt;Picture 1&gt;</code> 之类的编号。</p>
+      <nav class="toc" aria-label="本页内容">
+        <p>本页内容</p>
+        <ol>
+          <li><a href="#about">RefMod 与普通参考的区别</a></li>
+          <li><a href="#need">需要准备什么</a></li>
+          <li><a href="#make">制作 RefMod</a></li>
+          <li><a href="#use">在生成中使用</a></li>
+          <li><a href="#manage">在模型管理器中管理</a></li>
+          <li><a href="#others">在 ComfyUI 等地制作的 RefMod</a></li>
+          <li><a href="#projects">项目、续写与拼接</a></li>
+          <li><a href="#limits">限制与注意事项</a></li>
+          <li><a href="#license">许可</a></li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="section section-narrow" id="about" aria-labelledby="about-title">
+      <h2 id="about-title">RefMod 与普通参考的区别</h2>
+      <p>普通参考（放在“<span class="ui">Reference images, videos and audio</span>”中的文件）在每次生成时都要经过两个步骤。</p>
+      <ol>
+        <li>用视频或音频 VAE 编码，并作为参考交给绘制视频的部分（DiT）。</li>
+        <li>图像和视频还会展示给文本部分（文本编码器），以便提示词中的 <code>&lt;Picture 1&gt;</code> 或 <code>&lt;Video 1&gt;</code> 能指向它们。</li>
+      </ol>
+      <p>RefMod 就是第 1 步的结果保存成的文件。生成时会跳过第 1 步，直接把保存的内容交给 DiT。第 2 步不会发生。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col"></th><th scope="col">普通参考</th><th scope="col">RefMod</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">每次生成时编码</th><td>是</td><td>否（读取已保存的内容）</td></tr>
+            <tr><th scope="row">展示给文本部分</th><td>是（带有 <code>&lt;Picture n&gt;</code> 等编号）</td><td>否（无编号）</td></tr>
+            <tr><th scope="row">文件</th><td>图像、视频或音频本身</td><td>.safetensors（几 KB 到几百 KB）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>由于不会向文本部分展示 RefMod，它不适合在提示词中用编号指向“这个人物”或“这个物体”。它的作用是把参考的外观和感觉，连同提示词中的文字一起带入生成。</p>
+    </section>
+
+    <section class="section section-narrow" id="need" aria-labelledby="need-title">
+      <h2 id="need-title">需要准备什么</h2>
+      <ul>
+        <li><strong>Ref2VA 模型。</strong> 制作和使用 RefMod 都需要 Ref2VA，与使用参考的生成相同。如果没有，可在“<span class="ui">Model Manager</span>”中通过该模型的“…”→“<span class="ui">Add Ref2VA…</span>”添加（<a href="getting-started.html">入门</a>）。</li>
+        <li>在 M5 上使用“Fast (int8 cache)”计算方式时，会像普通参考一样使用参考用的 int8 缓存。</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="make" aria-labelledby="make-title">
+      <h2 id="make-title">制作 RefMod</h2>
+      <ol class="steps">
+        <li><strong>把源文件放入参考。</strong>在面板中选择“<span class="ui">From images</span>”，再选择“<span class="ui">Reference images, videos and audio</span>”。用“<span class="ui">Choose Files…</span>”添加作为起点的图像、视频或音频。</li>
+        <li><strong>在其所在行按“<span class="ui">Save as RefMod…</span>”。</strong></li>
+        <li><strong>设置名称，然后按“<span class="ui">Create</span>”。</strong>各字段见下表。通常只需设置名称。</li>
+      </ol>
+      <p>RefMod 保存在 RefMod 文件夹（<code>~/Library/Application Support/H3MacPi/RefMods/</code>）中，并列在“<span class="ui">Model Manager</span>”的“<span class="ui">RefMod</span>”下。开启“<span class="ui">Replace the original reference with the RefMod</span>”（默认开启）时，RefMod 会取代参考中原始文件所在的行，位置不变。关闭时，原始行保留，RefMod 添加到末尾；两者都保留会使同一参考被计算两次。同时使用声音的视频参考会保留其行，RefMod 添加到末尾，因为 RefMod 只保存画面。</p>
+      <p>制作 RefMod 与生成一样是 GPU 处理。在生成过程中按下时，会在该生成结束后开始。表单中的“<span class="ui">Cancel</span>”可以停止它。</p>
+      <h3>表单</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">字段</th><th scope="col">默认值</th><th scope="col">含义</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Name</th><td>文件名</td><td>列表中的名称，也是文件名</td></tr>
+            <tr><th scope="row">Resolution cap</th><td>1024 px</td><td>短边大于此值的图像或视频会在编码前缩小。不会放大任何内容（短边小于 320 px 的会放大到 320 px）</td></tr>
+            <tr><th scope="row">Frames to keep</th><td>16</td><td>仅视频。从整个视频中均匀抽取帧，向下取整到 5、22、39……（16 会得到 5）。少于 5 帧的视频只使用第一帧</td></tr>
+            <tr><th scope="row">Max seconds</th><td>15</td><td>仅音频。从开头起最多使用这么多秒</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>关于压缩 RefMod</h3>
+      <p>H3MacPi 制作的每个 RefMod 都是 Full。它按原样保存编码后的内容，与以相同尺寸编码的普通参考一致。</p>
+      <p>ComfyUI-MiniMaxH3Mod 还有“Compressed”，会把内容平均到一个小网格中。这样参考 token 更少，但细节和运动都会丢失。用角色设计图制作的压缩 RefMod 只留下粗略的颜色，结果画出来的是另一个人。因此 H3MacPi 不再提供制作压缩 RefMod 的功能。在 ComfyUI 或其他地方制作的压缩 RefMod 仍可加载和使用。</p>
+      <p>以下是在 Apple M5（24 GB）上从 768×512 图像和 3 秒音频制作的示例。时间为首次运行，包含加载 VAE。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">制作内容</th><th scope="col">参考 token</th><th scope="col">文件</th><th scope="col">时间</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">图像，Full</th><td>384</td><td>74 KB</td><td>6 秒</td></tr>
+            <tr><th scope="row">音频，3 秒</th><td>240</td><td>16 KB</td><td>2 秒</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">同一图像作为普通参考用于 Landscape、Small 生成时为 117 个 token。普通参考会缩小以适配输出尺寸，而 RefMod 按制作时的尺寸使用。因此 Full RefMod 的 token 数可能多于普通参考。要减轻负担，可以用较低的分辨率上限制作。</p>
+      <h3>将多张图像堆叠为一个 RefMod</h3>
+      <p>同一角色或物体的多张图片可以放入一个 RefMod。这就是 ComfyUI-MiniMaxH3Mod 的“stack”形式，人们公开分享的 RefMod（20 到 22 张 512 px 的照片，Full）就是这样制作的。</p>
+      <ol class="steps">
+        <li><strong>将两张或更多图像放入参考。</strong></li>
+        <li><strong>按列表下方的“<span class="ui">Stack Images into a RefMod…</span>”。</strong></li>
+        <li><strong>勾选要堆叠的图像，然后按“<span class="ui">Create</span>”。</strong></li>
+      </ol>
+      <p>图像会逐一编码并按顺序放置，每张一个潜空间帧。第一张图像决定尺寸，其余图像从中心裁剪以适配。分辨率上限默认为 512 px，参考 token 会随每张图像增加。一个堆叠最多包含 32 张图像，视频不能堆叠。</p>
+      <p>从一张设计图裁出的四个视图（正面、侧面、背面和脸部）制作了一个 1,728 token、325 KB 的堆叠，耗时 20 秒。头发和衣服效果不错，但裁剪图中的网格、标签和并排人物也一并带入了，而且为夜间户外舞台写的提示词仍然生成了类似设计图的画面。请只堆叠展示角色的图片：不要文字或边框，背景尽量接近纯色。</p>
+    </section>
+
+    <section class="section section-narrow" id="use" aria-labelledby="use-title">
+      <h2 id="use-title">在生成中使用</h2>
+      <ol class="steps">
+        <li><strong>打开参考。</strong>选择“<span class="ui">From images</span>”，再选择“<span class="ui">Reference images, videos and audio</span>”。</li>
+        <li><strong>按“<span class="ui">Add RefMod…</span>”，从菜单中选择一个 RefMod。</strong>不在列表中的文件可以通过菜单中的“<span class="ui">Choose Files…</span>”选择。</li>
+        <li><strong>如需要，可与普通参考组合使用。</strong>顺序即列表的顺序。</li>
+        <li><strong>编写提示词并生成。</strong></li>
+      </ol>
+      <p>RefMod 行会显示名称、内容（种类、尺寸、token、Full 或 Compressed）和强度滑块。列表下方的参考 token 和内存估算会包含 RefMod。</p>
+      <h3>强度</h3>
+      <p>强度从 0.05 到 1，默认值为 1。为 1 时，保存的内容按原样使用。低于 1 时，内容会与其自身的模糊副本混合，因此值越低，参考丢失的细节越多，效果也越弱。</p>
+      <p>这是模糊量，而不是“按百分之多少复现”之类的权重。为 0.3 时，参考的形状和颜色仍然保留，但细节已相当模糊。算法与 ComfyUI-MiniMaxH3Mod 的 Apply 节点相同。</p>
+      <h3>捆绑包</h3>
+      <p>选择捆绑包（包含多个 RefMod 的文件）会打开“<span class="ui">Choose the bundle's members</span>”。勾选要使用的成员并按“<span class="ui">Add</span>”：每个成员都会成为参考中独立的一行，拥有自己的强度。</p>
+      <h3>音频 RefMod</h3>
+      <p>由音频制作的 RefMod 也可以使用。与普通音频参考不同，它们不会向提示词中放入 <code>&lt;Audio 1&gt;</code>。普通音频参考需要旁边有图像或视频参考；音频 RefMod 可以单独使用。</p>
+      <h3>编写提示词</h3>
+      <p>RefMod 没有 <code>&lt;Picture n&gt;</code> 之类的编号。编号只给普通参考，每种类型各自从 1 开始计数。例如，按“图像、RefMod、图像”的顺序，两张图像分别是 <code>&lt;Picture 1&gt;</code> 和 <code>&lt;Picture 2&gt;</code>。请用文字描述 RefMod 的内容，例如“一个红色的球……”。</p>
+    </section>
+
+    <section class="section section-narrow" id="manage" aria-labelledby="manage-title">
+      <h2 id="manage-title">在模型管理器中管理</h2>
+      <p>从工具栏打开“<span class="ui">Model Manager</span>”，在列表中选择“<span class="ui">RefMod</span>”。</p>
+      <ul>
+        <li>每行显示名称、文件位置及其内容（捆绑包按成员分别显示）。</li>
+        <li>行的“…”菜单中有“<span class="ui">Rename</span>”、“<span class="ui">Show in Finder</span>”、“<span class="ui">Move the file to the Trash and remove</span>”。对于 RefMod 文件夹之外的文件，则为“<span class="ui">Remove from the list</span>”，它只从列表中移除，不会动文件。</li>
+        <li>“<span class="ui">Open Folder</span>”会在 Finder 中打开 RefMod 文件夹。放入其中的 .safetensors 文件会在下次打开时列出。</li>
+        <li>用“<span class="ui">Add…</span>”选择的文件会被复制到 RefMod 文件夹并列出。</li>
+        <li>拖动行可以重新排序。“<span class="ui">Add RefMod…</span>”菜单会遵循此顺序。</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="others" aria-labelledby="others-title">
+      <h2 id="others-title">在 ComfyUI 等地制作的 RefMod</h2>
+      <p>其格式与 ComfyUI 节点包 <a href="https://github.com/Luisacaotica/ComfyUI-MiniMaxH3Mod">ComfyUI-MiniMaxH3Mod</a> 的 RefMod 格式相同。用它“Extract H3 RefMod”制作的文件，以及其他人公开的 RefMod，都可以直接使用，无需转换。在 H3MacPi 中制作的 RefMod 也可以在 ComfyUI 中加载。可在“<span class="ui">Model Manager</span>”的“<span class="ui">RefMod</span>”下用“<span class="ui">Add…</span>”导入，或放入 RefMod 文件夹。</p>
+      <ul>
+        <li><strong>可读取的格式：</strong>单文件（格式 2 到 4）和捆绑包（格式 5），内容可以是图像、视频或音频。</li>
+        <li><strong>无法使用的文件：</strong>损坏或形状错误的文件（例如有两帧的图像）会在列表中显示原因，且无法在生成中使用。</li>
+        <li><strong>制作的格式：</strong>H3MacPi 制作格式 4 的单文件。它不制作捆绑包。</li>
+      </ul>
+      <div class="note">
+        <p>公开的 RefMod 附带发布者自己的许可和说明；使用前请查看。对于基于真实人物的 RefMod，请注意妥善对待其肖像和名誉。</p>
+      </div>
+    </section>
+
+    <section class="section section-narrow" id="projects" aria-labelledby="projects-title">
+      <h2 id="projects-title">项目、续写与拼接</h2>
+      <ul>
+        <li><strong>项目：</strong>在打开项目的情况下进行生成时，所用 RefMod 文件会被复制到项目中，与其他参考相同。强度和捆绑包成员也会被记录，“<span class="ui">Restore Settings</span>”会将它们恢复。删除原始 RefMod 不会破坏项目视频的设置。</li>
+        <li><strong>续写视频与拼接生成：</strong>RefMod 会像普通参考一样沿用。</li>
+        <li><strong>Custom Clips：</strong>关闭“<span class="ui">Use the same reference images</span>”的片段可以在其参考中用“<span class="ui">Add RefMod…</span>”添加 RefMod。与面板中一样，每行有自己的强度，捆绑包会询问要添加哪些成员。</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="limits" aria-labelledby="limits-title">
+      <h2 id="limits-title">限制与注意事项</h2>
+      <ul>
+        <li>RefMod 按其内容计入参考上限（9 张图像、3 个视频、3 个音频，共 12 个）。参考音频（包括 RefMod）总计最多 15 秒。</li>
+        <li>视频 RefMod 只保存制作时选取的帧（默认为 5 帧）。它不会整体保留长视频的运动。</li>
+        <li>在别处制作的压缩 RefMod 已丢失细节和运动。它们不适合用于人物或角色。</li>
+        <li>由于不会向文本部分展示 RefMod，图像的背景、文字和布局往往也会连同角色一起带入。要把角色放到其他场景中，请用只有角色的图片制作 RefMod，或使用普通参考。</li>
+        <li>RefMod 会保持保存时的状态。编辑原始图像后，请重新制作。</li>
+        <li>要按编号区分多个人物，请使用普通参考，因为它们会带编号。</li>
+        <li>以下 ComfyUI-MiniMaxH3Mod 功能不在 H3MacPi 中：将同一 RefMod 堆叠多次、逐步改变强度的曲线、把 RefMod 还原为图像供文本部分使用的实验性路径、堆叠视频、将多个来源合并或遮罩为一个 RefMod，以及制作捆绑包。</li>
+      </ul>
+      <p>本地 API 也可以列出和制作 RefMod，并用它们生成。具体方法见 GitHub 上的 <a href="https://github.com/qg-hs/H3MacPi/blob/main/docs/REFMOD.md#api">REFMOD.md</a>。</p>
+    </section>
+
+    <section class="section section-narrow" id="license" aria-labelledby="license-title">
+      <h2 id="license-title">许可</h2>
+      <ul>
+        <li>RefMod 的格式和算法遵循 ComfyUI-MiniMaxH3Mod（MIT License），但不包含其任何代码。</li>
+        <li>在 H3MacPi 中制作的 RefMod 由 MiniMax H3 模型的 VAE 编码，该模型遵循 <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE">MiniMax H3 Community License Agreement</a>。要点见 <a href="faq.html#license">许可与条款</a>。</li>
+        <li>制作 RefMod 所用图像、视频和音频的权利归其所有者所有。分享或使用 RefMod 时适用哪些条件，需要你根据模型的许可和源材料的权利自行判断。</li>
+      </ul>
+      <p class="small muted">工作原理和 API 见 GitHub 上的 <a href="https://github.com/qg-hs/H3MacPi/blob/main/docs/REFMOD.md">REFMOD.md</a>。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/issues">报告问题（Issues）</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/blob/main/README.md">README</a></li>
+        <li><a href="faq.html#license">许可</a></li>
+        <li><a href="../en/" hreflang="en" lang="en">English</a></li><li><a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
+      </ul>
+      <p>H3MacPi by qg-hs</p>
+      <p class="small muted">H3MacPi 是一款 macOS 应用，基于 Salvatore Sanfilippo（antirez）的 <a href="https://github.com/antirez/h3.c">h3.c</a>（MIT License）。视频使用 MiniMax 的视频生成模型 <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a> 生成。该模型适用其自己的许可，即 MiniMax H3 Community License。</p>
+    </div>
+  </footer>
+</body>
+</html>

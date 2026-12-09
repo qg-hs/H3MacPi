@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Phase 0 of plans/PROMPT_PLAN.ja.md: have the Claude API rewrite short
+"""Phase 0 of plans/PROMPT_PLAN.md: have the Claude API rewrite short
 requests into H3's Context-IR form, put the prompt together the way the app
 will, and check it.
 
@@ -7,9 +7,9 @@ will, and check it.
     tools/prompt_phase0/enhance.py report
 
 The API key comes from ANTHROPIC_API_KEY, or else from the Keychain item
-"H3cApp Claude API test" (account claude-api-test). It is handed to curl on
+"H3MacPi Claude API test" (account claude-api-test). It is handed to curl on
 its standard input and is never written to a file, an argument or the output.
-Results go under --out (default ~/H3cApp-models/prompt-p0/text): this
+Results go under --out (default ~/H3MacPi-models/prompt-p0/text): this
 repository's folder is synced, so run outputs stay out of it.
 
 Standard library and curl only (the system Python is 3.9).
@@ -29,11 +29,11 @@ API_URL = "https://api.anthropic.com/v1/messages"
 API_VERSION = "2026-10-21"
 # A policy decline is re-run on the fallback the API picks, inside the call.
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
-KEYCHAIN_SERVICE = "H3cApp Claude API test"
+KEYCHAIN_SERVICE = "H3MacPi Claude API test"
 KEYCHAIN_ACCOUNT = "claude-api-test"
-DEFAULT_OUT = os.path.expanduser("~/H3cApp-models/prompt-p0/text")
+DEFAULT_OUT = os.path.expanduser("~/H3MacPi-models/prompt-p0/text")
 DEFAULT_GUIDE = os.path.expanduser(
-    "~/H3cApp-models/prompt-p0/guides/VIDEO_PROMPT_WRITING_GUIDE_base_en.md")
+    "~/H3MacPi-models/prompt-p0/guides/VIDEO_PROMPT_WRITING_GUIDE_base_en.md")
 LEVELS = ("minimal", "standard", "creative")
 FIELDS = ("integrated_multimodal_description", "overall_soundscape",
           "non_diegetic_music")
@@ -154,11 +154,11 @@ SHOT = re.compile(r"\[Shot (\d+)\]")
 CUT = re.compile(r"\[Shot (\d+)\]\s*At (\d{2}):(\d{2})\.(\d{3})\b")
 SPOKEN = re.compile(r"<d>(.*?)</d>", re.S)
 LANGUAGE_TAG = re.compile(r"\s*\[[A-Z][A-Za-z -]*\]")
-CJK = re.compile(r"[぀-ヿ㐀-鿿＀-￯]")
+CJK = re.compile(r"[\u3040-\u30FF\u3400-\u9FFF\uFF00-\uFFEF]")
 
 
 def alignment_line(mode, shots, seconds):
-    """The fixed first line of each mode (plans/PROMPT_PLAN.ja.md 2.1)."""
+    """The fixed first line of each mode (plans/PROMPT_PLAN.md 2.1)."""
     if mode == "i2va":
         return ("For the target video, at 0.00 seconds into the target video, "
                 "<Picture 1> (from [Shot 1]) is fully referenced.")

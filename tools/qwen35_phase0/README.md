@@ -1,6 +1,6 @@
 # Q0: Qwen3.5-9B as H3's text and image encoder, before the engine has one
 
-The first step of `plans/QWEN35_ENCODER_PLAN.ja.md`: is a video made from
+The first step of `plans/QWEN35_ENCODER_PLAN.md`: is a video made from
 the rows of Qwen3.5-9B + the H3 LoRA + the H3 projection
 (`Alissonerdx/Qwen3.5-9B-Minimax-H3`) good enough to build the encoder into
 the engine? The rows are computed with PyTorch here and handed to the
@@ -54,12 +54,12 @@ here.
 ## Steps
 
 ```sh
-# weights: ~/H3cApp-models/qwen35/Qwen3.5-9B (Qwen/Qwen3.5-9B c2022362, BF16)
-#          ~/H3cApp-models/qwen35/adapter   (Alissonerdx/Qwen3.5-9B-Minimax-H3 d47830a2)
+# weights: ~/H3MacPi-models/qwen35/Qwen3.5-9B (Qwen/Qwen3.5-9B c2022362, BF16)
+#          ~/H3MacPi-models/qwen35/adapter   (Alissonerdx/Qwen3.5-9B-Minimax-H3 d47830a2)
 make -j8 h3_generate_cli CCV_DIR=...
 tools/qwen35_phase0/run.py dump                      # 13 x about 35 s
-PY=~/H3cApp-models/ph3-venv/bin/python               # transformers 5.23, torch 2.15
-Q=~/H3cApp-models/qwen35
+PY=~/H3MacPi-models/ph3-venv/bin/python               # transformers 5.23, torch 2.15
+Q=~/H3MacPi-models/qwen35
 $PY -I tools/qwen35_phase0/encode.py --base $Q/Qwen3.5-9B \
     --projection $Q/adapter/minimax_h3_qwen3.5_9b_projection_v2.safetensors \
     --lora $Q/adapter/minimax_h3_qwen3.5_9b_lora_v2.safetensors $Q/q0/*/   # tag v2
@@ -97,7 +97,7 @@ The few-step runs need no setting beyond `cases.json`: the engine finds
 pi-H3 from the adapter and HyperFlow from the model (which is read with SSD
 streaming here, not from an int8 cache).
 
-Outputs go to `~/H3cApp-models/qwen35/q0/<case>/` (outside the synced
+Outputs go to `~/H3MacPi-models/qwen35/q0/<case>/` (outside the synced
 `~/Documents`). The encoder and a generation do not fit in 24 GB together:
 run `encode.py` while nothing is generating.
 
@@ -106,7 +106,7 @@ run `encode.py` while nothing is generating.
 The 32B's rows come from `build/bin/h3_text_rows_batch` (`tests/text_rows_batch.c`; `make build/bin/h3_text_rows_batch`): the engine's own tokenizer and text encoder, one prompt file after the other.
 
 ```sh
-Q=~/H3cApp-models/qwen35; T="$HOME/Library/Application Support/H3cApp/Imported/MiniMax-H3 GGUF/Ref2VA"
+Q=~/H3MacPi-models/qwen35; T="$HOME/Library/Application Support/H3MacPi/Imported/MiniMax-H3 GGUF/Ref2VA"
 ./corpus.py $Q/fit/prompts 480
 (cd ../../build/bin && ./h3_text_rows_batch "$T/tokenizer/tokenizer.json" "$T/text_encoder" $Q/fit/prompts $Q/fit/rows32)
 ./collect.py --model $Q/Qwen3-VL-2B --rows $Q/fit/rows32 --out $Q/fit/x_2b_keep

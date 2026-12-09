@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="zh-Hans" data-alt-href="../pi-h3.html">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pi-H3（一个可在 2 或 4 步内生成的附加模型）— H3MacPi</title>
+  <meta name="description" content="如何在 H3MacPi 中使用 pi-H3：一个让 MiniMax H3 在 2 或 4 步内生成的附加模型，可使用其像素头或不用。需要获取的文件、如何注册、开启时的变化、时间与内存、如何选择、故障排查。">
+  <link rel="canonical" href="https://qg-hs.github.io/H3MacPi/zh-Hans/pi-h3.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/">
+  <link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/">
+  <link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="zh_HK">
+  <meta property="og:site_name" content="H3MacPi">
+  <meta property="og:title" content="pi-H3（一个可在 2 或 4 步内生成的附加模型）— H3MacPi">
+  <meta property="og:description" content="如何使用这个让 MiniMax H3 在 2 或 4 步内生成的附加模型。">
+  <meta property="og:url" content="https://qg-hs.github.io/H3MacPi/zh-Hans/pi-h3.html">
+  <meta property="og:image" content="https://qg-hs.github.io/H3MacPi/assets/images/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3MacPi</a>
+      <nav class="site-nav" aria-label="站内">
+        <ul>
+          <li><a href="./#examples">生成示例</a></li>
+          <li><a href="./#requirements">运行要求</a></li>
+          <li><a href="getting-started.html">入门</a></li>
+          <li><a href="guide.html" aria-current="page">使用指南</a></li>
+          <li><a href="image.html">图像</a></li>
+          <li><a href="gguf.html">GGUF</a></li>
+          <li><a href="faq.html">故障排查</a></li>
+          <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+          <li class="lang-switch"><a href="../en/" hreflang="en" lang="en">English</a> <a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <h1>pi-H3（一个可在 2 或 4 步内生成的附加模型）</h1>
+      <p class="lead">pi-H3 是一个附加模型，可让 MiniMax H3 在<strong>2 或 4 步</strong>内生成。它的注册方式与 LoRA 相同，然后开启即可。H3MacPi 从 v0.12.0 起支持。与标准的 20 步相比，4 步的生成时间约为五分之一，2 步约为十分之一。</p>
+      <nav class="toc" aria-label="本页内容">
+        <p>本页内容</p>
+        <ol>
+          <li><a href="#what">pi-H3 是什么</a></li>
+          <li><a href="#compare">对比结果</a></li>
+          <li><a href="#numbers">时间与内存</a></li>
+          <li><a href="#need">你需要什么</a></li>
+          <li><a href="#use">使用方法</a></li>
+          <li><a href="#rules">开启时的变化</a></li>
+          <li><a href="#choose">如何选择</a></li>
+          <li><a href="#with">与其他功能搭配</a></li>
+          <li><a href="#trouble">故障排查</a></li>
+          <li><a href="#api">从 API 使用</a></li>
+          <li><a href="#checked">已检查的内容</a></li>
+          <li><a href="#license">权重与许可</a></li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="section section-narrow" id="what" aria-labelledby="what-title">
+      <h2 id="what-title">pi-H3 是什么</h2>
+      <p><a href="https://huggingface.co/Lakonik/pi-H3">pi-H3</a> 是 Hansheng Chen 及其同事发布的 MiniMax H3 附加模型（适配器）。它经过蒸馏，可在少数几步内生成，提供 2 步和 4 步版本。</p>
+      <p>MiniMax H3 通常按以下顺序生成视频。</p>
+      <ol>
+        <li>读取文本（文本编码器）。</li>
+        <li>从噪声中逐步细化视频和声音的雏形（DiT）。默认重复 20 次。</li>
+        <li>将这些雏形转换为视频帧和声音（VAE）。</li>
+      </ol>
+      <p>pi-H3 缩短了第二步和第三步。</p>
+      <ul>
+        <li><strong>它将第二步重复 2 或 4 次。</strong>大部分生成时间花在这里，因此大部分收益也来自这里。</li>
+        <li><strong>它将第三步的视频部分替换为附加模型的“像素头”</strong>（在带像素头的类型中）。像素头用 8 层生成帧，而视频 VAE 有 36 层，因此把结果转换为视频更快。声音照常转换。</li>
+      </ul>
+      <p>还有一种不带像素头的类型，第三步仍由视频 VAE 完成。两者的使用方式相同。</p>
+    </section>
+
+    <section class="section compare-section" id="compare" aria-labelledby="compare-title">
+      <h2 id="compare-title">对比结果</h2>
+      <p><strong>本页所有视频和音频均由 AI 生成</strong>（使用 H3MacPi、MiniMax H3 和 pi-H3）。三个提示词各用六种方法生成一次。选择要并排对比的两个结果。</p>
+      <noscript><p>此对比需要 JavaScript。</p></noscript>
+      <div id="compare-panel" data-base="../assets/pi-h3/" hidden>
+        <div class="compare-choices">
+          <label>片段
+            <select id="compare-clip">
+              <option value="cat" data-note="猫与毛线：观察毛发、毛线和地板上的倒影。四段 pi-H3 片段都保持了猫和毛线球的形状。相同步数下，像素头和视频 VAE 给出几乎相同的场景；2 步与 4 步给出不同的场景。">猫与毛线</option>
+              <option value="guitar" data-note="吉他演奏者：观察建筑的窗户、手和琴弦。四段 pi-H3 片段都保持了人物和吉他的形状。">弹吉他的人</option>
+              <option value="talk" data-note="说话：观察面部、头发和衣领。四段 pi-H3 片段都没有使面部崩坏。切换到“视频”可看到嘴部动作。">说话的人</option>
+            </select>
+          </label>
+          <label>左侧
+            <select id="compare-left">
+              <option value="r20">标准，20 步</option>
+              <option value="t4">Turbo LoRA，4 步</option>
+              <option value="p4" selected>pi-H3，4 步（像素头）</option>
+              <option value="p2">pi-H3，2 步（像素头）</option>
+              <option value="v4">pi-H3，4 步（视频 VAE）</option>
+              <option value="v2">pi-H3，2 步（视频 VAE）</option>
+            </select>
+          </label>
+          <label>右侧
+            <select id="compare-right">
+              <option value="r20">标准，20 步</option>
+              <option value="t4">Turbo LoRA，4 步</option>
+              <option value="p4">pi-H3，4 步（像素头）</option>
+              <option value="p2" selected>pi-H3，2 步（像素头）</option>
+              <option value="v4">pi-H3，4 步（视频 VAE）</option>
+              <option value="v2">pi-H3，2 步（视频 VAE）</option>
+            </select>
+          </label>
+        </div>
+        <div class="compare-buttons">
+          <button type="button" data-mode="still" aria-pressed="true">静止画面</button>
+          <button type="button" data-mode="video" aria-pressed="false">视频</button>
+          <span class="compare-video-controls" id="compare-video-controls" hidden>
+            <button type="button" id="compare-play">暂停</button>
+            <button type="button" data-speed="1" aria-pressed="true">正常速度</button>
+            <button type="button" data-speed="0.25" aria-pressed="false">四分之一速度</button>
+          </span>
+        </div>
+        <div class="compare-panes">
+          <figure data-pane="left"><img src="../assets/pi-h3/cat/p4.jpg" width="672" height="384" alt=""><video width="672" height="384" muted playsinline preload="auto" hidden></video><figcaption></figcaption></figure>
+          <figure data-pane="right"><img src="../assets/pi-h3/cat/p2.jpg" width="672" height="384" alt=""><video width="672" height="384" muted playsinline preload="auto" hidden></video><figcaption></figcaption></figure>
+        </div>
+        <p class="compare-note" id="compare-note" aria-live="polite"></p>
+      </div>
+      <p>不同方法即使种子相同也可能给出不同场景。这里要看的不是某一场景的细节，而是每种方法生成的视频有多完整。</p>
+      <details>
+        <summary>提示词</summary>
+        <ul>
+          <li><strong>猫与毛线</strong>：A small orange cat plays with a ball of yarn on a wooden floor in soft afternoon light. Static camera, gentle movement. Soft room ambience, no speech.</li>
+          <li><strong>弹吉他的人</strong>：A street musician plays an acoustic guitar in a quiet stone plaza at dusk, warm lights in the windows behind him. Slow push-in camera. Gentle guitar melody, distant footsteps, no speech.</li>
+          <li><strong>说话的人</strong>：A young woman with short black hair, wearing a navy blazer, stands in a bright university hallway and speaks directly to the camera with a friendly smile, saying: "Welcome to our campus. Let me show you around." Medium close-up, static camera. Clear voice, quiet indoor ambience, no music.</li>
+        </ul>
+      </details>
+      <p class="small muted">每个片段都是在 H3MacPi 中仅凭文本由 AI 生成的视频（672×384，5 秒，种子 42，M5，24 GB）。四段 pi-H3 片段生成于 2026 年 11 月 22 日；标准 20 步和 Turbo LoRA 于 2026 年 11 月 9 日用相同的提示词和种子生成。它们为本页重新压缩过，因此细腻纹理比原始视频更少。</p>
+    </section>
+
+    <section class="section" id="sound" aria-labelledby="sound-title">
+      <h2 id="sound-title">带声音</h2>
+      <p>pi-H3 也会同时生成视频和声音。以下是 AI 用 pi-H3 4 步（像素头）生成的原样视频，带声音（按播放试听）。</p>
+      <p>直到 v0.12.3，pi-H3 的声音在 100 Hz 以下带有响亮的隆隆声：发布者的采样器在最后一步给音频留下的噪声太少，适配器的声音在那里就崩坏了。从 v0.13.0 起，音频会跟随视频的噪声水平步进。使用相同的提示词和种子，左侧为 v0.13.0，右侧为 v0.12.3 及之前的声音。</p>
+      <div class="examples examples-wide">
+        <figure class="example">
+          <div class="media">
+            <video controls playsinline preload="none" width="672" height="384" poster="../assets/pi-h3/cat/p4-v013.jpg" aria-label="pi-H3，4 步（像素头），v0.13.0：一只猫在木地板上玩毛线球">
+              <source src="../assets/pi-h3/cat/p4-sound-v013.mp4" type="video/mp4">
+              <a href="../assets/pi-h3/cat/p4-sound-v013.mp4">打开视频文件</a>
+            </video>
+          </div>
+          <figcaption>
+            <p class="spec">v0.13.0：音频跟随视频的噪声水平（默认）</p>
+          </figcaption>
+        </figure>
+        <figure class="example">
+          <div class="media">
+            <video controls playsinline preload="none" width="672" height="384" poster="../assets/pi-h3/cat/p4.jpg" aria-label="pi-H3，4 步（像素头），v0.12.3 及之前：一只猫在木地板上玩毛线球">
+              <source src="../assets/pi-h3/cat/p4-sound.mp4" type="video/mp4">
+              <a href="../assets/pi-h3/cat/p4-sound.mp4">打开视频文件</a>
+            </video>
+          </div>
+          <figcaption>
+            <p class="spec">v0.12.3 及之前：发布者的时序（低频隆隆声）</p>
+          </figcaption>
+        </figure>
+      </div>
+      <p class="small muted">两者都是 pi-H3 4 步（像素头），横向中尺寸（672×384），5 秒，种子 42。在这两者之间，安静部分的噪声从约 -19 dB 降到 -35 dB。视频和声音是一起生成的，因此画面也会略有变化。在 4 步时，尝试过的每个场景噪声都明显更低；在 2 步时，尝试的五个场景中有四个如此，而其中一个（512×512、3 秒的猫）隆隆声仍然存在。在模型管理器中将 pi-H3 的 audio shift 设为 3，可以恢复 v0.12.3 及之前的时序。</p>
+    </section>
+
+    <section class="section section-narrow" id="numbers" aria-labelledby="numbers-title">
+      <h2 id="numbers-title">时间与内存</h2>
+      <div class="table-wrap">
+        <table>
+          <caption>生成时间，三个提示词的平均值（672×384，5 秒，M5，24 GB，int8 缓存，在应用内实测）。标准 20 步和 Turbo LoRA 于 2026 年 11 月 9 日测量。</caption>
+          <thead><tr><th scope="col">方法</th><th scope="col">生成时间</th><th scope="col">其中，转为视频</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">标准，20 步</th><td>10 分 45 秒</td><td>—</td></tr>
+            <tr><th scope="row">Turbo LoRA，4 步</th><td>3 分 02 秒</td><td>—</td></tr>
+            <tr><th scope="row">pi-H3，4 步（像素头）</th><td>2 分 18 秒</td><td>4 秒</td></tr>
+            <tr><th scope="row">pi-H3，2 步（像素头）</th><td>1 分 08 秒</td><td>4 秒</td></tr>
+            <tr><th scope="row">pi-H3，4 步（视频 VAE）</th><td>3 分 05 秒</td><td>59 秒</td></tr>
+            <tr><th scope="row">pi-H3，2 步（视频 VAE）</th><td>2 分 04 秒</td><td>59 秒</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><strong>时间</strong>：使用像素头时，4 步比同样 4 步的 Turbo LoRA 少用 44 秒。差异在于转换为视频：视频 VAE 约 59 秒，像素头约 4 秒。不带像素头时，4 步的耗时与 Turbo LoRA 大致相同。在 512×512、3 秒时，标准 20 步耗时 206 秒，像素头 4 步 68 秒，2 步 37 秒。启动应用后的首次生成会多花约 15 秒。</li>
+        <li><strong>转为视频</strong>：像素头将 512×512、3 秒（73 帧）转为视频约用 3 秒。视频 VAE 同样内容约需 38 秒。在 960×544、5 秒（124 帧）时，像素头用了 7.7 秒。</li>
+        <li><strong>内存</strong>：在 832×480、5 秒、4 步时，带像素头的类型在去噪时峰值为 4.7 GiB，像素头中为 2.2 GiB。不带像素头的类型在去噪时峰值为 3.7 GiB，视频 VAE 中为 4.3 GiB。两者的最大阶段都是读取文本（约 4.9 GiB）（仅用引擎测量）。</li>
+        <li><strong>大尺寸</strong>：1344×768、5 秒、4 步（带像素头）约需 18 分钟；最大阶段是去噪，为 7.3 GiB。</li>
+      </ul>
+      <p class="small muted">各提示词互不相同。这些数字仅供参考。未测量图像质量指标（MUSIQ 等）。</p>
+    </section>
+
+    <section class="section section-narrow" id="need" aria-labelledby="need-title">
+      <h2 id="need-title">你需要什么</h2>
+      <h3>1. H3MacPi v0.12.0 或更高版本</h3>
+      <p>v0.11.0 及更早版本不支持 pi-H3。</p>
+
+      <h3>2. 一个 AdaLN 为“曲线”形式的 MiniMax H3 模型</h3>
+      <p>pi-H3 应用于 AdaLN 为“曲线”形式（ComfyUI 的 pruned 格式）的 MiniMax H3 模型之上。已用从 unsloth 的 <code>minimax_h3_fl2va_pruned-Q4_K.gguf</code> 导入的模型进行检查（<a href="gguf.html">使用 GGUF 模型</a>）。</p>
+      <p class="small muted">未用 AdaLN 为“稠密”形式的模型（例如官方权重）检查。若模型不匹配，生成开始时会显示错误（<a href="#trouble">故障排查</a>）。</p>
+
+      <h3>3. pi-H3 文件</h3>
+      <p>H3MacPi 不会下载 pi-H3。请从 <a href="https://huggingface.co/Lakonik/pi-H3/tree/main">Hugging Face 上的 Lakonik/pi-H3</a> 下载你将使用的文件。共有四个（以及<a href="#v15">下面</a> 1.5 的同样四个）；一个就够。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">类型</th><th scope="col">步数</th><th scope="col">要下载的文件</th><th scope="col">大小</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" rowspan="2">带像素头</th><td class="num">4</td><td><code>pi_h3_4step_dwd_adapter_int8_convrot.safetensors</code>，或 <code>pi_h3_4step_dwd_adapter</code> 文件夹中的 <code>diffusion_pytorch_model.safetensors</code></td><td class="num">2.2 GB，或 3.8 GB</td></tr>
+            <tr><td class="num">2</td><td><code>pi_h3_2step_dwd_adapter_int8_convrot.safetensors</code>，或 <code>pi_h3_2step_dwd_adapter</code> 文件夹中的 <code>diffusion_pytorch_model.safetensors</code></td><td class="num">2.2 GB，或 3.8 GB</td></tr>
+            <tr><th scope="row" rowspan="2">不带像素头</th><td class="num">4</td><td><code>pi_h3_4step_adapter</code> 文件夹中的 <code>diffusion_pytorch_model.safetensors</code></td><td class="num">0.5 GB</td></tr>
+            <tr><td class="num">2</td><td><code>pi_h3_2step_adapter</code> 文件夹中的 <code>diffusion_pytorch_model.safetensors</code></td><td class="num">0.5 GB</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><strong>带像素头时，两种形式都可用。</strong>名称为 <code>_int8_convrot.safetensors</code> 结尾的单个文件（2.2 GB），或 <code>pi_h3_4step_dwd_adapter</code> 和 <code>pi_h3_2step_dwd_adapter</code> 文件夹中的 <code>diffusion_pytorch_model.safetensors</code>（各 3.8 GB，从 v0.12.1 起）。它们是同一个附加模型；单个文件被量化为 int8。相同种子给出几乎相同的场景，耗时也相同。单个文件下载更小，已足够。</li>
+        <li><strong>不带像素头时，请下载整个文件夹，或保存文件时让其文件夹名称可辨认。</strong>两个文件都名为 <code>diffusion_pytorch_model.safetensors</code>，因此 H3MacPi 通过文件夹名称（<code>pi_h3_4step_adapter</code>）区分它们，并从中读取步数。</li>
+        <li>发布者推荐带像素头的类型。</li>
+      </ul>
+
+      <h3 id="v15">pi-H3 1.5（从 v0.13.2 起）</h3>
+      <p>2026 年 12 月 3 日，发布者发布了更新 pi-H3 1.5。它有与上面相同的四种类型和大小，名称以 <code>pi_h3_1_5_</code> 开头（例如 <code>pi_h3_1_5_4step_dwd_adapter_int8_convrot.safetensors</code>，或 <code>pi_h3_1_5_2step_adapter</code> 文件夹）。添加方式与 1.0 相同。</p>
+      <ul>
+        <li><strong>1.0 和 1.5 的区别仅在于采样步的间隔方式。</strong>H3MacPi 通过名称识别 1.5（文件名，或文件夹内文件的文件夹名），并使用 1.5 的间隔进行采样。<strong>被重命名的 1.5 文件会被当作 1.0</strong>，因此请保持名称不变。</li>
+        <li><strong>相同种子会给出与 1.0 不同的画面。</strong>在 M5 上，五个场景（猫、英语和中文对话、环境声、两张参考图）以 2 步和 4 步运行，未出现画面或声音损坏，耗时与 1.0 相同。发布者指出，1.5 在提示词较短时可能比 1.0 差。</li>
+        <li><strong>1.5 的 audio shift 默认值与 1.0 相同（12，即视频的）。</strong>设为 3 时，100 Hz 以下的声音会增强，与 1.0 一样。</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="use" aria-labelledby="use-title">
+      <h2 id="use-title">使用方法</h2>
+      <div class="note"><p><strong>从 v0.12.0 起可用。</strong>带像素头的文件夹中的文件（3.8 GB）从 v0.12.1 起可读取。</p></div>
+      <figure class="shot">
+        <img src="../assets/images/app-pi-h3-lora-en.jpg" width="1100" height="906" loading="lazy" alt="模型管理器的“LoRA”标签页。列出了 pi-H3 附加模型，带像素头的 4 步版本已勾选。其行显示“native · 46/50 个块 · rank 64 · pi-H3（由像素头生成帧）”，其“步数”字段为 4。">
+        <figcaption>在模型管理器的“LoRA”标签页中注册的 pi-H3（真实的 v0.12.0 窗口）。带像素头的类型显示“pi-H3（由像素头生成帧）”；不带像素头的类型显示“pi-H3（由视频 VAE 解码）”。“步数”字段是从文件名读取的步数。</figcaption>
+      </figure>
+      <ol class="steps">
+        <li>
+          <strong>从工具栏打开“<span class="ui">模型管理器</span>”，选择“<span class="ui">LoRA</span>”标签页。</strong>
+        </li>
+        <li>
+          <strong>用“<span class="ui">添加…</span>”选择你下载的文件。</strong>对于不带像素头的类型，请选择文件夹内的 <code>diffusion_pytorch_model.safetensors</code>。如果文件在“下载”或“文稿”中，应用会询问是否将其移动到 LoRA 文件夹。移动后，不带像素头的文件会以来源文件夹命名，例如 <code>pi_h3_4step_adapter.safetensors</code>。
+        </li>
+        <li>
+          <strong>检查该行。</strong>如果显示“pi-H3（由像素头生成帧）”或“pi-H3（由视频 VAE 解码）”，说明文件已被识别为 pi-H3。还要检查“<span class="ui">步数</span>”字段是否为 4 或 2。如果为空，请输入该文件对应的数字（4 或 2）。
+        </li>
+        <li>
+          <strong>开启你要使用的那个。</strong>使用该行的复选框，或“<span class="ui">高级设置</span>”的“<span class="ui">附加模型</span>”标签页中的“<span class="ui">附加模型（LoRA）</span>”。“<span class="ui">步数</span>”会切换为该文件对应的数字（4 或 2）。将“<span class="ui">强度</span>”留空（1）。
+        </li>
+        <li>
+          <strong>照常生成。</strong>提示词、尺寸和长度与之前一样选择。进度显示为“去噪 2/4 步”，然后“解码为视频”。
+        </li>
+        <li>
+          <strong>要回到标准生成，请将其关闭。</strong>步数会恢复到原来的值，速度和其他设置会重新生效。
+        </li>
+      </ol>
+    </section>
+
+    <section class="section section-narrow" id="rules" aria-labelledby="rules-title">
+      <h2 id="rules-title">开启时的变化</h2>
+      <figure class="shot">
+        <img src="../assets/images/app-pi-h3-advanced-en.jpg" width="1080" height="1440" loading="lazy" alt="开启 pi-H3 后的“高级设置”性能标签页。自上而下：计算模式为“快速（int8 缓存）”；“速度”置灰，并显示“当 pi-H3 附加模型开启时，每一步都会完整计算（速度设置会被保留，并在附加模型关闭后重新使用）。”；注意力（实验性）为“标准”；“去噪器复用（reuse）”置灰，并显示“当 pi-H3 附加模型开启时，以 reuse 1 运行”；层数（DiT 块）为 50。">
+        <figcaption>开启 pi-H3 后的“高级设置”性能标签页（真实的 v0.12.3 窗口）。“速度”和“去噪器复用”无法选择，并会显示原因。步数在“基础”标签页中。</figcaption>
+      </figure>
+      <ul>
+        <li><strong>步数只能是文件对应的那个，不能是其他值。</strong>4 步文件为 4，2 步文件为 2。使用其他数字时，生成按钮上方会显示一行“附加模型‘…’（pi-H3）适用于 4 步。请在高级设置中将‘步数’设为 4”，并且不会生成任何内容。</li>
+        <li><strong>“速度”不会被使用。</strong>即使选择了“快速”或“最快”，每一步也会完整计算。pi-H3 的步数太少，无法在步与步之间复用结果。“最快”使用的 token 缩减也被发现会破坏像素头的画面。</li>
+        <li><strong>“去噪器复用”以 1 运行。</strong></li>
+        <li><strong>设置不会丢失。</strong>你为“速度”和“去噪器复用”选择的内容会被保留，并在 pi-H3 关闭后重新使用。</li>
+        <li><strong>视频记录会保存实际运行的内容。</strong>“Settings Used…”和视频的记录（<code>.json</code>）会显示“Standard (best quality)”和“reuse 1”。</li>
+        <li><strong>时间估计</strong>是单独计算的，基于使用像素头的生成。</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="choose" aria-labelledby="choose-title">
+      <h2 id="choose-title">如何选择</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">你想要</th><th scope="col">选择</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">先试一试</th><td>带像素头，4 步</td></tr>
+            <tr><th scope="row">最短时间</th><td>带像素头，2 步。细节比 4 步更柔和。</td></tr>
+            <tr><th scope="row">较小的下载</th><td>不带像素头（0.5 GB）。视频 VAE 仍需转换视频，因此会多花相应的时间。</td></tr>
+            <tr><th scope="row">与标准生成相同的视频 VAE</th><td>不带像素头，4 步</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><strong>决定场景的主要是步数。</strong>相同提示词和种子下，带与不带像素头的类型在相同步数时给出几乎相同的场景。2 步和 4 步文件给出不同的场景。</li>
+        <li><strong>像素头的细节</strong>在全尺寸观看时，比视频 VAE 完成视频时略柔和。</li>
+        <li><strong>只开启一个。</strong>同时开启两个 pi-H3 文件时，生成开始会显示错误。与 Turbo LoRA 或其他少步 LoRA 叠加尚未检查。</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="with" aria-labelledby="with-title">
+      <h2 id="with-title">与其他功能搭配</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">功能</th><th scope="col">与 pi-H3</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">从文本</th><td>可用。</td></tr>
+            <tr><th scope="row">首帧/末帧图像</th><td>可用。视频以你选择的图像开始和结束。</td></tr>
+            <tr><th scope="row">参考图像、视频和音频</th><td>用一张参考图运行；画面未损坏。发布者指出适配器支持文本、首帧和末帧。</td></tr>
+            <tr><th scope="row">继续此视频</th><td>可用。延续的部分（最后 22 帧）由像素头重新绘制，因此与原始视频的画面不完全相同。</td></tr>
+            <tr><th scope="row">显示进度画面</th><td>可用。</td></tr>
+            <tr><th scope="row">计算模式</th><td>“快速（int8 缓存）”、“低内存（SSD streaming）”和“常驻”都可用。在 512×512、3 秒、4 步（带像素头）时，它们分别耗时 68 秒、107 秒和 290 秒。常驻模式最多使用 21.4 GiB 内存（在 24 GB 的 M5 上）。</td></tr>
+            <tr><th scope="row">速度（快速、最快）、去噪器复用</th><td>不使用（<a href="#rules">开启时的变化</a>）。</td></tr>
+            <tr><th scope="row">注意力“快速（int8）”（原快速模式）</th><td>仅用引擎各运行一次；画面未损坏。未在应用中检查。</td></tr>
+            <tr><th scope="row">更改层数</th><td>不使用参考图像时，4 步或 2 步的画面未损坏。使用 HyperFlow 的省略块顺序时，音频在 42–43 层崩坏；使用 H3-Tiny 的顺序时，降到 43 层仍保持正常（从 v0.13.1 起）。在 2 步、两张参考图时，42 层会以任一顺序显示第二张图的原样（见<a href="settings.html#layers">层数</a>）。</td></tr>
+            <tr><th scope="row">注意力“Sol-Attn（稀疏）”（实验性）</th><td>在 2 步（带像素头）、864×480、5 秒时，整个生成从约 137 秒降到约 101 秒（Faster (0.5)）和约 95 秒（Fastest (1.0)），内存多约 1 GB。相同种子会给出与“标准”不同的构图和声音（M5，24 GB，各运行一次；见<a href="settings.html#attention">注意力</a>）。</td></tr>
+            <tr><th scope="row">放大 2 倍</th><td>未检查。</td></tr>
+            <tr><th scope="row">HyperFlow H3 Flash、静止图像</th><td>不可用。pi-H3 用于标准 MiniMax H3 的视频。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section section-narrow" id="trouble" aria-labelledby="trouble-title">
+      <h2 id="trouble-title">故障排查</h2>
+      <dl>
+        <dt>“附加模型‘…’（pi-H3）适用于 4 步”显示且未生成任何内容</dt>
+        <dd>将“高级设置”的“基础”标签页中的“步数”设为显示的步数。如果 2 步文件被说成适用于 4 步，请在“模型管理器”中将其行的“步数”字段改为 2。</dd>
+        <dt>显示“附加模型‘…’（pi-H3）以 2 或 4 步生成”</dt>
+        <dd>当无法从文件名读取步数时会显示此提示。将“步数”设为 2 或 4。如果你在“模型管理器”的“步数”字段中输入该文件对应的数字，此后步数会自动切换。</dd>
+        <dt>启动后立即出现：“a pi-H3 adapter needs a curve-form ("pruned", rank 8) MiniMax H3 checkpoint”</dt>
+        <dd>正在使用的 MiniMax H3 模型的 AdaLN 不是“曲线”形式。请切换到从 pruned GGUF 导入的模型（<a href="#need">你需要什么</a>）。</dd>
+        <dt>在 v0.12.0 中，列表显示“Can't be loaded for MiniMax-H3: /Users/…”（原因剩余部分被截断）</dt>
+        <dd>你选择了 <code>pi_h3_4step_dwd_adapter</code> 或 <code>pi_h3_2step_dwd_adapter</code> 文件夹内的文件。v0.12.0 无法读取该形式。请更新到 v0.12.1，或使用 <code>pi_h3_4step_dwd_adapter_int8_convrot.safetensors</code>。从 v0.12.1 起，文件无法加载的原因会完整显示。</dd>
+        <dt>pi-H3 1.5 文件给出与 1.0 相同的画面</dt>
+        <dd>名称不以 <code>pi_h3_1_5_</code> 开头的文件会被当作 1.0。对于文件夹内的文件（<code>diffusion_pytorch_model.safetensors</code>），文件夹名必须以 <code>pi_h3_1_5_</code> 开头。请恢复名称并在模型管理器中重新添加。</dd>
+        <dt>“only one pi-H3 adapter can be applied at a time”</dt>
+        <dd>有两个 pi-H3 文件处于开启状态。请只保留一个。</dd>
+        <dt>它被列为“diffusion_pytorch_model.safetensors”或“LoRA”，没有步数</dt>
+        <dd>文件所在位置的文件夹名无法说明它是什么。请在“步数”字段中输入 4 或 2，或将文件放入名为 <code>pi_h3_4step_adapter</code> 的文件夹并重新注册。</dd>
+        <dt>使用像素头、2 步时画面柔和</dt>
+        <dd>切换到 4 步文件，或尝试不带像素头的类型。</dd>
+      </dl>
+    </section>
+
+    <section class="section section-narrow" id="api" aria-labelledby="api-title">
+      <h2 id="api-title">从 API 使用</h2>
+      <p>使用应用的 API（<code>POST /api/generate</code>）时，将列表中的名称放入 <code>loras</code>，将文件对应的步数放入 <code>steps</code>。<code>GET /api/loras</code> 会给出名称。</p>
+      <pre><code>{
+  "prompt": "A cat playing with a ball of yarn.",
+  "size_profile": "square-medium",
+  "seconds": 3,
+  "loras": ["pi_h3_4step_dwd_adapter_int8_convrot.safetensors"],
+  "steps": 4
+}</code></pre>
+      <ul>
+        <li>不提供 <code>steps</code> 时，使用文件对应的步数。</li>
+        <li>文件不对应的步数会在生成开始前返回 <code>409</code> 及原因。</li>
+        <li><code>speed_mode</code> 和 <code>reuse</code> 不使用。视频记录会显示 <code>quality</code> 和 reuse 1。</li>
+        <li>要使用 Sol-Attn（稀疏），请添加 <code>"sol_attention": true</code> 和 <code>sol_tau</code>（<code>0.5</code> 或 <code>1.0</code>）；仅限受支持的 M5 配置。</li>
+      </ul>
+      <p class="small">完整 API 请参见<a href="https://github.com/qg-hs/H3MacPi/blob/main/docs/API.md">API 参考</a>。</p>
+    </section>
+
+    <section class="section section-narrow" id="checked" aria-labelledby="checked-title">
+      <h2 id="checked-title">已检查的内容</h2>
+      <ul>
+        <li><strong>Mac</strong>：一台 24 GB 的 M5。未在 M1 到 M4 上运行。在非 M5 的 Mac 上，像素头以 F32 而非 int8 计算（该路径在 M5 上运行过；与 int8 结果相差 46 dB）。</li>
+        <li><strong>已检查的内容</strong>：用四个文件分别生成（带像素头时，单个文件和文件夹中的文件都试过）、首帧图像、首帧和末帧图像、参考图、续写、进度画面、三种计算模式、960×544 和 1344×768 的 5 秒视频，以及不匹配的步数会在生成前被拒绝。视频以帧表的形式查看。</li>
+        <li><strong>像素头的计算</strong>：与根据发布者说明单独编写的实现（numpy）相比，在 F32 下误差在 1/255 以内，在 M5 使用的 int8 下为 46 dB。</li>
+        <li><strong>pi-H3 1.5</strong>（v0.13.2）：带像素头的单个文件（2 步和 4 步），在五个场景上与 1.0 比较。对于不带像素头的类型和文件夹内的文件，仅检查了名称的读取方式。</li>
+        <li><strong>未检查</strong>：AdaLN 为“稠密”形式的模型、16 GB 或更少的 Mac、2 倍放大、与其他方法对比听声音、图像质量指标。</li>
+        <li><strong>记录</strong>：开启的附加模型名称会保存在视频记录和项目中。</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="license" aria-labelledby="license-title">
+      <h2 id="license-title">权重与许可</h2>
+      <ul>
+        <li>pi-H3 权重由 Hansheng Chen 及其同事发布在 <a href="https://huggingface.co/Lakonik/pi-H3">Hugging Face</a> 上。发布者的<a href="https://hanshengchen.com/blog/pi-h3/">博客</a>和论文“<a href="https://arxiv.org/abs/2611.22287">Decoding Without a Decoder</a>”中有说明。</li>
+        <li>发布者声明 pi-H3 是 MiniMax H3 的模型衍生品，适用 MiniMax H3 Community License。它不是 MiniMax 的官方模型（Powered by MiniMax H3）。</li>
+        <li>H3MacPi 不包含权重。下载前请阅读发布者的许可和声明。哪些条款适用于你的使用由你自行判断。</li>
+        <li>H3MacPi 对 pi-H3 的支持是独立编写的，基于对已发布权重、说明和代码的阅读。未运行发布者的代码。</li>
+      </ul>
+      <p>更多信息见<a href="faq.html#license">许可</a>。附加模型的一般说明见<a href="guide.html#lora">使用附加模型（LoRA）</a>。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/issues">报告问题（Issues）</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/blob/main/README.md">README</a></li>
+        <li><a href="faq.html#license">许可</a></li>
+        <li><a href="../en/" hreflang="en" lang="en">English</a></li><li><a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
+      </ul>
+      <p>H3MacPi by qg-hs</p>
+      <p class="small muted">H3MacPi 是一款 macOS 应用，基于 Salvatore Sanfilippo（antirez）的 <a href="https://github.com/antirez/h3.c">h3.c</a>（MIT 许可）。视频由 MiniMax 的视频生成模型 <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a> 生成，该模型遵循其自身的许可，即 MiniMax H3 Community License。</p>
+    </div>
+  </footer>
+  <script src="../assets/js/compare.js" defer></script>
+  <script src="../assets/js/main.js" defer></script>
+</body>
+</html>

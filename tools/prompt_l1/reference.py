@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""L1 of plans/PROMPT_PLAN.ja.md: the reference that h3_llm is checked
+"""L1 of plans/PROMPT_PLAN.md: the reference that h3_llm is checked
 against. For a few prompts, transformers (the same model folder, read only)
 gives the chat-form token IDs, a greedy continuation and the logits of every
 step of it.
 
-    PY=~/H3cApp-models/ph3-venv/bin/python
+    PY=~/H3MacPi-models/ph3-venv/bin/python
     $PY tools/prompt_l1/reference.py --model-dir <Qwen3-VL-4B-Instruct> --name qwen3vl-4b \
         [--device mps --dtype bfloat16] [--new 64]
 
@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "prompt_l0"))
 import enhance  # noqa: E402
 import local_write  # noqa: E402
 
-DEFAULT_OUT = os.path.expanduser("~/H3cApp-models/prompt-l1/reference")
+DEFAULT_OUT = os.path.expanduser("~/H3MacPi-models/prompt-l1/reference")
 
 
 def cases():
@@ -38,7 +38,7 @@ def cases():
              ("t09", "creative", short), ("i06", "standard", short),
              ("t06", "creative", full)]
     yield ("hello", "You are a helpful assistant.",
-           "日本の首都はどこですか？一文で答えてください。")
+           "中国的首都是哪里？请用一句话回答。")
     for case_id, level, system in picks:
         name = "%s_%s_%s" % (case_id, level, "full" if system is full else "short")
         yield name, system, enhance.user_text(by_id[case_id], level)

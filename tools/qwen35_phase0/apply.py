@@ -20,7 +20,7 @@ from safetensors.torch import save_file
 from transformers import AutoTokenizer, Qwen3VLForConditionalGeneration
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.environ.get("Q0_OUT", os.path.expanduser("~/H3cApp-models/qwen35/q0"))
+OUT = os.environ.get("Q0_OUT", os.path.expanduser("~/H3MacPi-models/qwen35/q0"))
 OPEN, CLOSE = 151669, 151670
 
 

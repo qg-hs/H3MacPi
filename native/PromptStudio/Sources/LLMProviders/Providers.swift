@@ -9,10 +9,10 @@ public enum ProviderError: LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .busy: return "前の依頼がまだ終わっていません"
-        case .workerFailed(let message): return "ローカルの LLM: \(message)"
-        case .http(let status, let body): return "LLM のサーバー: HTTP \(status) \(body.prefix(300))"
-        case .badReply(let message): return "LLM の返事を読めません: \(message)"
+        case .busy: return "The previous request has not finished yet"
+        case .workerFailed(let message): return "Local LLM: \(message)"
+        case .http(let status, let body): return "LLM server: HTTP \(status) \(body.prefix(300))"
+        case .badReply(let message): return "Cannot read the LLM's reply: \(message)"
         }
     }
 }
@@ -39,7 +39,7 @@ public final class MockProvider: LLMProvider, @unchecked Sendable {
 
     /// A reply that passes the video checks, for trying the app.
     public static let sampleVideoReply = """
-    {"integrated_multimodal_description": "[Shot 1] Live-action, cinematic, a medium shot frames a leopard-headed warrior kneeling on the moss of a misty forest at dawn. He slowly rises to his full height, his bronze armor catching the pale light. The camera pushes in with small amplitude at slow speed toward his face.", "overall_soundscape": "Birdsong and a light wind through the leaves; the soft clink of armor as he stands.", "non_diegetic_music": "N/A", "summary_ja": "霧の森で豹頭の戦士がゆっくり立ち上がる場面です。カメラは顔へ少し寄ります。"}
+    {"integrated_multimodal_description": "[Shot 1] Live-action, cinematic, a medium shot frames a leopard-headed warrior kneeling on the moss of a misty forest at dawn. He slowly rises to his full height, his bronze armor catching the pale light. The camera pushes in with small amplitude at slow speed toward his face.", "overall_soundscape": "Birdsong and a light wind through the leaves; the soft clink of armor as he stands.", "non_diegetic_music": "N/A", "summary_ja": "在雾中的森林里，豹头战士缓缓站起。镜头向他的脸稍稍推近。"}
     """
 }
 
@@ -88,7 +88,7 @@ public final class OpenAICompatibleProvider: LLMProvider, @unchecked Sendable {
               let choice = (object["choices"] as? [[String: Any]])?.first,
               let message = choice["message"] as? [String: Any],
               let text = message["content"] as? String else {
-            throw ProviderError.badReply("choices[0].message.content がありません")
+            throw ProviderError.badReply("choices[0].message.content is missing")
         }
         let finish = choice["finish_reason"] as? String
         return LLMReply(text: text, stop: finish == "length" ? .length : .end,

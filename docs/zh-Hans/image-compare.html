@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-Hans" data-alt-href="../image-compare.html">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>比较静态图像 — H3MacPi</title>
+  <meta name="description" content="H3MacPi 生成的静态图像，用相同提示词和种子并排比较：两个图像模型（P-H3-Image 和 MiniMax H3 Image），以及放大图片的十种方法（用图像模型重绘、Real-ESRGAN、SwiftVR、SeedVR2 等）及其耗时。">
+  <link rel="canonical" href="https://qg-hs.github.io/H3MacPi/en/image-compare.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/">
+  <link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/">
+  <link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="zh_HK">
+  <meta property="og:site_name" content="H3MacPi">
+  <meta property="og:title" content="比较静态图像 — H3MacPi">
+  <meta property="og:description" content="图像模型，以及放大图片的各种方法，在同一批图片上并排比较。">
+  <meta property="og:url" content="https://qg-hs.github.io/H3MacPi/zh-Hans/image-compare.html">
+  <meta property="og:image" content="https://qg-hs.github.io/H3MacPi/assets/images/og-image-en.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3MacPi</a>
+      <nav class="site-nav" aria-label="站点">
+        <ul>
+          <li><a href="./#examples">示例</a></li>
+          <li><a href="./#requirements">系统要求</a></li>
+          <li><a href="getting-started.html">入门</a></li>
+          <li><a href="guide.html">指南</a></li>
+          <li><a href="image.html" aria-current="page">图像</a></li>
+          <li><a href="gguf.html">GGUF</a></li>
+          <li><a href="faq.html">故障排查</a></li>
+          <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+          <li class="lang-switch"><a href="../en/" hreflang="en" lang="en">English</a> <a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <h1>比较静态图像</h1>
+      <p class="lead">用相同提示词和种子生成的图片并排显示。前半部分比较<a href="#models">图像模型</a>，后半部分比较<a href="#upscale">放大图片的方法</a>。使用方法见<a href="image.html">制作和编辑静态图像</a>。</p>
+      <p class="small"><strong>本页所有图片均由 AI 生成</strong>（H3MacPi 的图像生成，使用 P-H3-Image 和 MiniMax H3 Image。Powered by MiniMax H3），为便于网页展示已保存为 JPEG。</p>
+      <nav class="toc" aria-label="本页内容">
+        <p>本页内容</p>
+        <ol>
+          <li><a href="#models">比较图像模型</a></li>
+          <li><a href="#upscale">比较放大方法</a></li>
+          <li><a href="#choose">选择放大方式</a></li>
+          <li><a href="#how">本比较的制作方法</a></li>
+        </ol>
+      </nav>
+    </div>
+
+
+    <section class="section compare-section" id="models" aria-labelledby="models-title">
+      <h2 id="models-title">比较图像模型</h2>
+      <p>相同的提示词和种子，分别交给图像模型的三种形式，各自生成 1024×1024 的图片。为左右两侧各选一个主题和一个模型。</p>
+      <noscript><p>此比较需要 JavaScript。</p></noscript>
+      <div data-image-compare data-base="../assets/image-compare/models/" hidden>
+        <div class="compare-choices">
+          <label>主题
+            <select data-role="subject">
+              <option value="portrait" data-note="人像：P-H3-Image 让皮肤和光线具有杂志照片的精致感。MiniMax H3 Image 则突出毛孔、雀斑和纹路，像手机拍的照片。LoRA 形式会改变脸部，并用同一种子改变表情，但质感接近 P-H3-Image。">人像（有雀斑的女性）</option>
+              <option value="sign" data-note="文字：三种形式都能正确写出“FRESH BREAD”和“OPEN 7AM”。MiniMax H3 Image 把招牌画得又大又正；P-H3-Image 的两种形式取景几乎相同。">文字（面包店黑板）</option>
+              <option value="anime" data-note="插画：P-H3-Image 会画出她身后街上的招牌、人物和倒影。MiniMax H3 Image 画得更平，招牌上的字无法辨认。">动画风格插画（雨夜中的女孩）</option>
+              <option value="cat" data-note="质感：P-H3-Image 的条纹和羊毛线圈清晰。MiniMax H3 Image 的毛皮更柔软，整体画面也略柔和。">质感（睡在羊毛上的猫）</option>
+            </select>
+          </label>
+          <label>左侧
+            <select data-role="left">
+              <option value="ph3" selected data-portrait="35 秒" data-sign="36 秒" data-anime="34 秒" data-cat="35 秒">P-H3-Image</option>
+              <option value="minimax" data-portrait="32 秒" data-sign="32 秒" data-anime="32 秒" data-cat="32 秒">MiniMax H3 Image</option>
+              <option value="ph3lora" data-portrait="1 分 14 秒" data-sign="1 分 6 秒" data-anime="1 分 16 秒" data-cat="1 分 12 秒">P-H3-Image（视频模型和 LoRA）</option>
+            </select>
+          </label>
+          <label>右侧
+            <select data-role="right">
+              <option value="ph3" data-portrait="35 秒" data-sign="36 秒" data-anime="34 秒" data-cat="35 秒">P-H3-Image</option>
+              <option value="minimax" selected data-portrait="32 秒" data-sign="32 秒" data-anime="32 秒" data-cat="32 秒">MiniMax H3 Image</option>
+              <option value="ph3lora" data-portrait="1 分 14 秒" data-sign="1 分 6 秒" data-anime="1 分 16 秒" data-cat="1 分 12 秒">P-H3-Image（视频模型和 LoRA）</option>
+            </select>
+          </label>
+        </div>
+        <div class="compare-panes compare-panes-square">
+          <figure data-pane="left"><img src="../assets/image-compare/models/portrait/ph3.jpg" width="1024" height="1024" alt=""><figcaption></figcaption></figure>
+          <figure data-pane="right"><img src="../assets/image-compare/models/portrait/minimax.jpg" width="1024" height="1024" alt=""><figcaption></figcaption></figure>
+        </div>
+        <p class="compare-note" data-role="note" aria-live="polite"></p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">模型</th><th scope="col">步数</th><th scope="col">1024×1024 耗时</th><th scope="col">适合</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">P-H3-Image</th><td class="num">8</td><td class="num">约 35 秒</td><td>精致的照片、精细细节、Extra large（约 8 百万像素）</td></tr>
+            <tr><th scope="row">MiniMax H3 Image</th><td class="num">6</td><td class="num">约 32 秒</td><td>未经修饰的自然照片；带多个参考的编辑</td></tr>
+            <tr><th scope="row">P-H3-Image（视频模型和 LoRA）</th><td class="num">8</td><td class="num">约 1 分 10 秒</td><td>让下载量保持在约 10 GB（外观接近 P-H3-Image，耗时约两倍）</td></tr>
+          </tbody>
+          <caption>在 M5（24 GB 内存）上实测，一次一张，从加载模型到写入图片。</caption>
+        </table>
+      </div>
+      <p class="small muted">P-H3-Image 的两种形式用同一种子会生成略有不同的图片，因为权重的持有方式不同（自有权重，或视频模型加 LoRA）。两者没有哪个是“正确”的。</p>
+    </section>
+
+    <section class="section compare-section" id="upscale" aria-labelledby="upscale-title">
+      <h2 id="upscale-title">比较放大方法</h2>
+      <p>上面四张 P-H3-Image 图片（1024×1024），每张都用每种方法放大 2 倍（2048×2048）。比较的是原图中 320×320 区域放大后的 640×640 细节，未缩小。其下小图中的红框标出该区域的位置。</p>
+      <div class="note"><p><strong>图像放大是 v0.10.0 的新功能。</strong> 它位于预览中的 <span class="ui">Enlarge…</span>，或 <span class="ui">Project Videos and Images…</span> 中的 <span class="ui">More</span>。放大后的图片会作为新图像加入项目，原图保留。</p></div>
+      <noscript><p>此比较需要 JavaScript。</p></noscript>
+      <div data-image-compare data-base="../assets/image-compare/upscale/" hidden>
+        <div class="compare-choices">
+          <label>主题
+            <select data-role="subject">
+              <option value="portrait" data-where="整幅人像，红框围绕左眼。" data-note="人像：Standard 和 MetalFX 只是平滑地拉伸图片，睫毛和皮肤会略微模糊。Real-ESRGAN General 会让皮肤变平滑、雀斑变淡，Real-ESRGAN Anime 会让皮肤发亮。SwiftVR 也会让皮肤变平滑。重绘会一根一根地画出睫毛，并补充皮肤质感和雀斑。Gentle 和 Standard 会让脸保持原样；Strong 会让雀斑更深更大，眼睛的颜色也会略有偏移。">人像（眼睛周围）</option>
+              <option value="sign" data-where="整块黑板，红框围绕 BREAD 和 OPEN 字样。" data-note="文字：两种 Real-ESRGAN 都会把粉笔的颗粒变成网格状图案。SwiftVR 会让字母略微模糊。重绘会补充粉笔擦过的笔触，其字母最清晰。在 Strong 下，部分字母的形状（例如 O 的开头）会略有改变。">文字（粉笔字）</option>
+              <option value="anime" data-where="雨夜女孩的整幅插画，红框围绕她的脸。" data-note="插画：Real-ESRGAN Anime 让线条和色块边缘最锐利，同时保持画面原样。SwiftVR 会让脸变模糊。重绘也会让线条和颜色更锐利，但脸会改变：眼睛更大更亮，耳朵被头发遮住。在 Strong 下，兜帽内的颜色也会改变。若插画应保持原样，Real-ESRGAN Anime 是正确选择。">动画风格插画（脸部）</option>
+              <option value="cat" data-where="睡在羊毛上的猫的整幅图片，红框围绕它的脸。" data-note="质感：Real-ESRGAN 会让毛皮看起来像笔触。SwiftVR 会让整个画面变平滑。重绘会一根一根地补充毛丝，是其中最像照片的，但额头条纹的形状与原图不同。">质感（猫的脸）</option>
+            </select>
+          </label>
+          <label>左侧
+            <select data-role="left">
+              <option value="source">原始（放大一倍，无平滑）</option>
+              <option value="standard" selected>Standard</option>
+              <option value="metalfx">MetalFX</option>
+              <option value="esrgan-general">Real-ESRGAN General</option>
+              <option value="esrgan-anime">Real-ESRGAN Anime</option>
+              <option value="swiftvr">SwiftVR</option>
+              <option value="swiftvr-4x">SwiftVR，以 4 倍还原后缩小</option>
+              <option value="redraw-gentle">用图像模型重绘，Gentle</option>
+              <option value="redraw-standard">用图像模型重绘，Standard</option>
+              <option value="redraw-strong">用图像模型重绘，Strong</option>
+            </select>
+          </label>
+          <label>右侧
+            <select data-role="right">
+              <option value="source">原始（放大一倍，无平滑）</option>
+              <option value="standard">Standard</option>
+              <option value="metalfx">MetalFX</option>
+              <option value="esrgan-general">Real-ESRGAN General</option>
+              <option value="esrgan-anime">Real-ESRGAN Anime</option>
+              <option value="swiftvr">SwiftVR</option>
+              <option value="swiftvr-4x">SwiftVR，以 4 倍还原后缩小</option>
+              <option value="redraw-gentle">用图像模型重绘，Gentle</option>
+              <option value="redraw-standard" selected>用图像模型重绘，Standard</option>
+              <option value="redraw-strong">用图像模型重绘，Strong</option>
+            </select>
+          </label>
+        </div>
+        <div class="compare-panes compare-panes-square">
+          <figure data-pane="left"><img src="../assets/image-compare/upscale/portrait/standard.jpg" width="640" height="640" alt=""><figcaption></figcaption></figure>
+          <figure data-pane="right"><img src="../assets/image-compare/upscale/portrait/redraw-standard.jpg" width="640" height="640" alt=""><figcaption></figcaption></figure>
+        </div>
+        <div class="compare-where">
+          <img data-role="where" src="../assets/image-compare/upscale/portrait/where.jpg" width="192" height="192" alt="">
+          <p class="compare-note" data-role="note" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">方法</th><th scope="col">从 1024×1024 放大 2 倍的时间</th><th scope="col">最大尺寸</th><th scope="col">结果</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Standard</th><td class="num">约 1 秒</td><td>边长 4096 像素</td><td>外观相同，略柔和</td></tr>
+            <tr><th scope="row">MetalFX</th><td class="num">约 1 秒</td><td>边长 4096 像素</td><td>与 Standard 几乎相同</td></tr>
+            <tr><th scope="row">Real-ESRGAN General</th><td class="num">约 2 秒</td><td>边长 4096 像素</td><td>更锐利，但会让皮肤和毛皮变平滑，并破坏细小图案</td></tr>
+            <tr><th scope="row">Real-ESRGAN Anime</th><td class="num">约 2 秒</td><td>边长 4096 像素</td><td>插画的线条和颜色清晰；照片看起来像绘画</td></tr>
+            <tr><th scope="row">SwiftVR</th><td class="num">约 20 秒</td><td>边长 4096 像素</td><td>平滑；对静态图片补充的细节很少</td></tr>
+            <tr><th scope="row">SwiftVR，以 4 倍还原后缩小</th><td class="num">约 43 秒</td><td>边长 4096 像素</td><td>忠实于原图，接近 Standard</td></tr>
+            <tr><th scope="row">用图像模型重绘</th><td class="num">约 1 分 20–30 秒</td><td>约 8 百万像素（2912×2912 等）</td><td>补充的细节最多；越强越偏离原图</td></tr>
+          </tbody>
+          <caption>在 M5（24 GB 内存）上实测（重绘包含加载模型，Strong 会略久）。在这台 Mac 上，SeedVR2 只能把 1024×1024 的图片放大到 1.5 倍（1536×1536，17 秒），因此不在本比较中。</caption>
+        </table>
+      </div>
+      <p>重绘的尺寸越大，效果越明显。P-H3-Image 在约 8 百万像素时表现最佳，所以把 1024×1024 重绘为 2912×2912 时，连皮肤的皱纹和斑点都会画出来（在 M5、24 GB 上约需 2 分 40 秒）。</p>
+    </section>
+
+    <section class="section section-narrow" id="choose" aria-labelledby="choose-title">
+      <h2 id="choose-title">选择放大方式</h2>
+      <p>按你想要的结果选择。表中越靠上的行完成得越快。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">你想要</th><th scope="col">方法</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">立刻得到更大、外观相同的图片</th><td>Standard</td></tr>
+            <tr><th scope="row">插画或动画的线条和颜色更清晰，但不改变画面</th><td>Real-ESRGAN Anime</td></tr>
+            <tr><th scope="row">照片略清晰一些且忠实于原图</th><td>SwiftVR，以 4 倍还原后缩小</td></tr>
+            <tr><th scope="row">照片中的新细节（皮肤、头发、毛皮、文字笔触）</th><td>用图像模型重绘，Standard</td></tr>
+            <tr><th scope="row">增加细节，同时尽量少改变脸部和图案</th><td>用图像模型重绘，Gentle</td></tr>
+            <tr><th scope="row">在补充细节的同时尽量放大</th><td>用图像模型重绘（最高约 8 百万像素）</td></tr>
+          </tbody>
+          <caption>你想要的结果，以及对应的方法。</caption>
+        </table>
+      </div>
+      <ul>
+        <li><strong>重绘是一次生成。</strong> 它使用原图的提示词和种子，由图像模型重新画出细节。脸部、文字和图案可能略有变化，使用前请先查看结果。导入的图片没有自己的提示词：请先在面板的图像提示词中写下它展示的内容，然后重绘。</li>
+        <li><strong>使用 Real-ESRGAN 时注意文字和毛皮。</strong> 它会锐化，但粉笔颗粒或毛皮等细小图案容易变成原图没有的形状。</li>
+        <li><strong>拿不定主意？就做两张。</strong> 每种方法都会生成新图片并保留原图，所以可以用 Standard 做一张、用重绘做一张，然后比较。</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="how" aria-labelledby="how-title">
+      <h2 id="how-title">本比较的制作方法</h2>
+      <ul>
+        <li><strong>图片</strong>：四个主题，均以 1024×1024 生成，分别使用 P-H3-Image（自有权重）、MiniMax H3 Image 和 P-H3-Image（视频模型的 DiT 加 LoRA），每个主题使用相同种子（11 至 14）。提示词见下文。</li>
+        <li><strong>放大</strong>：四张 P-H3-Image 图片，每张都用每种方法放大一倍（2048×2048）。重绘使用 P-H3-Image（自有权重）并沿用原图的提示词和种子。比较的细节为 640×640，未缩小，取自原图中 320×320 的区域。</li>
+        <li><strong>环境</strong>：配备 M5 和 24 GB 内存的 Mac。开发期间使用与 v0.10.0 相同的处理制作：图片和重绘来自命令行，其他放大通过应用的 API。每项只制作一次，未做挑选。</li>
+        <li>相同的提示词和种子在另一台 Mac 或不同设置下可能得到不同结果。本页展示的是 JPEG，因此最细微的颗粒比实际 PNG 略少。</li>
+      </ul>
+      <details>
+        <summary>提示词</summary>
+        <ul class="small">
+          <li>人像（种子 11）：<code>Close-up portrait photograph of a woman in her thirties with freckles, face and shoulders filling the frame, natural skin texture with visible pores, fine lines near the eyes, a few stray hairs, no makeup, soft window light from the left, 85mm lens, sharp focus, natural colors, no retouching.</code></li>
+          <li>文字（种子 12）：<code>A photograph of a chalkboard sign standing outside a small bakery in the morning, hand-lettered in white chalk with the words "FRESH BREAD" and below it "OPEN 7AM", a wicker basket of baguettes beside it on the cobblestones.</code></li>
+          <li>动画风格插画（种子 13）：<code>An anime-style illustration of a girl with short black hair in a yellow raincoat holding a red umbrella on a rainy city street at night, neon signs reflected in the puddles, clean line art, vivid colors.</code></li>
+          <li>质感（种子 14）：<code>A photograph of a tabby cat curled up asleep on a chunky cream knitted blanket, soft afternoon window light, every strand of fur and every loop of wool sharply visible.</code></li>
+        </ul>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/issues">报告问题（Issues）</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/blob/main/README.md">README</a></li>
+        <li><a href="faq.html#license">许可</a></li>
+        <li><a href="../en/" hreflang="en" lang="en">English</a></li><li><a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
+      </ul>
+      <p>H3MacPi by qg-hs</p>
+      <p class="small muted">H3MacPi 是一个 macOS 应用，基于 Salvatore Sanfilippo（antirez）的 <a href="https://github.com/antirez/h3.c">h3.c</a>（MIT License）。视频使用 <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a> 生成，这是 MiniMax 的视频生成模型，遵循其自身的许可协议 MiniMax H3 Community License。</p>
+    </div>
+  </footer>
+  <script src="../assets/js/image-compare.js" defer></script>
+</body>
+</html>

@@ -1,24 +1,24 @@
 #!/bin/bash
-# Builds "H3 Prompt Studio.app" (plans/PROMPT_PLAN.ja.md H6): the helper,
+# Builds "H3 Prompt Studio.app" (plans/PROMPT_PLAN.md H6): the helper,
 # its templates, and the local LLM worker (tools/h3_llm_worker.c) with the
 # Metal source it compiles at run time. No Python and no outside inference
 # runtime: the worker is built from this repository's C and Metal code.
-# H3cApp's own build (native/H3Spike/package_app.sh) does not depend on it.
+# H3MacPi's own build (native/H3MacPi/package_app.sh) does not depend on it.
 #
 #   CCV_DIR=…/ccv-mfa ./package_app.sh
 #
 # Everything is built outside this (synced) folder, in
-# H3PS_BUILD_DIR (default ~/H3cApp-models/prompt-studio-build); the app is
+# H3PS_BUILD_DIR (default ~/H3MacPi-models/prompt-studio-build); the app is
 # "$H3PS_BUILD_DIR/H3 Prompt Studio.app". Signing and notarization are
-# opt-in, with the same variables as H3cApp:
+# opt-in, with the same variables as H3MacPi:
 #   H3C_SIGN_IDENTITY   "Developer ID Application: NAME (TEAMID)"
 #   H3C_NOTARY_PROFILE  keychain profile from `notarytool store-credentials`
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 repo_root="$(cd "$script_dir/../.." && pwd)"
-: "${CCV_DIR:?set CCV_DIR to the ccv-mfa checkout, as for H3cApp}"
-work="${H3PS_BUILD_DIR:-$HOME/H3cApp-models/prompt-studio-build}"
+: "${CCV_DIR:?set CCV_DIR to the ccv-mfa checkout, as for H3MacPi}"
+work="${H3PS_BUILD_DIR:-$HOME/H3MacPi-models/prompt-studio-build}"
 mkdir -p "$work"
 
 echo "Building the worker..."
@@ -39,6 +39,7 @@ cp "$work/c/bin/h3_shaders.metal" "$app/Contents/Resources/h3_shaders.metal"
 # Bundle.module looks in Contents/Resources first.
 cp -R "$bin/PromptStudio_StudioCore.bundle" "$app/Contents/Resources/"
 cp "$script_dir/Packaging/Info.plist" "$app/Contents/Info.plist"
+cp -R "$script_dir/Packaging/zh-Hans.lproj" "$script_dir/Packaging/zh-HK.lproj" "$script_dir/Packaging/en.lproj" "$app/Contents/Resources/"
 cp "$repo_root/LICENSE" "$app/Contents/Resources/LICENSE"
 cp "$repo_root/THIRD_PARTY_NOTICES.md" "$app/Contents/Resources/THIRD_PARTY_NOTICES.md"
 echo "Packaged $app"

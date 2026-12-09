@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A matrix from a small Qwen3-VL's hidden states to the rows H3's
-Qwen3-VL-32B gives (plans/QWEN35_ENCODER_PLAN.ja.md, A.9): ridge regression
+Qwen3-VL-32B gives (plans/QWEN35_ENCODER_PLAN.md, A.9): ridge regression
 solved in closed form, on one layer or on several layers side by side.
 
     fit.py --features <collect.py's dir> --index <prompts/index.json>
@@ -193,7 +193,7 @@ def main():
         json.dump({"description": description, "lambdas": table, "groups": groups},
                   open(args.report, "w"), indent=1)
     if args.out:
-        metadata = {"format": "h3capp_text_ridge_v1", "model": description["model"],
+        metadata = {"format": "h3macpi_text_ridge_v1", "model": description["model"],
                     "layers": json.dumps(layers), "depth": str(meta["depth"]), "tags": meta["tags"],
                     "lambda": repr(value), "standardized": str(not args.plain).lower(),
                     "fitted_rows": str(count)}

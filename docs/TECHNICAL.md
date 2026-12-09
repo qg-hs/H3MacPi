@@ -1,8 +1,8 @@
-# H3cApp technical reference
+# H3MacPi technical reference
 
-[English](TECHNICAL.md) | [日本語](TECHNICAL.ja.md)
+[English](TECHNICAL.md) | [简体中文](TECHNICAL.zh-Hans.md) | [繁體中文](TECHNICAL.zh-HK.md)
 
-Technical details and measurements moved from the v0.6.4 README. Times are examples, not performance guarantees. First-time users should start with the [README](../README.md).
+Technical details and measurements moved from the v0.6.4 README. Times are examples, not performance guarantees. First-time users should start with the [README](../README.en.md).
 
 Related documentation: [Local API](API.md) · [Building and testing](BUILD.md) · [GGUF models](GGUF.md)
 
@@ -116,7 +116,7 @@ Related documentation: [Local API](API.md) · [Building and testing](BUILD.md) �
   attention kernel - about 1.44x faster for a 15 s clip at 20 steps, little
   or no gain for short clips; off by default. See
   [Fast mode](#fast-mode-experimental).
-- **Projects**: a project is a folder (by default `~/Movies/H3cApp/<name>`)
+- **Projects**: a project is a folder (by default `~/Movies/H3MacPi/<name>`)
   holding `project.json` (the prompt and every setting), `references/`
   (copies of the images, videos and audio used) and each generated video,
   named `<date>-<time>_seed<seed>.mp4` with a `.json` record of its exact
@@ -135,7 +135,7 @@ Related documentation: [Local API](API.md) · [Building and testing](BUILD.md) �
   frames, bit for bit; the MP4 file itself can still differ invisibly
   (around 57-60 dB PSNR) because the hardware encoder isn't bit-exact.
 - **Sizes**: the composer picks a shape (landscape / square / portrait)
-  and a size 小/中/大 (small / medium / large), each optionally upscaled 2x
+  and a size Small/Medium/Large, each optionally upscaled 2x
   after generation (Accelerate's high-quality resampling; it adds seconds,
   not minutes). Generated canvases: square 256 / 512 / 768, landscape
   448x256 / 672x384 / 960x544, portrait the same turned upright - so the
@@ -221,7 +221,7 @@ Related documentation: [Local API](API.md) · [Building and testing](BUILD.md) �
   FL2VA/Ref2VA directly from Hugging Face with no external dependency (no
   Python/huggingface_hub) — a plain resumable URLSession downloader,
   offered automatically on first launch. See
-  [ModelDownloader.swift](../native/H3Spike/Sources/H3cApp/ModelDownloader.swift).
+  [ModelDownloader.swift](../native/H3MacPi/Sources/H3MacPi/ModelDownloader.swift).
 - **Embedded local API**: a plain HTTP/JSON API on `127.0.0.1`, served by
   the app itself over raw POSIX sockets (no Network.framework, no
   third-party server), driving the exact same job/engine state as the
@@ -232,8 +232,8 @@ Related documentation: [Local API](API.md) · [Building and testing](BUILD.md) �
 Joined generation repeats "continue the previous video" and joins the
 results at their overlaps. Continuing is in the engine ([h3_conditioning.c](../src/core/h3_conditioning.c), called from [h3.c](../src/core/h3.c)); the
 chain and the joining are in the app
-([Continuation.swift](../native/H3Spike/Sources/H3cApp/Continuation.swift),
-[ChainGeneration.swift](../native/H3Spike/Sources/H3cApp/ChainGeneration.swift)).
+([Continuation.swift](../native/H3MacPi/Sources/H3MacPi/Continuation.swift),
+[ChainGeneration.swift](../native/H3MacPi/Sources/H3MacPi/ChainGeneration.swift)).
 
 1. **Keep the latents.** Every generation saves its latents, as they were
    before decoding, to a `.h3lt` file (`h3_params.save_latent_path`): a
@@ -476,7 +476,7 @@ distilled H3, removed (6, 21, 22) and then shrank the most (8, 12, 23, 9,
 11, 4, 7, ...), instead of the smallest gates: at 47 layers the audio
 stayed like 50's on the regular model and with pi-H3, where gate rank
 already made it noisy; at 45 both broke it, gate rank far worse
-(`H3_DIT_LAYER_POLICY=gate` restores the old order; plans/PI_H3_PLAN.ja.md
+(`H3_DIT_LAYER_POLICY=gate` restores the old order; plans/PI_H3_PLAN.md
 8.14).
 
 The order to leave them out in can also be H3-Tiny's (the advanced
@@ -492,7 +492,7 @@ sound, while H3-Tiny's kept the audio down to 42 layers. At 42 both orders
 showed the second of two reference pictures as it is in pi-H3 2-step and
 the regular model; 43 layers (6 still in) kept them. 40 layers broke the
 audio with either order. The denoising was about 15% shorter at 42-43
-layers (plans/H3_TINY_PLAN.ja.md 2-3).
+layers (plans/H3_TINY_PLAN.md 2-3).
 
 ### Fast mode (experimental)
 
@@ -546,7 +546,7 @@ audio came out about 10 dB quieter at 512x512 and about the same at 960x544,
 so the louder audio seen with pi-H3 is not a general effect. Clips of 10 s or
 more, image inputs, SSD streaming and the speed presets have not been tried
 with it. The details are in sections 8.15 and 8.15.1 of
-[`plans/PI_H3_PLAN.ja.md`](../plans/PI_H3_PLAN.ja.md) (in Japanese).
+[`plans/PI_H3_PLAN.md`](../plans/PI_H3_PLAN.md).
 
 ### Measured generation times
 
@@ -616,7 +616,7 @@ were also trained with another audio sigma shift than the engine's 3
 
 Each LoRA in the model manager has both settings:
 
-- **Step rule**: 自動 (auto), Euler or re-noise. Auto uses what the file's
+- **Step rule**: Auto, Euler or re-noise. Auto uses what the file's
   metadata declares and is Euler otherwise; nothing is guessed from file
   names. Today only DMAD's files declare it (their `sampling` metadata
   says "re-noise step rule" and "audio shift 2"); for any other adapter,
@@ -637,7 +637,7 @@ close to 20 steps, with the same composition and motion; at 2 steps it came
 out 16-25 dB lower in four scenes, and in a fifth (512x512, 3 s) the rumble
 stayed. Setting the entry's audio shift to 3
 gives the publisher's timing back. Details in
-[`plans/PI_H3_AUDIO.ja.md`](../plans/PI_H3_AUDIO.ja.md) (in Japanese).
+[`plans/PI_H3_AUDIO.md`](../plans/PI_H3_AUDIO.md).
 
 Compared on M5 at 448x256 and 672x384, 5 s, 4 steps, 3 prompts x 2 seeds
 (DMAD with re-noise and audio shift 2 against the lightx2v Turbo v1.2 LoRA
@@ -807,7 +807,7 @@ from its definitions and checked against PyTorch (`tests/test_refmod.c`,
 
 ## AI video super-resolution (SwiftVR)
 
-"動画を拡大" has, next to the resize, MetalFX and Real-ESRGAN upscalers, the
+"Enlarge Video" has, next to the resize, MetalFX and Real-ESRGAN upscalers, the
 engine's own implementation of SwiftVR (arXiv 2606.09516): a one-step video
 restoration model built on Wan2.2-TI2V-5B with a small causal autoencoder
 (the Restoration-aware Autoencoder, ReAE). The design and every measurement
@@ -818,7 +818,7 @@ are in `plans/UPSCALE_PLAN.md`; the short version:
   model card declared them under the Apache License 2.0 (`5e89ae51d1`,
   2026-09-24; the repository's later Research License keeps earlier
   Apache-2.0 releases under Apache-2.0 by its section 14, and the files are
-  the same objects), into `~/Library/Application Support/H3cApp/Upscalers/SwiftVR`
+  the same objects), into `~/Library/Application Support/H3MacPi/Upscalers/SwiftVR`
   after the license notice. It refuses a listing whose object ids differ
   from the pinned ones, checks each downloaded file's SHA-256 against them
   (a file that differs is deleted), writes `H3VSR_PROVENANCE.json` and the
@@ -855,7 +855,7 @@ are in `plans/UPSCALE_PLAN.md`; the short version:
 - **Output matching.** Each chunk's decoded frames are shifted per channel
   so their means equal the input's (the model's output is about 3/255
   brighter, uniformly; `color_match` in `h3_vsr_open_params`, off for the
-  parity test). The method "SwiftVR 4倍で生成してから縮小" (`swiftVRFourX` in the
+  parity test). The method "SwiftVR 4x then shrink" (`swiftVRFourX` in the
   API) restores at 4x and shrinks the frames with the standard resize
   (`HalvingChunkScaler`): on soft sources it was
   preferred to a direct 2x in a blind comparison (`plans/UPSCALE_PLAN.md`
@@ -875,7 +875,7 @@ are in `plans/UPSCALE_PLAN.md`; the short version:
 - **Cost (M5, 24 GB, int8).** 960x544 -> 1920x1088: about 8.2 s per 24-frame
   chunk (ReAE encode 0.5, DiT 6.2, ReAE decode 1.7), about 40 s for a 5 s
   clip, resident GPU memory about 10 GiB. 384x272 -> 768x544: about 4 s per
-  chunk. Progress is reported per DiT block and 中止 lands at a block
+  chunk. Progress is reported per DiT block and Cancel lands at a block
   boundary. SwiftVR is refused while a generation, cache build or import is
   running, since it needs the whole GPU.
 - **Tools.** `build_vsr_cache` converts weights from the command line;
@@ -885,7 +885,7 @@ are in `plans/UPSCALE_PLAN.md`; the short version:
 
 ## Frame-by-frame AI restoration (SeedVR2)
 
-The "SeedVR2" method of 動画を拡大 is the engine's own implementation
+The "SeedVR2" method of Enlarge Video is the engine's own implementation
 (`h3_seedvr2.c`) of SeedVR2-3B, ByteDance Seed's one-step diffusion
 restorer, written against mflux's MLX implementation and checked stage by
 stage against it. Design notes and measurements are in `plans/UPSCALE_PLAN.md`
@@ -939,9 +939,9 @@ appendix A.7; the short version:
   `make h3_seedvr2_tests` compares every stage with a reference dump
   (`H3_SEEDVR2_FIXTURE`); `h3_seedvr2_cli` restores PNG frames.
 
-## Regeneration on H3's own canvas (Open-H3 再生成)
+## Regeneration on H3's own canvas (Open-H3 Regenerate)
 
-The "Open-H3 再生成" method of 動画を拡大 is not a frame scaler: it is the
+The "Open-H3 Regenerate" method of Enlarge Video is not a frame scaler: it is the
 generation pipeline run again from the clip's own latents on a larger
 canvas, NVIDIA's Open-H3-Regenerate-2K recipe without its LMS Sharp parts
 (`plans/UPSCALE_PLAN.md` appendix A.4 has the gating experiment and A.5 the
@@ -1032,7 +1032,7 @@ Metadata 2025.1 / Video Metadata Hub 1.7): `Iptc4xmpExt:AIPromptInformation`
 (MiniMax H3), `AISystemVersionUsed` (FL2VA / Ref2VA) and `DigitalSourceType`
 (trainedAlgorithmicMedia), plus `xmp:CreatorTool` and the settings to make it
 again (the same as its `.json` record, absolute paths cut to file names) as
-JSON in `h3capp:GenerationSettings`. Turning off “Record the prompt and
+JSON in `h3macpi:GenerationSettings`. Turning off “Record the prompt and
 generation settings in the file” in Export Video… records only that it is
 AI-generated and which model made it. Tools such as `exiftool -XMP:all
 video.mp4` read it.

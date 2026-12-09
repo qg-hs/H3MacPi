@@ -3,20 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script src="../assets/js/lang.js"></script>
-  <title>Getting started — H3cApp</title>
-  <meta name="description" content="Install H3cApp, get the AI model, and make and save your first video, without using the Terminal.">
-  <link rel="canonical" href="https://junzokamahara.github.io/H3cApp/en/getting-started.html">
-  <link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/getting-started.html">
-  <link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/getting-started.html">
-  <link rel="alternate" hreflang="x-default" href="https://junzokamahara.github.io/H3cApp/getting-started.html">
+  <title>Getting started — H3MacPi</title>
+  <meta name="description" content="Install H3MacPi, get the AI model, and make and save your first video, without using the Terminal.">
+  <link rel="canonical" href="https://qg-hs.github.io/H3MacPi/en/getting-started.html">
+
+  <link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/">
+  <link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/getting-started.html">
+  <link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en_US">
-  <meta property="og:site_name" content="H3cApp">
-  <meta property="og:title" content="Getting started — H3cApp">
+  <meta property="og:site_name" content="H3MacPi">
+  <meta property="og:title" content="Getting started — H3MacPi">
   <meta property="og:description" content="From installing the app and getting the model to making and saving your first video.">
-  <meta property="og:url" content="https://junzokamahara.github.io/H3cApp/en/getting-started.html">
-  <meta property="og:image" content="https://junzokamahara.github.io/H3cApp/assets/images/og-image-en.jpg">
+  <meta property="og:url" content="https://qg-hs.github.io/H3MacPi/en/getting-started.html">
+  <meta property="og:image" content="https://qg-hs.github.io/H3MacPi/assets/images/og-image-en.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
   <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
@@ -27,7 +28,7 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3cApp</a>
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3MacPi</a>
       <nav class="site-nav" aria-label="Site">
         <ul>
           <li><a href="./#examples">Examples</a></li>
@@ -37,8 +38,8 @@
           <li><a href="image.html">Images</a></li>
           <li><a href="gguf.html">GGUF</a></li>
           <li><a href="faq.html">Troubleshooting</a></li>
-          <li><a href="https://github.com/JunzoKamahara/H3cApp">GitHub</a></li>
-          <li class="lang-switch"><a href="../getting-started.html?lang=ja" hreflang="ja" lang="ja">日本語</a></li>
+          <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+          <li class="lang-switch"><a href="../zh-Hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
         </ul>
       </nav>
     </div>
@@ -48,7 +49,7 @@
     <div class="page-head">
       <h1>Getting started</h1>
       <p class="lead">Install the app, get the AI model, and make your first video, step by step. No Terminal needed.</p>
-      <p class="small muted">Button names below are as they appear when macOS is set to English; the app follows the system language (English or Japanese).</p>
+      <p class="small muted">Button names below are as they appear when macOS is set to English; the app follows the system language (English, Simplified Chinese or Hong Kong Traditional Chinese).</p>
       <nav class="toc" aria-label="On this page">
         <p>On this page</p>
         <ol>
@@ -67,16 +68,16 @@
           <strong>Check your Mac.</strong> In the Apple menu, open “About This Mac” and confirm the chip is “Apple M…” and macOS is 15 (Sequoia) or later. Intel Macs and macOS 14 or earlier will not work.
         </li>
         <li>
-          <strong>Download the DMG.</strong> Click <a href="https://github.com/JunzoKamahara/H3cApp/releases/download/v0.13.2/H3cApp-0.13.2.dmg">the latest DMG</a> (<code>H3cApp-0.13.2.dmg</code>, about 26.7 MB; the number changes with the version) and the download starts. It is also under <strong>Assets</strong> on the <a href="https://github.com/JunzoKamahara/H3cApp/releases/latest">latest release page</a>. The files labeled “Source code” are for developers, not for installing.
+          <strong>Download the DMG.</strong> Click <a href="https://github.com/qg-hs/H3MacPi/releases/download/v1.0.0/H3MacPi-1.0.0.dmg">the latest DMG</a> (<code>H3MacPi-1.0.0.dmg</code>, about 26.7 MB; the number changes with the version) and the download starts. It is also under <strong>Assets</strong> on the <a href="https://github.com/qg-hs/H3MacPi/releases/latest">latest release page</a>. The files labeled “Source code” are for developers, not for installing.
         </li>
         <li>
-          <strong>Open the DMG.</strong> Double-click the downloaded DMG file; a window with the H3cApp icon opens.
+          <strong>Open the DMG.</strong> Double-click the downloaded DMG file; a window with the H3MacPi icon opens.
         </li>
         <li>
-          <strong>Copy the app to Applications.</strong> Drag the H3cApp icon onto “Applications”. If an older version is there, replace it.
+          <strong>Copy the app to Applications.</strong> Drag the H3MacPi icon onto “Applications”. If an older version is there, replace it.
         </li>
         <li>
-          <strong>Launch the app.</strong> Double-click H3cApp in the Applications folder. H3cApp is notarized by Apple. If a warning appears at launch, see <a href="faq.html#gatekeeper">Troubleshooting</a>.
+          <strong>Launch the app.</strong> Double-click H3MacPi in the Applications folder. H3MacPi is notarized by Apple. If a warning appears at launch, see <a href="faq.html#gatekeeper">Troubleshooting</a>.
         </li>
       </ol>
       <div class="checkpoint">
@@ -86,7 +87,7 @@
 
     <section class="section section-narrow" id="models" aria-labelledby="models-title">
       <h2 id="models-title">2. Get the AI model</h2>
-      <p>H3cApp uses MiniMax H3, a video generation model released by MiniMax. The model is not part of the app, so you download it once at the start.</p>
+      <p>H3MacPi uses MiniMax H3, a video generation model released by MiniMax. The model is not part of the app, so you download it once at the start.</p>
       <div class="warn">
         <p><strong>Before downloading, check the model's license.</strong> MiniMax H3 comes under its own, somewhat unusual license, the MiniMax H3 Community License, separate from the app's MIT License. It differs from typical open-source licenses: for example, it only applies in certain regions. The key points are in <a href="faq.html#license">Licenses and terms</a>; the exact terms are in the <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE">full license</a>.</p>
       </div>
@@ -97,12 +98,12 @@
         <p><strong>To use less disk space, a quantized model (GGUF) works too.</strong> From v0.6.0 you can download and use a quantized model of about 35–45 GB instead of the official one. See <a href="gguf.html">Using GGUF (quantized) models</a>.</p>
         <p><strong>About 18 GB less again (experimental).</strong> From v0.13.0, turning on “<span class="ui">Leave out the standard text encoder (Qwen3-VL-32B)</span>” for the GGUF download lets you choose a <a href="settings.html#text-encoder">light text encoder</a> to use in its place, set up together with the model. Reference videos and audio, continuations, joined generation and given audio then do not work.</p>
       </div>
-      <p>If no model is registered when H3cApp starts, a window titled “<span class="ui">Set Up the MiniMax-H3 Model</span>” opens. “<span class="ui">GGUF (quantized) and needed parts</span>” (recommended, about 45 GB) is selected at first; pressing “<span class="ui">Download and Import</span>” sets it up (<a href="gguf.html#wizard">Using GGUF</a>). Not sure which to choose? See <a href="choose-model.html">Which model to choose</a>. The steps below are for “<span class="ui">Official model (BF16)</span>”.</p>
+      <p>If no model is registered when H3MacPi starts, a window titled “<span class="ui">Set Up the MiniMax-H3 Model</span>” opens. “<span class="ui">GGUF (quantized) and needed parts</span>” (recommended, about 45 GB) is selected at first; pressing “<span class="ui">Download and Import</span>” sets it up (<a href="gguf.html#wizard">Using GGUF</a>). Not sure which to choose? See <a href="choose-model.html">Which model to choose</a>. The steps below are for “<span class="ui">Official model (BF16)</span>”.</p>
 
       <h3>To download</h3>
       <ol class="steps">
         <li>
-          <strong>Choose where to save it.</strong> “<span class="ui">Location</span>” starts at <code>~/Library/Application Support/H3cApp</code> on the internal disk and “<span class="ui">Folder name</span>” at <code>MiniMax-H3</code>. To use another disk, choose the place with “<span class="ui">Browse…</span>” (a folder of that name is created inside it). The model is read during generation, so disk speed affects generation time; an external disk is not necessarily as fast as the internal SSD.
+          <strong>Choose where to save it.</strong> “<span class="ui">Location</span>” starts at <code>~/Library/Application Support/H3MacPi</code> on the internal disk and “<span class="ui">Folder name</span>” at <code>MiniMax-H3</code>. To use another disk, choose the place with “<span class="ui">Browse…</span>” (a folder of that name is created inside it). The model is read during generation, so disk speed affects generation time; an external disk is not necessarily as fast as the internal SSD.
         </li>
         <li>
           <strong>Decide which models you need.</strong> At first, we recommend leaving “<span class="ui">Also include Ref2VA (reference images and videos; roughly doubles the size)</span>” <strong>off</strong>. You can add the reference images/videos/audio feature later.
@@ -150,7 +151,7 @@
             <tr>
               <th scope="row">M5-class GPU</th>
               <td>Fast (int8 cache)<br><span class="small muted">selected by default</span></td>
-              <td>Once, build the cache with “<span class="ui">Build Cache…</span>” (about 19.3 GB, stored on the internal disk in <code>~/Library/Application Support/H3cApp/cache</code>). Generating before that shows “The int8 cache wasn't found”.</td>
+              <td>Once, build the cache with “<span class="ui">Build Cache…</span>” (about 19.3 GB, stored on the internal disk in <code>~/Library/Application Support/H3MacPi/cache</code>). Generating before that shows “The int8 cache wasn't found”.</td>
             </tr>
             <tr>
               <th scope="row">Other Apple Silicon</th>
@@ -175,7 +176,7 @@
       <h2 id="first-title">4. Make and save your first video</h2>
       <p>Start with one small 5-second video to make sure everything works.</p>
       <figure class="shot">
-        <img src="../assets/images/app-composer-en.jpg" width="1600" height="1054" loading="lazy" alt="The H3cApp window in English. In the panel at the bottom: a Video menu and a From text / From images switch at the top left, Match a Voice or Song (Lip Sync)… below them, Presets and Advanced Settings at the top right, the prompt field in the middle, buttons reading Landscape, Medium, 5 s and ×1 below it, and the up-arrow generate button at the bottom right.">
+        <img src="../assets/images/app-composer-en.jpg" width="1600" height="1054" loading="lazy" alt="The H3MacPi window in English. In the panel at the bottom: a Video menu and a From text / From images switch at the top left, Match a Voice or Song (Lip Sync)… below them, Presets and Advanced Settings at the top right, the prompt field in the middle, buttons reading Landscape, Medium, 5 s and ×1 below it, and the up-arrow generate button at the bottom right.">
         <figcaption>The bottom panel (real v0.13.0 screen; this one is set to Landscape, Medium). The Video menu at the top left switches to making still images. Below the prompt field are Shape, Size, Length and the video count; the generate button (↑) is at the bottom right.</figcaption>
       </figure>
       <ol class="steps">
@@ -202,7 +203,7 @@
           <strong>Save it</strong>, in one of two ways:
           <ul>
             <li>“<span class="ui">Export Video…</span>” (<kbd>⌘</kbd><kbd>S</kbd>): saves an MP4 wherever you like; it starts in Downloads. The save panel chooses whether to put “AI-generated with MiniMax H3” in the lower right (on by default) and whether to record the prompt and generation settings in the video's metadata (on by default). Videos are kept in HEVC; for players that can't play it (such as older Windows), turn on “<span class="ui">Export as H.264 (most compatible)</span>” (from v0.7.0).</li>
-            <li>“<span class="ui">Save as Project…</span>” in the project menu (folder icon at the top left): name it, and the current prompt and settings and every video made so far are saved together in <code>~/Movies/H3cApp/&lt;name&gt;</code>.</li>
+            <li>“<span class="ui">Save as Project…</span>” in the project menu (folder icon at the top left): name it, and the current prompt and settings and every video made so far are saved together in <code>~/Movies/H3MacPi/&lt;name&gt;</code>.</li>
           </ul>
         </li>
       </ol>
@@ -218,14 +219,14 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <ul class="footer-links">
-        <li><a href="https://github.com/JunzoKamahara/H3cApp">GitHub</a></li>
-        <li><a href="https://github.com/JunzoKamahara/H3cApp/issues">Report a problem (Issues)</a></li>
-        <li><a href="https://github.com/JunzoKamahara/H3cApp/blob/main/README.md">README</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/issues">Report a problem (Issues)</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/blob/main/README.en.md">README</a></li>
         <li><a href="faq.html#license">License</a></li>
-        <li><a href="../getting-started.html?lang=ja" hreflang="ja" lang="ja">日本語</a></li>
+        <li><a href="../zh-Hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
       </ul>
-      <p>H3cApp by Junzo Kamahara, Faculty of Data Science, Osaka Seikei University</p>
-      <p class="small muted">H3cApp is a macOS app based on <a href="https://github.com/antirez/h3.c">h3.c</a> by Salvatore Sanfilippo (antirez) (MIT License). Videos are generated with <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a>, a video generation model by MiniMax, which comes under its own license, the MiniMax H3 Community License.</p>
+      <p>H3MacPi by qg-hs</p>
+      <p class="small muted">H3MacPi is a macOS app based on <a href="https://github.com/antirez/h3.c">h3.c</a> by Salvatore Sanfilippo (antirez) (MIT License). Videos are generated with <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a>, a video generation model by MiniMax, which comes under its own license, the MiniMax H3 Community License.</p>
     </div>
   </footer>
   <script src="../assets/js/main.js" defer></script>

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""L0 of plans/PROMPT_PLAN.ja.md (R1 of 12.4): the light text encoders' own
+"""L0 of plans/PROMPT_PLAN.md (R1 of 12.4): the light text encoders' own
 Qwen3-VL-4B and 2B write the phase 0 cases, as plain LLMs, through
 transformers (the reference environment, not what the app will ship).
 
-    PY=~/H3cApp-models/ph3-venv/bin/python
+    PY=~/H3MacPi-models/ph3-venv/bin/python
     $PY tools/prompt_l0/local_write.py write --model-dir <...>/Qwen3-VL-4B-Instruct --name qwen3vl-4b
     $PY tools/prompt_l0/local_write.py report
 
@@ -13,7 +13,7 @@ defaults come from the publisher's generation_config.json at the same
 revision, kept apart under --aux (the app does not download it). No H3 key,
 projection or LoRA is loaded. The instruction, the user text, the way the
 four strings are put together and the checks are phase 0's (enhance.py), so
-the results sit next to the Claude API's in ~/H3cApp-models/prompt-p0/text.
+the results sit next to the Claude API's in ~/H3MacPi-models/prompt-p0/text.
 
 A model that returns no JSON object, or one without the four strings, is
 asked once to repair it (the plan's "one repair"). Results go under --out.
@@ -29,8 +29,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "prompt_phase0"))
 import enhance  # noqa: E402  (phase 0's instruction, assembly and checks)
 
-DEFAULT_OUT = os.path.expanduser("~/H3cApp-models/prompt-l0/text")
-DEFAULT_AUX = os.path.expanduser("~/H3cApp-models/prompt-l0/aux")
+DEFAULT_OUT = os.path.expanduser("~/H3MacPi-models/prompt-l0/text")
+DEFAULT_AUX = os.path.expanduser("~/H3MacPi-models/prompt-l0/aux")
 KEYS = ("integrated_multimodal_description", "overall_soundscape",
         "non_diegetic_music", "summary_ja")
 

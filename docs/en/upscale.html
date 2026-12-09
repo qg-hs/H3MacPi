@@ -3,20 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script src="../assets/js/lang.js"></script>
-  <title>Enlarging videos — H3cApp</title>
-  <meta name="description" content="How to enlarge videos afterwards in H3cApp: choosing among the nine methods, choosing the scale, setting up the AI models, Open-H3 strength, time, and what to check when something goes wrong.">
-  <link rel="canonical" href="https://junzokamahara.github.io/H3cApp/en/upscale.html">
-  <link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/upscale.html">
-  <link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/upscale.html">
-  <link rel="alternate" hreflang="x-default" href="https://junzokamahara.github.io/H3cApp/upscale.html">
+  <title>Enlarging videos — H3MacPi</title>
+  <meta name="description" content="How to enlarge videos afterwards in H3MacPi: choosing among the nine methods, choosing the scale, setting up the AI models, Open-H3 strength, time, and what to check when something goes wrong.">
+  <link rel="canonical" href="https://qg-hs.github.io/H3MacPi/en/upscale.html">
+
+  <link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/">
+  <link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/upscale.html">
+  <link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en_US">
-  <meta property="og:site_name" content="H3cApp">
-  <meta property="og:title" content="Enlarging videos — H3cApp">
+  <meta property="og:site_name" content="H3MacPi">
+  <meta property="og:title" content="Enlarging videos — H3MacPi">
   <meta property="og:description" content="Choosing and using the nine enlarging methods, model setup, and time.">
-  <meta property="og:url" content="https://junzokamahara.github.io/H3cApp/en/upscale.html">
-  <meta property="og:image" content="https://junzokamahara.github.io/H3cApp/assets/images/og-image-en.jpg">
+  <meta property="og:url" content="https://qg-hs.github.io/H3MacPi/en/upscale.html">
+  <meta property="og:image" content="https://qg-hs.github.io/H3MacPi/assets/images/og-image-en.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
   <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
@@ -27,7 +28,7 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3cApp</a>
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3MacPi</a>
       <nav class="site-nav" aria-label="Site">
         <ul>
           <li><a href="./#examples">Examples</a></li>
@@ -37,8 +38,8 @@
           <li><a href="image.html">Images</a></li>
           <li><a href="gguf.html">GGUF</a></li>
           <li><a href="faq.html">Troubleshooting</a></li>
-          <li><a href="https://github.com/JunzoKamahara/H3cApp">GitHub</a></li>
-          <li class="lang-switch"><a href="../upscale.html?lang=ja" hreflang="ja" lang="ja">日本語</a></li>
+          <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+          <li class="lang-switch"><a href="../zh-Hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
         </ul>
       </nav>
     </div>
@@ -47,7 +48,7 @@
   <main id="main">
     <div class="page-head">
       <h1>Enlarging videos</h1>
-      <p class="lead">How to make a finished video larger afterwards, or redraw its fine detail at the same size. There are nine methods, and they differ most in speed and in how much they add. <a href="#compare">Compare the results</a> first, and if you are still unsure, see <a href="#choose">Choosing a method</a>. This page uses the labels of H3cApp with macOS set to English.</p>
+      <p class="lead">How to make a finished video larger afterwards, or redraw its fine detail at the same size. There are nine methods, and they differ most in speed and in how much they add. <a href="#compare">Compare the results</a> first, and if you are still unsure, see <a href="#choose">Choosing a method</a>. This page uses the labels of H3MacPi with macOS set to English.</p>
       <nav class="toc" aria-label="On this page">
         <p>On this page</p>
         <ol>
@@ -146,12 +147,12 @@
           <caption>Times are measured on an M5 with 24 GB, enlarging the anime clip (73 frames) 2x. Change is the mean difference in brightness between adjacent frames of the nearly still cat clip (56 frames), on a 0–255 scale; the source is 2.20. A larger number means the picture changes more from frame to frame, but it does not measure how natural the motion looks.</caption>
         </table>
       </div>
-      <p class="small muted">Every clip was generated in H3cApp from text alone. Each result is from a single run, and the same 640×360 area is cropped from each. The videos are recompressed for this page, so they show less fine grain than the real output.</p>
+      <p class="small muted">Every clip was generated in H3MacPi from text alone. Each result is from a single run, and the same 640×360 area is cropped from each. The videos are recompressed for this page, so they show less fine grain than the real output.</p>
     </section>
 
     <section class="section section-narrow" id="steps" aria-labelledby="steps-title">
       <h2 id="steps-title">Enlarging a video, step by step</h2>
-      <p>This works on other video files too, not only on videos made in H3cApp. Every method runs inside the app, with no other program.</p>
+      <p>This works on other video files too, not only on videos made in H3MacPi. Every method runs inside the app, with no other program.</p>
       <ol class="steps">
         <li><strong>Choose the video.</strong> There are three ways in.
           <ul>
@@ -356,7 +357,7 @@
           <caption>Common problems and what to check.</caption>
         </table>
       </div>
-      <p>If that does not solve it, see <a href="faq.html">Troubleshooting</a> or <a href="https://github.com/JunzoKamahara/H3cApp/issues">Issues</a>.</p>
+      <p>If that does not solve it, see <a href="faq.html">Troubleshooting</a> or <a href="https://github.com/qg-hs/H3MacPi/issues">Issues</a>.</p>
     </section>
 
     <section class="section section-narrow" id="license" aria-labelledby="license-title">
@@ -375,14 +376,14 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <ul class="footer-links">
-        <li><a href="https://github.com/JunzoKamahara/H3cApp">GitHub</a></li>
-        <li><a href="https://github.com/JunzoKamahara/H3cApp/issues">Report a problem (Issues)</a></li>
-        <li><a href="https://github.com/JunzoKamahara/H3cApp/blob/main/README.md">README</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/issues">Report a problem (Issues)</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/blob/main/README.en.md">README</a></li>
         <li><a href="faq.html#license">License</a></li>
-        <li><a href="../upscale.html?lang=ja" hreflang="ja" lang="ja">日本語</a></li>
+        <li><a href="../zh-Hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
       </ul>
-      <p>H3cApp by Junzo Kamahara, Faculty of Data Science, Osaka Seikei University</p>
-      <p class="small muted">H3cApp is a macOS app based on <a href="https://github.com/antirez/h3.c">h3.c</a> by Salvatore Sanfilippo (antirez) (MIT License). Videos are generated with <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a>, a video generation model by MiniMax, which comes under its own license, the MiniMax H3 Community License.</p>
+      <p>H3MacPi by qg-hs</p>
+      <p class="small muted">H3MacPi is a macOS app based on <a href="https://github.com/antirez/h3.c">h3.c</a> by Salvatore Sanfilippo (antirez) (MIT License). Videos are generated with <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a>, a video generation model by MiniMax, which comes under its own license, the MiniMax H3 Community License.</p>
     </div>
   </footer>
   <script src="../assets/js/compare.js" defer></script>

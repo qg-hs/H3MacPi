@@ -3,21 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script src="../assets/js/lang.js"></script>
-  <title>pi-H3 (an add-on model that generates in 2 or 4 steps) — H3cApp</title>
-  <meta name="description" content="How to use pi-H3 in H3cApp: an add-on model that lets MiniMax H3 generate in 2 or 4 steps, with or without its pixel head. The files to get, how to register it, what changes while it is on, time and memory, which one to choose, troubleshooting.">
-  <link rel="canonical" href="https://junzokamahara.github.io/H3cApp/en/pi-h3.html">
-  <link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/pi-h3.html">
-  <link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/pi-h3.html">
-  <link rel="alternate" hreflang="x-default" href="https://junzokamahara.github.io/H3cApp/pi-h3.html">
+  <title>pi-H3 (an add-on model that generates in 2 or 4 steps) — H3MacPi</title>
+  <meta name="description" content="How to use pi-H3 in H3MacPi: an add-on model that lets MiniMax H3 generate in 2 or 4 steps, with or without its pixel head. The files to get, how to register it, what changes while it is on, time and memory, which one to choose, troubleshooting.">
+  <link rel="canonical" href="https://qg-hs.github.io/H3MacPi/en/pi-h3.html">
+
+  <link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/">
+  <link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/pi-h3.html">
+  <link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en_US">
-  <meta property="og:locale:alternate" content="ja_JP">
-  <meta property="og:site_name" content="H3cApp">
-  <meta property="og:title" content="pi-H3 (an add-on model that generates in 2 or 4 steps) — H3cApp">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:site_name" content="H3MacPi">
+  <meta property="og:title" content="pi-H3 (an add-on model that generates in 2 or 4 steps) — H3MacPi">
   <meta property="og:description" content="How to use the add-on model that lets MiniMax H3 generate in 2 or 4 steps.">
-  <meta property="og:url" content="https://junzokamahara.github.io/H3cApp/en/pi-h3.html">
-  <meta property="og:image" content="https://junzokamahara.github.io/H3cApp/assets/images/og-image.jpg">
+  <meta property="og:url" content="https://qg-hs.github.io/H3MacPi/en/pi-h3.html">
+  <meta property="og:image" content="https://qg-hs.github.io/H3MacPi/assets/images/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
   <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
@@ -28,7 +29,7 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3cApp</a>
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3MacPi</a>
       <nav class="site-nav" aria-label="Site">
         <ul>
           <li><a href="./#examples">Examples</a></li>
@@ -38,8 +39,8 @@
           <li><a href="image.html">Images</a></li>
           <li><a href="gguf.html">GGUF</a></li>
           <li><a href="faq.html">Troubleshooting</a></li>
-          <li><a href="https://github.com/JunzoKamahara/H3cApp">GitHub</a></li>
-          <li class="lang-switch"><a href="../pi-h3.html?lang=ja" hreflang="ja" lang="ja">日本語</a></li>
+          <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+          <li class="lang-switch"><a href="../zh-Hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
         </ul>
       </nav>
     </div>
@@ -48,7 +49,7 @@
   <main id="main">
     <div class="page-head">
       <h1>pi-H3 (an add-on model that generates in 2 or 4 steps)</h1>
-      <p class="lead">pi-H3 is an add-on model that lets MiniMax H3 generate in <strong>2 or 4 steps</strong>. You register it the same way as a LoRA and turn it on. H3cApp supports it from v0.12.0. Compared with the standard 20 steps, generation takes about a fifth of the time at 4 steps and about a tenth at 2 steps.</p>
+      <p class="lead">pi-H3 is an add-on model that lets MiniMax H3 generate in <strong>2 or 4 steps</strong>. You register it the same way as a LoRA and turn it on. H3MacPi supports it from v0.12.0. Compared with the standard 20 steps, generation takes about a fifth of the time at 4 steps and about a tenth at 2 steps.</p>
       <nav class="toc" aria-label="On this page">
         <p>On this page</p>
         <ol>
@@ -87,7 +88,7 @@
 
     <section class="section compare-section" id="compare" aria-labelledby="compare-title">
       <h2 id="compare-title">Compare the results</h2>
-      <p><strong>All video and audio on this page is AI-generated</strong> (with H3cApp, using MiniMax H3 and pi-H3). Three prompts were generated once each with six methods. Choose which two to put side by side.</p>
+      <p><strong>All video and audio on this page is AI-generated</strong> (with H3MacPi, using MiniMax H3 and pi-H3). Three prompts were generated once each with six methods. Choose which two to put side by side.</p>
       <noscript><p>This comparison needs JavaScript.</p></noscript>
       <div id="compare-panel" data-base="../assets/pi-h3/" hidden>
         <div class="compare-choices">
@@ -143,7 +144,7 @@
           <li><strong>Talking</strong>: A young woman with short black hair, wearing a navy blazer, stands in a bright university hallway and speaks directly to the camera with a friendly smile, saying: "Welcome to our campus. Let me show you around." Medium close-up, static camera. Clear voice, quiet indoor ambience, no music.</li>
         </ul>
       </details>
-      <p class="small muted">Every clip is a video generated by AI in H3cApp from text alone (672×384, 5 seconds, seed 42, M5 with 24 GB). The four pi-H3 clips were generated on November 22, 2026; the standard 20 steps and the Turbo LoRA were generated from the same prompts and seed on November 9, 2026. They are compressed again for this page, so fine texture is lower than in the original videos.</p>
+      <p class="small muted">Every clip is a video generated by AI in H3MacPi from text alone (672×384, 5 seconds, seed 42, M5 with 24 GB). The four pi-H3 clips were generated on November 22, 2026; the standard 20 steps and the Turbo LoRA were generated from the same prompts and seed on November 9, 2026. They are compressed again for this page, so fine texture is lower than in the original videos.</p>
     </section>
 
     <section class="section" id="sound" aria-labelledby="sound-title">
@@ -204,7 +205,7 @@
 
     <section class="section section-narrow" id="need" aria-labelledby="need-title">
       <h2 id="need-title">What you need</h2>
-      <h3>1. H3cApp v0.12.0 or later</h3>
+      <h3>1. H3MacPi v0.12.0 or later</h3>
       <p>v0.11.0 and earlier do not support pi-H3.</p>
 
       <h3>2. A MiniMax H3 model whose AdaLN is in the “curve” form</h3>
@@ -212,7 +213,7 @@
       <p class="small muted">It was not checked with a model whose AdaLN is in the “dense” form (the official weights, for one). With a model that does not fit, an error is shown when the generation starts (<a href="#trouble">Troubleshooting</a>).</p>
 
       <h3>3. The pi-H3 files</h3>
-      <p>H3cApp does not download pi-H3. Download what you will use from <a href="https://huggingface.co/Lakonik/pi-H3/tree/main">Lakonik/pi-H3 on Hugging Face</a>. There are four (and the same four of 1.5, <a href="#v15">below</a>); one is enough.</p>
+      <p>H3MacPi does not download pi-H3. Download what you will use from <a href="https://huggingface.co/Lakonik/pi-H3/tree/main">Lakonik/pi-H3 on Hugging Face</a>. There are four (and the same four of 1.5, <a href="#v15">below</a>); one is enough.</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th scope="col">Kind</th><th scope="col">Steps</th><th scope="col">File to download</th><th scope="col">Size</th></tr></thead>
@@ -226,15 +227,15 @@
       </div>
       <ul>
         <li><strong>With the pixel head, either of two forms works.</strong> The single file whose name ends in <code>_int8_convrot.safetensors</code> (2.2 GB), or <code>diffusion_pytorch_model.safetensors</code> in the <code>pi_h3_4step_dwd_adapter</code> and <code>pi_h3_2step_dwd_adapter</code> folders (3.8 GB each, from v0.12.1). They are the same add-on model; the single file is quantized to int8. The same seed gives almost the same scene, in the same time. The single file, a smaller download, is enough.</li>
-        <li><strong>Without the pixel head, download the folder, or save the file so that its folder's name can be told.</strong> Both files are named <code>diffusion_pytorch_model.safetensors</code>, so H3cApp tells them apart by the folder's name (<code>pi_h3_4step_adapter</code>) and reads the step count from it.</li>
+        <li><strong>Without the pixel head, download the folder, or save the file so that its folder's name can be told.</strong> Both files are named <code>diffusion_pytorch_model.safetensors</code>, so H3MacPi tells them apart by the folder's name (<code>pi_h3_4step_adapter</code>) and reads the step count from it.</li>
         <li>The publishers recommend the kind with the pixel head.</li>
       </ul>
 
       <h3 id="v15">pi-H3 1.5 (from v0.13.2)</h3>
       <p>On December 3, 2026, the publishers released an update, pi-H3 1.5. It comes in the same four kinds and sizes as above, with names starting <code>pi_h3_1_5_</code> (for example <code>pi_h3_1_5_4step_dwd_adapter_int8_convrot.safetensors</code>, or the <code>pi_h3_1_5_2step_adapter</code> folder). You add it the same way as 1.0.</p>
       <ul>
-        <li><strong>1.0 and 1.5 differ only in how the sampling steps are spaced.</strong> H3cApp tells 1.5 by its name (the file's name, or the folder's for the file inside a folder) and samples with 1.5's spacing. <strong>A 1.5 file that is renamed is treated as 1.0</strong>, so keep the names as they are.</li>
-        <li><strong>The same seed gives a different picture from 1.0.</strong> On an M5, five scenes (a cat, English and Japanese dialogue, ambient sound, two reference pictures) in 2 and 4 steps showed no broken picture or sound, and took the same time as 1.0. The publishers note that 1.5 can do worse than 1.0 with short prompts.</li>
+        <li><strong>1.0 and 1.5 differ only in how the sampling steps are spaced.</strong> H3MacPi tells 1.5 by its name (the file's name, or the folder's for the file inside a folder) and samples with 1.5's spacing. <strong>A 1.5 file that is renamed is treated as 1.0</strong>, so keep the names as they are.</li>
+        <li><strong>The same seed gives a different picture from 1.0.</strong> On an M5, five scenes (a cat, English and Chinese dialogue, ambient sound, two reference pictures) in 2 and 4 steps showed no broken picture or sound, and took the same time as 1.0. The publishers note that 1.5 can do worse than 1.0 with short prompts.</li>
         <li><strong>The audio shift has the same default for 1.5 as for 1.0 (12, the video's).</strong> At 3, sound under 100 Hz grew, as it did with 1.0.</li>
       </ul>
     </section>
@@ -365,7 +366,7 @@
         <li><code>speed_mode</code> and <code>reuse</code> are not used. The video's record says <code>quality</code> and reuse 1.</li>
         <li>To use Sol-Attn (sparse), add <code>"sol_attention": true</code> and <code>sol_tau</code> (<code>0.5</code> or <code>1.0</code>); only on supported M5 setups.</li>
       </ul>
-      <p class="small">The whole API is described in <a href="https://github.com/JunzoKamahara/H3cApp/blob/main/docs/API.md">the API reference</a>.</p>
+      <p class="small">The whole API is described in <a href="https://github.com/qg-hs/H3MacPi/blob/main/docs/API.md">the API reference</a>.</p>
     </section>
 
     <section class="section section-narrow" id="checked" aria-labelledby="checked-title">
@@ -385,8 +386,8 @@
       <ul>
         <li>The pi-H3 weights are published by Hansheng Chen and colleagues on <a href="https://huggingface.co/Lakonik/pi-H3">Hugging Face</a>. They are explained in <a href="https://hanshengchen.com/blog/pi-h3/">the publishers' blog</a> and in the paper “<a href="https://arxiv.org/abs/2611.22287">Decoding Without a Decoder</a>”.</li>
         <li>The publishers state that pi-H3 is a Model Derivative of MiniMax H3 and that the MiniMax H3 Community License applies. It is not an official MiniMax model (Powered by MiniMax H3).</li>
-        <li>H3cApp does not include the weights. Before downloading, read the publishers' license and notices. Which terms apply to your use is for you to judge.</li>
-        <li>H3cApp's support for pi-H3 was written independently, from reading the published weights, description and code. The publishers' code was not run.</li>
+        <li>H3MacPi does not include the weights. Before downloading, read the publishers' license and notices. Which terms apply to your use is for you to judge.</li>
+        <li>H3MacPi's support for pi-H3 was written independently, from reading the published weights, description and code. The publishers' code was not run.</li>
       </ul>
       <p>See <a href="faq.html#license">License</a> for more. Add-on models in general are covered in <a href="guide.html#lora">Using add-on models (LoRA)</a>.</p>
     </section>
@@ -395,14 +396,14 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <ul class="footer-links">
-        <li><a href="https://github.com/JunzoKamahara/H3cApp">GitHub</a></li>
-        <li><a href="https://github.com/JunzoKamahara/H3cApp/issues">Report a problem (Issues)</a></li>
-        <li><a href="https://github.com/JunzoKamahara/H3cApp/blob/main/README.md">README</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/issues">Report a problem (Issues)</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/blob/main/README.en.md">README</a></li>
         <li><a href="faq.html#license">License</a></li>
-        <li><a href="../pi-h3.html?lang=ja" hreflang="ja" lang="ja">日本語</a></li>
+        <li><a href="../zh-Hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
       </ul>
-      <p>H3cApp by Junzo Kamahara, Faculty of Data Science, Osaka Seikei University</p>
-      <p class="small muted">H3cApp is a macOS app based on <a href="https://github.com/antirez/h3.c">h3.c</a> by Salvatore Sanfilippo (antirez) (MIT License). Videos are generated with <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a>, a video generation model by MiniMax, which comes under its own license, the MiniMax H3 Community License.</p>
+      <p>H3MacPi by qg-hs</p>
+      <p class="small muted">H3MacPi is a macOS app based on <a href="https://github.com/antirez/h3.c">h3.c</a> by Salvatore Sanfilippo (antirez) (MIT License). Videos are generated with <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a>, a video generation model by MiniMax, which comes under its own license, the MiniMax H3 Community License.</p>
     </div>
   </footer>
   <script src="../assets/js/compare.js" defer></script>

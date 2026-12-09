@@ -1,16 +1,16 @@
-# H3cApp development guide
+# H3MacPi development guide
 
-[English](BUILD.md) | [日本語](BUILD.ja.md)
+[English](BUILD.md) | [简体中文](BUILD.zh-Hans.md) | [繁體中文](BUILD.zh-HK.md)
 
-For developers who build, test, sign or distribute H3cApp. If you simply want to use it, install the signed [release .dmg](https://github.com/JunzoKamahara/H3cApp/releases/latest) instead. Building from source requires Xcode Command Line Tools.
+For developers who build, test, sign or distribute H3MacPi. If you simply want to use it, install the signed [release .dmg](https://github.com/qg-hs/H3MacPi/releases/latest) instead. Building from source requires Xcode Command Line Tools.
 
 ## Quick start
 
 ```sh
 make -j8 libh3.a
-cd native/H3Spike
+cd native/H3MacPi
 ./package_app.sh
-open .build/H3cApp.app
+open .build/H3MacPi.app
 ```
 
 On first launch, if no model is registered yet, the app offers to download
@@ -43,18 +43,18 @@ tools/                          Command-line drivers (h3_build_attention_cache.c
 build/                          Everything `make` writes: build/libh3.a, build/libh3upscale.a, build/h3_shaders.metal
                                  (the kernel sources joined), build/obj/, build/bin/ (not in git)
 tests/                          C test suite (make test / make parity)
-native/H3Spike/                 Native macOS app (SwiftPM)
+native/H3MacPi/                 Native macOS app (SwiftPM)
   Sources/CH3                   C shim exposing libh3.a's C API to Swift
   Sources/H3Engine              Swift async wrapper over the C API (AsyncThrowingStream-based progress/cancellation)
   Sources/H3Upscale             Swift wrappers of the upscale module (SwiftVR, SeedVR2, the latent upscaler)
-  Sources/H3cApp                The SwiftUI app itself (H3cApp.app), including ModelLibrary/ModelManagerView
+  Sources/H3MacPi                The SwiftUI app itself (H3MacPi.app), including ModelLibrary/ModelManagerView
                                  (registered models/LoRAs), ModelDownloader (Hugging Face downloads), and
                                  HTTPServer/GenerationViewModel+API (the embedded automation API);
                                  Upscale/ holds the enlargement feature: one type per method in Upscale/Methods,
                                  listed in UpscalerRegistry (UpscalerMethod.swift)
-  Sources/H3Spike                Minimal in-process spike/reference client for H3Engine, not the shipped app
-  package_app.sh                Builds + bundles H3cApp.app; also signs/notarizes it, see below
-  make_dmg.sh                   Packages the built H3cApp.app into a distributable .dmg
+  Sources/H3MacPiSpike                Minimal in-process spike/reference client for H3Engine, not the shipped app
+  package_app.sh                Builds + bundles H3MacPi.app; also signs/notarizes it, see below
+  make_dmg.sh                   Packages the built H3MacPi.app into a distributable .dmg
 ```
 
 ## Building from source
@@ -83,14 +83,14 @@ the tools and tests in `build/bin/` (run them from the repo root, e.g.
 ### Native app
 
 ```sh
-cd native/H3Spike
+cd native/H3MacPi
 ./package_app.sh
 ```
 
 `libh3.a` isn't rebuilt by this script — run `make libh3.a` at the repo root
 first, and again after changing engine code. `package_app.sh` then runs
-`swift build -c release` and assembles `H3cApp.app`. It builds to a
-scratch directory outside the repo (`${TMPDIR}H3cApp-build-scratch`)
+`swift build -c release` and assembles `H3MacPi.app`. It builds to a
+scratch directory outside the repo (`${TMPDIR}H3MacPi-build-scratch`)
 rather than SwiftPM's default in-tree `.build`, because a repo that lives
 under a synced folder (Google Drive, iCloud Drive, Dropbox, ...) can cause
 that daemon to hold locks on SwiftPM's `build.db`, intermittently failing
@@ -103,20 +103,23 @@ both steps (the release `.dmg` is built this way):
 
 ```sh
 make -j8 libh3.a CCV_DIR=/path/to/ccv
-cd native/H3Spike
+cd native/H3MacPi
 CCV_DIR=/path/to/ccv ./package_app.sh
 ```
 
 Without `CCV_DIR` the app builds as before, without fast mode.
 
-The UI is in English and Japanese, following the macOS language setting.
-The Japanese strings in the Swift sources are the keys; the tables are
-`native/H3Spike/Packaging/{en,ja}.lproj/Localizable.strings`, copied into the
-app by `package_app.sh`. A string reaches the UI translated only as a SwiftUI
-literal (`Text("…")`, `Button("…")`, …) or `String(localized: "…")`.
-`./check_localizations.sh` (in `native/H3Spike`) extracts the keys with the
-compiler and lists any missing from either table. To try the other
-language: `open .build/H3cApp.app --args -AppleLanguages '(en)'`.
+The UI is in English, Simplified Chinese and Hong Kong Traditional Chinese.
+The default is Simplified Chinese, whatever the system language is; General
+Settings > Generation > Language switches it, and the change applies after
+the app is restarted. The English strings in the Swift sources are the keys;
+the tables are
+`native/H3MacPi/Packaging/{en,zh-Hans,zh-HK}.lproj/Localizable.strings`,
+copied into the app by `package_app.sh`. A string reaches the UI translated
+only as a SwiftUI literal (`Text("…")`, `Button("…")`, …) or
+`String(localized: "…")`. `./check_localizations.sh` (in `native/H3MacPi`)
+extracts the keys with the compiler and lists any missing from any table.
+To try a language without changing the setting: `open .build/H3MacPi.app --args -AppleLanguages '(en)'`.
 
 #### Code signing and notarization
 
@@ -145,7 +148,7 @@ H3C_NOTARY_PROFILE="some-keychain-profile" \
   resulting `.app` passes Gatekeeper (`spctl -a -vvv -t exec`) on any Mac.
 
 There are no nested frameworks or embedded dylibs to worry about here —
-`H3cApp`'s only linked libraries are Apple system frameworks and the
+`H3MacPi`'s only linked libraries are Apple system frameworks and the
 statically-linked `libh3.a` (plus `libccv.a` with `CCV_DIR`), so a single
 `codesign --deep` on the bundle is sufficient.
 
@@ -155,7 +158,7 @@ statically-linked `libh3.a` (plus `libccv.a` with `CCV_DIR`), so a single
 ./make_dmg.sh
 ```
 
-Packages the already-built `H3cApp.app` into a compressed `.dmg` with a
+Packages the already-built `H3MacPi.app` into a compressed `.dmg` with a
 drag-to-Applications shortcut, using only `hdiutil` (no third-party
 dmg-building tool). Run `package_app.sh` first. If `H3C_SIGN_IDENTITY` and
 `H3C_NOTARY_PROFILE` are set, `make_dmg.sh` also signs, notarizes, and

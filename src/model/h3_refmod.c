@@ -832,7 +832,7 @@ static char *refmod_meta_json(const h3_refmod_latent *latent,
     fputs(", \"concept_type\": ", out);
     json_string(out, meta->concept_type ? meta->concept_type : "generic");
     fputs(", \"_format_version\": 4, \"sample_rate\": 32000, "
-          "\"h3c_extract\": \"H3cApp\"}", out);
+          "\"h3c_extract\": \"H3MacPi\"}", out);
     if (fclose(out) != 0) { free(json); return NULL; }
     return json;
 }

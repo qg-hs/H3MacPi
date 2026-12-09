@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Phase 0 of plans/PROMPT_PLAN.ja.md, the generation stage.
+"""Phase 0 of plans/PROMPT_PLAN.md, the generation stage.
 
-Generates each case with the running H3cApp (POST /api/generate), once from
+Generates each case with the running H3MacPi (POST /api/generate), once from
 the user's text as typed and once from each enhanced prompt that enhance.py
 wrote, with the model, seed, size and steps fixed, and lays the videos side by
 side in index.html for a person to compare.
@@ -9,7 +9,7 @@ side in index.html for a person to compare.
     python3 tools/prompt_phase0/generate.py run --modes t2va
     python3 tools/prompt_phase0/generate.py index
 
-Needs H3cApp running with its API on (全体設定 > API). The API token is read
+Needs H3MacPi running with its API on (Settings > API). The API token is read
 from the app's own file for every request and goes nowhere else. Python 3.9,
 standard library only.
 """
@@ -26,10 +26,10 @@ import urllib.error
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BASE = os.path.expanduser("~/H3cApp-models/prompt-p0")
+BASE = os.path.expanduser("~/H3MacPi-models/prompt-p0")
 API = "http://127.0.0.1:8420"
-TOKEN_FILE = os.path.expanduser("~/Library/Application Support/H3cApp/api-token")
-APP = "/Applications/H3cApp.app"
+TOKEN_FILE = os.path.expanduser("~/Library/Application Support/H3MacPi/api-token")
+APP = "/Applications/H3MacPi.app"
 CONDITIONS = ["raw", "minimal", "standard", "creative"]
 
 
@@ -180,7 +180,7 @@ def command_run(args):
 
     status, state = call("/api/status")
     if status != 200:
-        sys.exit("H3cApp's API did not answer: %s %s" % (status, state))
+        sys.exit("H3MacPi's API did not answer: %s %s" % (status, state))
     if not str(state.get("engine_state", "")).startswith("ready"):
         sys.exit("the engine is not ready: %s" % state.get("engine_state"))
     open_project(args.project_directory, args.project_name)
@@ -219,16 +219,16 @@ def write_index(out_dir):
             with open(record_path) as f:
                 record = json.load(f)
             cells.append(
-                "<td><div class='c'>%s · %s s · %d 文字</div>"
+                "<td><div class='c'>%s · %s s · %d chars</div>"
                 "<video src='%s.mp4' controls loop preload='metadata'></video>"
-                "<details><summary>プロンプト</summary><pre>%s</pre></details></td>" % (
+                "<details><summary>Prompt</summary><pre>%s</pre></details></td>" % (
                     condition, ("%.0f" % record["generation_seconds"]) if record.get("generation_seconds") else "?",
                     record["prompt_characters"], html.escape(name), html.escape(record["prompt"])))
         if any_video:
-            rows.append("<tr><th colspan='%d'>%s（%s、%d 秒）%s</th></tr><tr>%s</tr>" % (
+            rows.append("<tr><th colspan='%d'>%s (%s, %d s) %s</th></tr><tr>%s</tr>" % (
                 len(CONDITIONS), html.escape(case["id"]), html.escape(case["mode"]), case["seconds"],
                 html.escape(case["prompt"]), "".join(cells)))
-    page = """<!doctype html><meta charset="utf-8"><title>prompt-p0 生成比較</title>
+    page = """<!doctype html><meta charset="utf-8"><title>prompt-p0 generation comparison</title>
 <style>
 body{font:14px -apple-system,sans-serif;margin:16px;background:#fff;color:#111}
 @media (prefers-color-scheme: dark){body{background:#1c1c1e;color:#eee}}
@@ -241,11 +241,11 @@ video{width:100%%;background:#000}
 pre{white-space:pre-wrap;font:11px ui-monospace,monospace;margin:4px 0}
 button{margin:0 8px 8px 0}
 </style>
-<h1>プロンプト拡張 フェーズ 0: 生成比較</h1>
-<p>同じモデル・シード・大きさ・ステップで、原文（raw）と拡張した 3 レベルを並べたもの。</p>
-<button onclick="document.querySelectorAll('video').forEach(v=>{v.currentTime=0;v.play()})">すべて再生</button>
-<button onclick="document.querySelectorAll('video').forEach(v=>v.pause())">すべて停止</button>
-<button onclick="document.querySelectorAll('video').forEach(v=>v.muted=!v.muted)">音の入/切</button>
+<h1>Prompt enhancement phase 0: generation comparison</h1>
+<p>The raw text and the three enhanced levels side by side, with the same model, seed, size and steps.</p>
+<button onclick="document.querySelectorAll('video').forEach(v=>{v.currentTime=0;v.play()})">Play all</button>
+<button onclick="document.querySelectorAll('video').forEach(v=>v.pause())">Pause all</button>
+<button onclick="document.querySelectorAll('video').forEach(v=>v.muted=!v.muted)">Mute/unmute</button>
 <table>%s</table>
 <script>
 document.querySelectorAll('tr').forEach(function(row){

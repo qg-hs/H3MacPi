@@ -1,5 +1,5 @@
 #!/bin/zsh
-# plans/QWEN35_ENCODER_PLAN.ja.md, A.9: every step of fitting an own matrix
+# plans/QWEN35_ENCODER_PLAN.md, A.9: every step of fitting an own matrix
 # from a small Qwen3-VL to H3's text rows, in order. Set the five paths
 # below (or pass them in the environment), then run one step at a time:
 #
@@ -15,10 +15,10 @@
 set -e
 HERE=${0:A:h}
 ROOT=${HERE:h:h}                                   # the engine's checkout
-: ${FIT:=$HOME/H3cApp-models/qwen35/fit}           # everything this writes
-: ${H3:="$HOME/Library/Application Support/H3cApp/Imported/MiniMax-H3 GGUF/Ref2VA"}   # text_encoder/, tokenizer/
-: ${VL2B:=$HOME/H3cApp-models/qwen35/Qwen3-VL-2B}
-: ${VL4B:=$HOME/H3cApp-models/qwen35/Qwen3-VL-4B}
+: ${FIT:=$HOME/H3MacPi-models/qwen35/fit}           # everything this writes
+: ${H3:="$HOME/Library/Application Support/H3MacPi/Imported/MiniMax-H3 GGUF/Ref2VA"}   # text_encoder/, tokenizer/
+: ${VL2B:=$HOME/H3MacPi-models/qwen35/Qwen3-VL-2B}
+: ${VL4B:=$HOME/H3MacPi-models/qwen35/Qwen3-VL-4B}
 : ${PY:=python3}
 : ${COUNT:=480}
 LAYERS_2B=0,8,12,16,20,24,26,27,28

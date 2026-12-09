@@ -2,7 +2,7 @@ import XCTest
 @testable import H3APIClient
 import StudioCore
 
-/// A pretend H3cApp v0.13.1 behind URLProtocol: the endpoints the helper
+/// A pretend H3MacPi v0.13.1 behind URLProtocol: the endpoints the helper
 /// uses, a generation that runs for a few status polls, and switches to make
 /// it misbehave.
 final class FakeH3: URLProtocol {
@@ -22,15 +22,15 @@ final class FakeH3: URLProtocol {
         var modelPath = "/nonexistent"
         var unauthorized = false
         var generatePosts: [String] = []
-        var validateReply: [String: Any]? = nil   // nil: no /api/validate (an older H3cApp)
+        var validateReply: [String: Any]? = nil   // nil: no /api/validate (an older H3MacPi)
         var formRevision = "rev1"
         var draftPosts: [[String: Any]] = []
-        // Jobs (API version 3, H5). Off: an older H3cApp.
+        // Jobs (API version 3, H5). Off: an older H3MacPi.
         var jobsAPI = false
         var jobs: [String: [String: Any]] = [:]   // job id -> job
         var currentJob: String?
         var loseGenerateReplies = 0     // taken, but the reply is lost
-        var dropGenerates = 0           // lost before H3cApp took it
+        var dropGenerates = 0           // lost before H3MacPi took it
         var cancelPosts: [[String: Any]] = []
         var forcedJobState: String?
     }
@@ -87,7 +87,7 @@ final class FakeH3: URLProtocol {
                     }
                 }
                 var body: [String: Any] = ["engine_state": "ready", "is_generating": running, "form_revision": s.formRevision,
-                                           "progress": 0.5, "stage_title": "ノイズ除去"]
+                                           "progress": 0.5, "stage_title": "denoising"]
                 if !running, let message = s.errorMessage { body["error_message"] = message }
                 if s.jobsAPI { body["job_id"] = s.currentJob ?? NSNull() }
                 json = body
@@ -152,7 +152,7 @@ final class FakeH3: URLProtocol {
                 if posted["expected_form_revision"] as? String != s.formRevision {
                     status = 409; json = ["error": "the form changed"]
                 } else {
-                    s.formRevision = "rev2"; json = ["ok": true, "problems": ["注意"], "form_revision": "rev2"]
+                    s.formRevision = "rev2"; json = ["ok": true, "problems": ["warning"], "form_revision": "rev2"]
                 }
             case ("POST", "/api/cancel"):
                 s.cancelPosts.append((try? JSONSerialization.jsonObject(with: Data(Self.body(request).utf8))) as? [String: Any] ?? [:])
@@ -224,7 +224,7 @@ final class GenerationCoordinatorTests: XCTestCase {
         XCTAssertEqual(FakeH3.state.jobs.count, 1)
     }
 
-    func testRequestLostBeforeH3cAppTookItIsSentAgainWithTheSameID() async {
+    func testRequestLostBeforeH3MacPiTookItIsSentAgainWithTheSameID() async {
         FakeH3.state.jobsAPI = true
         FakeH3.state.dropGenerates = 1
         let job = await run()
@@ -241,7 +241,7 @@ final class GenerationCoordinatorTests: XCTestCase {
         XCTAssertTrue(job.canReconnect)
         let settled = await coordinator.reconnect(job) { _ in }
         XCTAssertEqual(settled.state, .failed)
-        XCTAssertTrue(settled.message!.contains("受け取っていませんでした"))
+        XCTAssertTrue(settled.message!.contains("had not received"))
         XCTAssertTrue(FakeH3.state.generatePosts.isEmpty)
     }
 
@@ -344,10 +344,10 @@ final class GenerationCoordinatorTests: XCTestCase {
     }
 
     func testValidateProblemsStopBeforeSending() async {
-        FakeH3.state.validateReply = ["valid": false, "problems": ["テキストエンコーダが読めません"]]
+        FakeH3.state.validateReply = ["valid": false, "problems": ["cannot read the text encoder"]]
         let job = await run()
         XCTAssertEqual(job.state, .failed)
-        XCTAssertTrue(job.message!.contains("テキストエンコーダが読めません"))
+        XCTAssertTrue(job.message!.contains("cannot read the text encoder"))
         XCTAssertTrue(FakeH3.state.generatePosts.isEmpty)
     }
 
@@ -360,7 +360,7 @@ final class GenerationCoordinatorTests: XCTestCase {
 
     func testDraftSendsTheRevisionItRead() async throws {
         let problems = try await coordinator.draft("{\"kind\":\"video\",\"prompt\":\"x\"}")
-        XCTAssertEqual(problems, ["注意"])
+        XCTAssertEqual(problems, ["warning"])
         XCTAssertEqual(FakeH3.state.draftPosts.first?["expected_form_revision"] as? String, "rev1")
         XCTAssertEqual(FakeH3.state.draftPosts.first?["prompt"] as? String, "x")
     }
@@ -461,7 +461,7 @@ final class RequestCompilerTests: XCTestCase {
     }
 }
 
-/// H4 against a running H3cApp built from this repository (API version 2).
+/// H4 against a running H3MacPi built from this repository (API version 2).
 /// H3_LIVE_H4=1; the window's form is changed by the draft step.
 final class LiveH4Tests: XCTestCase {
     func testValidateDraftCapabilities() async throws {
@@ -493,13 +493,13 @@ final class LiveH4Tests: XCTestCase {
     }
 }
 
-/// H5 against a running H3cApp built from this repository (API version 3).
+/// H5 against a running H3MacPi built from this repository (API version 3).
 /// H3_LIVE_H5=1; makes one 1-second video in the test project.
 final class LiveH5Tests: XCTestCase {
     func testJobRunsAndIsFoundAgain() async throws {
         guard ProcessInfo.processInfo.environment["H3_LIVE_H5"] == "1" else { throw XCTSkip("H3_LIVE_H5 is not set") }
         let coordinator = GenerationCoordinator(api: H3API())
-        let project = NSString(string: "~/H3cApp-models/prompt-h2/project").expandingTildeInPath
+        let project = NSString(string: "~/H3MacPi-models/prompt-h2/project").expandingTildeInPath
         let path = try await coordinator.openProject(directory: URL(fileURLWithPath: project), name: "H3 Prompt Studio test")
         var item = PromptItem(kind: .video, mode: .t2va, seconds: 1, original: "x", targetEncoder: .qwen3vl4b)
         item.accepted = AcceptedPrompt(text: "integrated_multimodal_description: [Shot 1] A lantern sways in the wind.", fromCandidate: nil)

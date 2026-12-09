@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-HK" data-alt-href="../faq.html">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>疑難解答 — H3MacPi</title>
+  <meta name="description" content="當 H3MacPi 提示找不到模型、生成速度慢、下載中斷、注意力設定（快速（int8）、Sol-Attn）缺失時該檢查什麼；檔案儲存在哪裡、支援的系統、問題反饋以及許可證。">
+  <link rel="canonical" href="https://qg-hs.github.io/H3MacPi/zh-HK/faq.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/">
+  <link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/">
+  <link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_HK">
+  <meta property="og:site_name" content="H3MacPi">
+  <meta property="og:title" content="疑難解答 — H3MacPi">
+  <meta property="og:description" content="當提示找不到模型、生成速度慢等情況下該檢查什麼。">
+  <meta property="og:url" content="https://qg-hs.github.io/H3MacPi/zh-HK/faq.html">
+  <meta property="og:image" content="https://qg-hs.github.io/H3MacPi/assets/images/og-image-en.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要內容</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3MacPi</a>
+      <nav class="site-nav" aria-label="站點">
+        <ul>
+          <li><a href="./#examples">示例</a></li>
+          <li><a href="./#requirements">系統要求</a></li>
+          <li><a href="getting-started.html">入門指南</a></li>
+          <li><a href="guide.html">使用指南</a></li>
+          <li><a href="image.html">圖像</a></li>
+          <li><a href="gguf.html">GGUF</a></li>
+          <li><a href="faq.html" aria-current="page">疑難解答</a></li>
+          <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+          <li class="lang-switch"><a href="../zh-Hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="../en/" hreflang="en" lang="en">English</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <h1>疑難解答</h1>
+      <p class="lead">常見障礙及應依次檢查的內容。適用於 H3MacPi v0.9.0。</p>
+      <nav class="toc" aria-label="本頁內容">
+        <p>本頁內容</p>
+        <ol>
+          <li><a href="#model-not-found">出現“找不到模型”</a></li>
+          <li><a href="#slow">生成速度非常慢</a></li>
+          <li><a href="#download">下載中斷，或空間不足</a></li>
+          <li><a href="#fast-mode">未顯示“注意力（實驗性）”</a></li>
+          <li><a href="#saved">影片儲存在哪裡？</a></li>
+          <li><a href="#untitled">什麼是“未命名項目”？</a></li>
+          <li><a href="#old-mac">無法在較舊的 macOS 或 Intel Mac 上執行</a></li>
+          <li><a href="#gatekeeper">啟動時出現警告</a></li>
+          <li><a href="#update">從較早版本更新</a></li>
+          <li><a href="#report">報告問題</a></li>
+          <li><a href="#license">許可證與條款</a></li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="section section-narrow" id="model-not-found" aria-labelledby="q1">
+      <h2 id="q1">出現“找不到模型”</h2>
+      <ol class="steps">
+        <li>點選視窗右上角的狀態圖示，檢查“使用中的模型”和“載入錯誤”。</li>
+        <li>檢查註冊的資料夾是否為直接包含 <code>FL2VA</code>（如果使用參考，還包含 <code>Ref2VA</code>）的“MiniMax-H3”資料夾。註冊 FL2VA 資料夾本身或其上一級資料夾將無法載入。</li>
+        <li>如果移動了模型資料夾，請在“<span class="ui">模型管理器</span>”中使用“<span class="ui">新增資料夾…</span>”註冊其新位置，然後選擇該模型。</li>
+        <li>如果僅在使用參考圖片、影片或音訊時失敗，可能是未下載 Ref2VA。請在“<span class="ui">模型管理器</span>”中透過模型的“…” → “<span class="ui">新增 Ref2VA…</span>”來新增（<a href="getting-started.html#models">獲取模型</a>）。</li>
+      </ol>
+    </section>
+
+    <section class="section section-narrow" id="slow" aria-labelledby="q2">
+      <h2 id="q2">生成速度非常慢</h2>
+      <p>請依次檢查以下各項。</p>
+      <ol class="steps">
+        <li><strong>尺寸</strong>：尺寸越大耗時越長。請先嚐試小或中。</li>
+        <li><strong>長度</strong>：耗時的增長快於長度增長（在 512×512、標準設定下的一次測量中，5 秒約需 6 分鐘，15 秒約需 30 分鐘）。</li>
+        <li><strong>參考檔案</strong>：使用參考圖片、影片和音訊的生成往往更耗時，較大的參考影片會顯著拖慢整個生成。</li>
+        <li><strong>計算模式</strong>：在 M5 級 Mac 上，檢查是否選擇了“快速（int8 快取）”。“低記憶體（SSD 流式讀取）”需要較少記憶體，但耗時更長。</li>
+        <li><strong>可用記憶體</strong>：生成前請退出其他應用。記憶體不足和交換會大幅拖慢速度。</li>
+      </ol>
+      <p>“<span class="ui">高階設定</span>”的“基礎”標籤頁中的“尺寸”會顯示當前設定的粗略時間估計，並在預計超過一小時時給出警告。</p>
+      <p>在 M5 級 Mac 上，“效能”標籤頁中的“<span class="ui">注意力（實驗性）</span>”還提供“<span class="ui">快速（int8）</span>”以及更進一步的實驗性選項“<span class="ui">Sol-Attn（稀疏）</span>”。即使種子相同，兩者都會改變結果（參見<a href="settings.html#attention">注意力</a>）。</p>
+    </section>
+
+    <section class="section section-narrow" id="download" aria-labelledby="q3">
+      <h2 id="q3">下載中斷，或空間不足</h2>
+      <ul>
+        <li>下載可以繼續。如果中斷，請在下載視窗中點選“<span class="ui">繼續下載</span>”，或重新開啟應用並以相同目標位置重新開始。已下載的檔案會被跳過。</li>
+        <li>如果空間不足，請透過“<span class="ui">位置</span>”旁的“<span class="ui">瀏覽…</span>”選擇有足夠空間的磁碟（下載期間無法操作）。推薦的 GGUF 套件約需 35–45 GB；官方模型僅 FL2VA 約需 144.1 GB，包含 Ref2VA 約需 288.1 GB（<a href="choose-model.html">如何選擇模型</a>）。int8 快取（每個約 19.3 GB）會建立在內部磁碟上，與模型所在位置分開。</li>
+        <li>最初不勾選“<span class="ui">同時包含 Ref2VA</span>”，只下載 FL2VA，可以減小體積。</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="fast-mode" aria-labelledby="q4">
+      <h2 id="q4">未顯示“注意力（實驗性）”</h2>
+      <p>高階設定“效能”標籤頁中的“<span class="ui">注意力（實驗性）</span>”（標準 / 快速（int8）/ Sol-Attn（稀疏））僅在有 M5 級 GPU（帶硬體張量單元）且構建版本支援時顯示。GitHub 上的 DMG 就是這樣的構建版本。在 M4 或更早的晶片上不會顯示。原來的“快速模式（實驗性）”現在是其中的“<span class="ui">快速（int8）</span>”選項。</p>
+      <p>它與“快速（int8 快取）”計算模式和“快速”速度設定是不同的功能。參見<a href="guide.html#speed">三項速度設定</a>。</p>
+    </section>
+
+    <section class="section section-narrow" id="saved" aria-labelledby="q5">
+      <h2 id="q5">影片儲存在哪裡？</h2>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><th scope="row">命名項目</th><td>在項目資料夾中（預設 <code>~/Movies/H3MacPi/&lt;name&gt;</code>）：一個以日期、時間和種子命名的 MP4，以及其設定記錄（.json）和潛變數檔案（.h3lt）。它會一直保留，直到你刪除。</td></tr>
+            <tr><th scope="row">未命名項目</th><td>位於 <code>~/Library/Application Support/H3MacPi/Untitled</code>，形式與命名項目相同（自 v0.7.10 起）。使用“<span class="ui">儲存為項目…</span>”命名後，會移動到你所選的位置。</td></tr>
+            <tr><th scope="row">模型</th><td>下載時選擇的目標位置（預設 <code>~/Library/Application Support/H3MacPi/MiniMax-H3</code>）。</td></tr>
+            <tr><th scope="row">int8 快取</th><td>位於 <code>~/Library/Application Support/H3MacPi/cache</code>。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section section-narrow" id="untitled" aria-labelledby="q6">
+      <h2 id="q6">什麼是“未命名項目”？</h2>
+      <p>從 v0.7.10 起，新視窗會開啟一個“未命名項目”。即使尚未命名，製作的影片也會連同其設定記錄和潛變數檔案一起儲存，因此批次生成、放大和續寫都能立即使用。使用“<span class="ui">儲存為項目…</span>”為其命名。沒有任何影片就被關閉的未命名項目會消失；含有影片的項目會保留，並可從“最近的項目”中開啟。參見<a href="guide.html#projects">項目與批次生成</a>。</p>
+    </section>
+
+    <section class="section section-narrow" id="old-mac" aria-labelledby="q7">
+      <h2 id="q7">無法在較舊的 macOS 或 Intel Mac 上執行</h2>
+      <p>H3MacPi 適用於搭載 macOS 15 Sequoia 或更高版本的 Apple 晶片 Mac。它無法在 macOS 14 或更早版本上啟動，也不支援 Intel Mac。</p>
+      <p class="small muted">截至 v0.4.3，說明中寫的是“macOS 13 或更高版本”，但生成引擎實際需要 macOS 15，因此在 v0.4.4 中修正了該要求。</p>
+    </section>
+
+    <section class="section section-narrow" id="gatekeeper" aria-labelledby="q8">
+      <h2 id="q8">啟動時出現警告</h2>
+      <p>GitHub 釋出頁面上的 DMG 已由 Apple 簽名並公證。如果仍看到警告，請檢查：</p>
+      <ul>
+        <li>是否從<a href="https://github.com/qg-hs/H3MacPi/releases/latest">官方釋出頁面</a>下載；</li>
+        <li>應用版本（應用選單中的“關於 H3MacPi”）以及你的 Mac 是否執行 macOS 15 或更高版本。</li>
+      </ul>
+      <p>我們不建議關閉 Gatekeeper 或類似功能。如果不確定，請參閱 Apple 的指南<a href="https://support.apple.com/en-us/102445">在 Mac 上安全地開啟應用</a>。</p>
+    </section>
+
+    <section class="section section-narrow" id="update" aria-labelledby="q9">
+      <h2 id="q9">從較早版本更新</h2>
+      <p>開啟新的 DMG，將 H3MacPi 拖入「應用程式」以替換舊版本。設定、預設和已註冊的模型會保留。如果舊版本以其他名稱安裝，安裝完成後刪除舊應用程式即可。首次啟動時，應用程式還會遷移舊的模型和快取資料夾，並更新已註冊模型和 LoRA 的位置，因此無需手動移動。</p>
+    </section>
+
+    <section class="section section-narrow" id="report" aria-labelledby="q10">
+      <h2 id="q10">報告問題</h2>
+      <p>請使用 <a href="https://github.com/qg-hs/H3MacPi/issues">GitHub Issues</a>。以下資訊會有所幫助：</p>
+      <ul>
+        <li>應用版本（例如 0.4.7）、macOS 版本、晶片（例如 M5）、記憶體</li>
+        <li>生成方式（從文字或圖片）、形狀、尺寸、長度以及高階設定（計算模式、速度、注意力等）</li>
+        <li>你做了什麼、發生了什麼（復現步驟），以及確切的錯誤資訊</li>
+      </ul>
+      <p>Issues 是公開的。請不要包含不想分享的提示詞，以及包含個人姓名的檔案位置。</p>
+    </section>
+
+    <section class="section section-narrow" id="license" aria-labelledby="q11">
+      <h2 id="q11">許可證與條款</h2>
+      <ul>
+        <li><strong>應用（H3MacPi）</strong>：<a href="https://github.com/qg-hs/H3MacPi/blob/main/LICENSE">MIT 許可證</a>，基於 Salvatore Sanfilippo（antirez）的 <a href="https://github.com/antirez/h3.c">h3.c</a>。捆綁軟體的宣告見 <a href="https://github.com/qg-hs/H3MacPi/blob/main/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>。</li>
+        <li><strong>影片模型（MiniMax H3）</strong>：H3MacPi 使用 MiniMax 的 MiniMax H3 生成影片。該模型遵循其自身較為特殊的許可證，即 MiniMax H3 社群許可證，與應用程式分開，且不同於典型的開源許可證。要點（摘要）：
+          <ul>
+            <li>許可證定義了其適用的地區，並排除歐盟、英國、韓國和美國。</li>
+            <li>可接受使用政策列出了禁止的用途。</li>
+            <li>模型及其輸出不得用於改進其他 AI 模型。</li>
+            <li>你釋出的影片必須明確說明其為 AI 生成（可接受使用政策第 12 條）。MiniMax 的答覆稱，平臺新增 AI 標籤並在描述中註明“MiniMax H3”即可，影片本身無需文字。H3MacPi 的“<span class="ui">匯出影片…</span>”可以在右下角新增“AI-generated with MiniMax H3”（預設開啟），並且檔案後設資料始終會記錄該資訊。提示詞、模型和用於再次製作的設定也會透過 IPTC 的標準欄位（XMP）記錄在影片中；匯出時可以省略。</li>
+            <li>商業產品和服務有額外條件（收入超過閾值需事先許可、在介面中顯示“MiniMax H3”等）。</li>
+          </ul>
+          使用前，請閱讀<a href="https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE">完整許可證</a>和提供方的<a href="https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/docs/QA-about-License.md">許可證問答</a>。</li>
+        <li><strong>靜態圖像模型（自 v0.10.0 起）</strong>：MiniMax H3 Image 遵循 <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3-Image/blob/5f90473023975e6271b0ed1dd84c4e88e4bbc6d3/LICENSE">MiniMax-H3-Image 社群許可協議</a>，該協議與影片模型的協議分開（在歐盟、英國、韓國和美國，模型及用其製作的圖片均不得使用）。Pruna AI 的 P-H3-Image 遵循與影片模型相同的 MiniMax H3 社群許可協議。參見<a href="image.html#license">靜態圖像頁面</a>。</li>
+        <li><strong>附加模型（LoRA）</strong>：遵循各自來源的條款。</li>
+      </ul>
+      <p>本網站無法告訴你是否允許商業或其他用途；請檢視上述最新許可證。應用免費分發，但下載模型的資料費用和生成所用的電費由你承擔。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/issues">報告問題（Issues）</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/blob/main/README.zh-HK.md">README</a></li>
+        <li><a href="faq.html#license">許可證</a></li>
+        <li><a href="../en/" hreflang="en" lang="en">English</a></li><li><a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
+      </ul>
+      <p>H3MacPi by qg-hs</p>
+      <p class="small muted">H3MacPi 是一款 macOS 應用，基於 Salvatore Sanfilippo（antirez）的 <a href="https://github.com/antirez/h3.c">h3.c</a>（MIT 許可證）。影片使用 MiniMax 的影片生成模型 <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a> 生成，該模型遵循其自身的許可證，即 MiniMax H3 社群許可證。</p>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js" defer></script>
+</body>
+</html>

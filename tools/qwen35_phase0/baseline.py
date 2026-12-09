@@ -18,7 +18,7 @@ import torch
 from safetensors import safe_open
 from transformers import AutoTokenizer
 
-OUT = os.environ.get("Q0_OUT", os.path.expanduser("~/H3cApp-models/qwen35/q0"))
+OUT = os.environ.get("Q0_OUT", os.path.expanduser("~/H3MacPi-models/qwen35/q0"))
 
 
 def offsets(tokenizer, text):

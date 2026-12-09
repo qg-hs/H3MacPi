@@ -5,7 +5,7 @@ public enum GenerationKind: String, Codable, CaseIterable, Sendable {
     case video, image
 }
 
-/// How a video starts (plans/PROMPT_PLAN.ja.md 2.1): from text only, from a
+/// How a video starts (plans/PROMPT_PLAN.md 2.1): from text only, from a
 /// first picture, or from a first and a last picture.
 public enum VideoMode: String, Codable, CaseIterable, Sendable {
     case t2va, i2va, fl2va
@@ -28,7 +28,7 @@ public enum EnhanceLevel: String, Codable, CaseIterable, Sendable {
     }
 }
 
-/// The text encoder H3cApp will read the prompt with (`text_encoder` of its
+/// The text encoder H3MacPi will read the prompt with (`text_encoder` of its
 /// API, 2.7). It decides how dialogue is written (7.4) and which requests
 /// are possible; the writer is chosen apart from it (1.2, item 9).
 public enum TargetEncoder: String, Codable, CaseIterable, Sendable {
@@ -39,10 +39,8 @@ public enum TargetEncoder: String, Codable, CaseIterable, Sendable {
     case qwen35_9b = "qwen3.5-9b"
     case qwen35_9bMLX4 = "qwen3.5-9b-mlx4"
 
-    /// Qwen3.5-9B misreads kanji inside dialogue; kana is read right (9.5).
-    public var prefersKanaDialogue: Bool {
-        self == .qwen35_9b || self == .qwen35_9bMLX4
-    }
+    /// Kept for file compatibility; no extra conversion is applied.
+    public var prefersKanaDialogue: Bool { false }
 }
 
 /// The four strings of a video prompt (H3-Context-IR, 2.1) and a summary
@@ -132,7 +130,7 @@ public struct PromptCandidate: Codable, Identifiable, Equatable, Sendable {
     public var writer: WriterRecord?
     /// The parsed strings, or nil when the reply could not be read.
     public var fields: CandidateFields?
-    /// The prompt as H3cApp will read it, put together by the app.
+    /// The prompt as H3MacPi will read it, put together by the app.
     public var text: String?
     public var failedChecks: [String]
     /// What the writer replied, as it came, for a reply that failed.
@@ -199,7 +197,7 @@ public struct PromptItem: Codable, Identifiable, Equatable, Sendable {
     public var targetEncoder: TargetEncoder
     public var candidates: [PromptCandidate]
     public var accepted: AcceptedPrompt?
-    /// The settings for H3cApp and what was sent (H2); nil in older files.
+    /// The settings for H3MacPi and what was sent (H2); nil in older files.
     public var profile: GenerationProfile?
     public var jobs: [JobRecord]?
     public var createdAt: Date
@@ -223,15 +221,9 @@ public struct PromptItem: Codable, Identifiable, Equatable, Sendable {
         self.updatedAt = self.createdAt
     }
 
-    /// What goes to H3cApp: the accepted text as the target encoder should
-    /// read it. Kana dialogue for Qwen3.5-9B is not written yet (H2); until
-    /// then the accepted text goes as it is and `renderNote` says so.
+    /// What goes to H3MacPi: the accepted text as the target encoder reads it.
     public var rendered: String? { accepted?.text }
 
-    public var renderNote: String? {
-        guard accepted != nil, targetEncoder.prefersKanaDialogue,
-              accepted.map({ VideoChecks.spokenLines(in: $0.text).contains { VideoChecks.containsKanji($0) } }) == true
-        else { return nil }
-        return "Qwen3.5-9B は台詞の中の漢字を読み違えることがあります。台詞をかなに開く処理はまだありません。"
-    }
+    /// No special conversion is needed for the supported languages.
+    public var renderNote: String? { nil }
 }

@@ -43,9 +43,9 @@ public enum QuotedText {
         return spans
     }
 
-    /// The exact quoted text in single, curly or Japanese quotes becomes
+    /// The exact quoted text in single, curly or corner quotes becomes
     /// straight double quotes, the form H3's prompts use for visible text
-    /// (A.12: the 4B writes '珈琲 月光'). Only the user's own spans are
+    /// (A.12: the 4B writes '咖啡 月光'). Only the user's own spans are
     /// touched. Returns the text and whether anything changed.
     public static func normalizeQuotes(_ text: String, spans: [String]) -> (String, Bool) {
         var result = text
@@ -60,7 +60,7 @@ public enum QuotedText {
 
 /// The checks of a video prompt (enhance.check of tools/prompt_phase0, with
 /// the same names), and the assembly of the four strings into the prompt
-/// H3cApp reads (enhance.assemble).
+/// H3MacPi reads (enhance.assemble).
 public enum VideoChecks {
     static let shotPattern = /\[Shot (\d+)\]/
     static let cutPattern = /\[Shot (\d+)\]\s*At (\d{2}):(\d{2})\.(\d{3})\b/
@@ -206,7 +206,7 @@ public enum VideoChecks {
 }
 
 /// The checks of an image prompt: quoted text kept, English prose, a known
-/// aspect ratio, a Japanese summary.
+/// aspect ratio, a Chinese summary.
 public enum ImageChecks {
     public static let aspectRatios = ["1:1", "5:4", "4:3", "3:2", "16:9", "21:9", "4:5", "3:4", "2:3", "9:16"]
 

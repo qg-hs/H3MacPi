@@ -61,7 +61,7 @@ public enum ClipPlanner {
             let seconds = (item["seconds"] as? NSNumber)?.intValue ?? Int(item["seconds"] as? String ?? "") ?? 5
             let connection = index == 0 ? ClipConnection.continuation
                 : ClipConnection(rawValue: item["connection"] as? String ?? "") ?? .continuation
-            clips.append(ClipSpec(title: item["title"] as? String ?? "クリップ \(index + 1)",
+            clips.append(ClipSpec(title: item["title"] as? String ?? "Clip \(index + 1)",
                                   seconds: min(max(seconds, 3), 15), connection: connection, prompt: prompt))
         }
         let bible = ClipBible(style: style, characters: characters, setting: setting, sound: sound)
@@ -101,10 +101,10 @@ public enum ClipPlanner {
     /// Traits from the instruction's own examples and trait list that a
     /// small writer copies into a story that has none of them (A.15: "a
     /// girl wearing a fox mask", "a samurai with a missing eye"): the
-    /// English phrase, and the Japanese that would justify it.
-    static let exampleTraits: [(english: Regex<Substring>, japanese: Regex<Substring>)] = [
-        (/(?i)three-eyed/, /三つ目/), (/(?i)horned/, /角/), (/(?i)missing eye|one-eyed/, /片目|隻眼/),
-        (/(?i)\bmask\b/, /面|マスク|仮面/),
+    /// English phrase, and the Chinese that would justify it.
+    static let exampleTraits: [(english: Regex<Substring>, chinese: Regex<Substring>)] = [
+        (/(?i)three-eyed/, /三只眼|三眼|三目/), (/(?i)horned/, /角/), (/(?i)missing eye|one-eyed/, /独眼|单眼|一只眼/),
+        (/(?i)\bmask\b/, /面具|面罩/),
     ]
 
     /// Action or camera words in the common text (it should only say how
@@ -139,7 +139,7 @@ public enum ClipPlanner {
         if plan.summaryJa.firstMatch(of: VideoChecks.cjk) == nil { failed.append("summary_not_japanese") }
         failed += commonWarnings(plan.commonPrompt, setting: plan.bible.setting)
         if exampleTraits.contains(where: { plan.bible.characters.firstMatch(of: $0.english) != nil
-                                           && story.firstMatch(of: $0.japanese) == nil }) {
+                                           && story.firstMatch(of: $0.chinese) == nil }) {
             failed.append("trait_not_in_story")
         }
         return failed
@@ -187,7 +187,7 @@ public enum ClipPlanner {
                            rawReply: nil, error: nil, writer: record, seconds: Date().timeIntervalSince(began))
         case .failure(let failure):
             return Outcome(plan: nil, failedChecks: [failure.rawValue], rawReply: raw,
-                           error: "プランの返事を読めませんでした（\(failure.rawValue)）。今のプランはそのままです。",
+                           error: "The plan reply could not be read (\(failure.rawValue)). The current plan is unchanged.",
                            writer: record, seconds: Date().timeIntervalSince(began))
         }
     }

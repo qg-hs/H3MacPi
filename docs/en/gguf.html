@@ -3,21 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script src="../assets/js/lang.js"></script>
-  <title>Using GGUF (quantized) models — H3cApp</title>
-  <meta name="description" content="How to download or import a quantized model (GGUF) in H3cApp and use it instead of the official model (about 134 GiB): about 35–45 GB. Choosing sources, supported formats, combinations checked, deleting and disk space.">
-  <link rel="canonical" href="https://junzokamahara.github.io/H3cApp/en/gguf.html">
-  <link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/gguf.html">
-  <link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/gguf.html">
-  <link rel="alternate" hreflang="x-default" href="https://junzokamahara.github.io/H3cApp/gguf.html">
+  <title>Using GGUF (quantized) models — H3MacPi</title>
+  <meta name="description" content="How to download or import a quantized model (GGUF) in H3MacPi and use it instead of the official model (about 134 GiB): about 35–45 GB. Choosing sources, supported formats, combinations checked, deleting and disk space.">
+  <link rel="canonical" href="https://qg-hs.github.io/H3MacPi/en/gguf.html">
+
+  <link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/">
+  <link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/gguf.html">
+  <link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en_US">
-  <meta property="og:locale:alternate" content="ja_JP">
-  <meta property="og:site_name" content="H3cApp">
-  <meta property="og:title" content="Using GGUF (quantized) models — H3cApp">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:site_name" content="H3MacPi">
+  <meta property="og:title" content="Using GGUF (quantized) models — H3MacPi">
   <meta property="og:description" content="Download or import a quantized model (GGUF) and use it instead of the official model, in about 35–45 GB.">
-  <meta property="og:url" content="https://junzokamahara.github.io/H3cApp/en/gguf.html">
-  <meta property="og:image" content="https://junzokamahara.github.io/H3cApp/assets/images/og-image-en.jpg">
+  <meta property="og:url" content="https://qg-hs.github.io/H3MacPi/en/gguf.html">
+  <meta property="og:image" content="https://qg-hs.github.io/H3MacPi/assets/images/og-image-en.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
   <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
@@ -28,7 +29,7 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3cApp</a>
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3MacPi</a>
       <nav class="site-nav" aria-label="Site">
         <ul>
           <li><a href="./#examples">Examples</a></li>
@@ -38,8 +39,8 @@
           <li><a href="image.html">Images</a></li>
           <li><a href="gguf.html" aria-current="page">GGUF</a></li>
           <li><a href="faq.html">Troubleshooting</a></li>
-          <li><a href="https://github.com/JunzoKamahara/H3cApp">GitHub</a></li>
-          <li class="lang-switch"><a href="../gguf.html?lang=ja" hreflang="ja" lang="ja">日本語</a></li>
+          <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+          <li class="lang-switch"><a href="../zh-Hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
         </ul>
       </nav>
     </div>
@@ -48,7 +49,7 @@
   <main id="main">
     <div class="page-head">
       <h1>Using GGUF (quantized) models</h1>
-      <p class="lead">From H3cApp v0.6.0 a quantized model (GGUF) can stand in for the official model (about 134 GiB for FL2VA alone, used for generating from text and first images). What you download and store drops to about 45 GB with the recommended files, or about 35 GB at the smallest.</p>
+      <p class="lead">From H3MacPi v0.6.0 a quantized model (GGUF) can stand in for the official model (about 134 GiB for FL2VA alone, used for generating from text and first images). What you download and store drops to about 45 GB with the recommended files, or about 35 GB at the smallest.</p>
       <nav class="toc" aria-label="On this page">
         <p>On this page</p>
         <ol>
@@ -82,7 +83,7 @@
           </tbody>
         </table>
       </div>
-      <p class="small muted">A tokenizer is a few MB of vocabulary, not weights, so there is no GGUF of it. The VAEs aren't published as GGUF either, but unsloth and Comfy-Org publish them as single safetensors files (the video VAE in FP16, half the size), which H3cApp reads too.</p>
+      <p class="small muted">A tokenizer is a few MB of vocabulary, not weights, so there is no GGUF of it. The VAEs aren't published as GGUF either, but unsloth and Comfy-Org publish them as single safetensors files (the video VAE in FP16, half the size), which H3MacPi reads too.</p>
     </section>
 
     <section class="section section-narrow" id="wizard" aria-labelledby="wizard-title">
@@ -130,7 +131,7 @@
       <ol class="steps">
         <li><strong>Choose files.</strong> “<span class="ui">Add Model Files…</span>” adds files; “<span class="ui">Add from Folder…</span>” adds a folder's (three levels down). Each file is inspected and shown as a DiT, text encoder or vision part. FL2VA and Ref2VA DiTs have the same tensors, so a file whose name contains <code>ref2va</code> is taken as Ref2VA (you can switch it). Missing parts show where to get them, with a “<span class="ui">Download…</span>” button.</li>
         <li><strong>Review.</strong> The file used for each part and what is missing are shown; with several files for one part, pick one. “<span class="ui">Clone parts from</span>” chooses where the tokenizer, VAEs and configs come from: a model in Model Manager, a folder picked with “<span class="ui">Register Folder…</span>”, or the official shared parts fetched with “<span class="ui">Download Shared Parts…</span>”.</li>
-        <li><strong>Press “<span class="ui">Import</span>”.</strong> The model folder is created in <code>~/Library/Application Support/H3cApp/Imported/</code> and registered.</li>
+        <li><strong>Press “<span class="ui">Import</span>”.</strong> The model folder is created in <code>~/Library/Application Support/H3MacPi/Imported/</code> and registered.</li>
       </ol>
     </section>
 
@@ -206,13 +207,13 @@
         </table>
       </div>
       <p class="small muted">The image part (mmproj) is only used when generating with reference images, so this check covers loading it.</p>
-      <p>A plain Q2_K DiT (unsloth's <code>minimax_h3_fl2va_pruned-Q2_K</code>) makes broken videos (melted figures, a grid-like background, humming audio): its block matrices are all Q2_K, 27.7% relative error against Q8_0 (15.6% for Q3_K, 7.4% for Q4_K). Use Q3_K_M or better; H3cApp marks such files with a warning. Q2_K text encoders work, and mixes such as “UD-Q2_K_XL” are untested.</p>
+      <p>A plain Q2_K DiT (unsloth's <code>minimax_h3_fl2va_pruned-Q2_K</code>) makes broken videos (melted figures, a grid-like background, humming audio): its block matrices are all Q2_K, 27.7% relative error against Q8_0 (15.6% for Q3_K, 7.4% for Q4_K). Use Q3_K_M or better; H3MacPi marks such files with a warning. Q2_K text encoders work, and mixes such as “UD-Q2_K_XL” are untested.</p>
     </section>
 
     <section class="section section-narrow" id="hyperflow" aria-labelledby="hyperflow-title">
       <h2 id="hyperflow-title">HyperFlow H3 Flash (experimental)</h2>
-      <p>From v0.8.0, H3cApp can also import the GGUF files of <a href="https://huggingface.co/VideoRebirthAI/hyperflow-h3-flash">HyperFlow H3 Flash</a> by Video Rebirth, a MiniMax H3 derivative. It makes video and sound in 4, 6 or 8 steps, with picture quality about on par with the Turbo LoRA (4 steps) and less flicker. LoRAs and the speed presets do not apply. For side-by-side clips, timings and how to use it, see <a href="hyperflow.html">the HyperFlow H3 Flash page</a>.</p>
-      <p>From v0.8.1, an int8 DiT distributed for ComfyUI (with or without ConvRot) can be imported too. It is a single <code>.safetensors</code> file and the steps are the same as for a GGUF; the format shows as “INT8 ConvRot” (“INT8” without the rotation). H3cApp restores the plain weights as it loads the file and computes as usual, so ComfyUI's speed does not carry over. HyperFlow H3 Flash's int8 files (<code>fl2va_int8_convrot_comfyui/</code>, <code>ref2va_int8_convrot_comfyui/</code>) are imported the same way. Details are in <a href="https://github.com/JunzoKamahara/H3cApp/blob/main/docs/GGUF.md#comfyui-int8-convrot-dits">GGUF.md</a>.</p>
+      <p>From v0.8.0, H3MacPi can also import the GGUF files of <a href="https://huggingface.co/VideoRebirthAI/hyperflow-h3-flash">HyperFlow H3 Flash</a> by Video Rebirth, a MiniMax H3 derivative. It makes video and sound in 4, 6 or 8 steps, with picture quality about on par with the Turbo LoRA (4 steps) and less flicker. LoRAs and the speed presets do not apply. For side-by-side clips, timings and how to use it, see <a href="hyperflow.html">the HyperFlow H3 Flash page</a>.</p>
+      <p>From v0.8.1, an int8 DiT distributed for ComfyUI (with or without ConvRot) can be imported too. It is a single <code>.safetensors</code> file and the steps are the same as for a GGUF; the format shows as “INT8 ConvRot” (“INT8” without the rotation). H3MacPi restores the plain weights as it loads the file and computes as usual, so ComfyUI's speed does not carry over. HyperFlow H3 Flash's int8 files (<code>fl2va_int8_convrot_comfyui/</code>, <code>ref2va_int8_convrot_comfyui/</code>) are imported the same way. Details are in <a href="https://github.com/qg-hs/H3MacPi/blob/main/docs/GGUF.md#comfyui-int8-convrot-dits">GGUF.md</a>.</p>
     </section>
 
     <section class="section section-narrow" id="delete" aria-labelledby="delete-title">
@@ -232,21 +233,21 @@
         <li>Qwen's text and image parts (Qwen3-VL-32B-Instruct) are under the <a href="https://huggingface.co/Qwen/Qwen3-VL-32B-Instruct-GGUF">Apache License 2.0</a>.</li>
         <li>Check each source's own license as well. Read each license before downloading and using them, and follow their terms.</li>
       </ul>
-      <p class="small muted">For how it works and the API, see <a href="https://github.com/JunzoKamahara/H3cApp/blob/main/docs/GGUF.md">GGUF.md</a> on GitHub.</p>
+      <p class="small muted">For how it works and the API, see <a href="https://github.com/qg-hs/H3MacPi/blob/main/docs/GGUF.md">GGUF.md</a> on GitHub.</p>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="footer-inner">
       <ul class="footer-links">
-        <li><a href="https://github.com/JunzoKamahara/H3cApp">GitHub</a></li>
-        <li><a href="https://github.com/JunzoKamahara/H3cApp/issues">Report a problem (Issues)</a></li>
-        <li><a href="https://github.com/JunzoKamahara/H3cApp/blob/main/README.md">README</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/issues">Report a problem (Issues)</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/blob/main/README.en.md">README</a></li>
         <li><a href="faq.html#license">License</a></li>
-        <li><a href="../gguf.html?lang=ja" hreflang="ja" lang="ja">日本語</a></li>
+        <li><a href="../zh-Hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
       </ul>
-      <p>H3cApp by Junzo Kamahara, Faculty of Data Science, Osaka Seikei University</p>
-      <p class="small muted">H3cApp is a macOS app based on <a href="https://github.com/antirez/h3.c">h3.c</a> by Salvatore Sanfilippo (antirez) (MIT License). Videos are generated with <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a>, a video generation model by MiniMax, which comes under its own license, the MiniMax H3 Community License.</p>
+      <p>H3MacPi by qg-hs</p>
+      <p class="small muted">H3MacPi is a macOS app based on <a href="https://github.com/antirez/h3.c">h3.c</a> by Salvatore Sanfilippo (antirez) (MIT License). Videos are generated with <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a>, a video generation model by MiniMax, which comes under its own license, the MiniMax H3 Community License.</p>
     </div>
   </footer>
 </body>

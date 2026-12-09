@@ -3,11 +3,11 @@
 pinned: repository, revision, path, size and SHA-256. Every file is hashed
 from a local copy and checked against the Hub's listing at that revision
 (the LFS SHA-256 for large files, the size for small ones), then written as
-Swift (native/H3Spike/Sources/H3cApp/TextEncoderCatalog.swift).
+Swift (native/H3MacPi/Sources/H3MacPi/TextEncoderCatalog.swift).
 
     encoder_catalog.py <out.swift>
 
-The local copies are the folders under ~/H3cApp-models/qwen35 these tools
+The local copies are the folders under ~/H3MacPi-models/qwen35 these tools
 used; a file whose hash or size disagrees with the Hub stops the script.
 """
 import hashlib
@@ -16,7 +16,7 @@ import sys
 
 from huggingface_hub import HfApi
 
-ROOT = os.path.expanduser("~/H3cApp-models/qwen35")
+ROOT = os.path.expanduser("~/H3MacPi-models/qwen35")
 
 # (component id, repository, revision, local folder, files)
 COMPONENTS = [

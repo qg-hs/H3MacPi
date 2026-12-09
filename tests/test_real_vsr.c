@@ -148,7 +148,7 @@ int main(void) {
     const char *model_dir = getenv("H3_VSR_MODEL_DIR");
     static char default_model[4096];
     if (!model_dir || !model_dir[0]) {
-        snprintf(default_model, sizeof(default_model), "%s/Library/Application Support/H3cApp/Upscalers/SwiftVR", getenv("HOME") ? getenv("HOME") : ".");
+        snprintf(default_model, sizeof(default_model), "%s/Library/Application Support/H3MacPi/Upscalers/SwiftVR", getenv("HOME") ? getenv("HOME") : ".");
         model_dir = default_model;
     }
     const char *precision_env = getenv("H3_VSR_PRECISION");

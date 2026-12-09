@@ -62,14 +62,14 @@ final class MemorySampler: @unchecked Sendable {
 
 private func gib(_ bytes: UInt64) -> Double { Double(bytes) / 1_073_741_824 }
 
-/// H6 on this Mac with H3cApp built from this repository running (API on,
+/// H6 on this Mac with H3MacPi built from this repository running (API on,
 /// its pid in H3_APP_PID): the GPU lock in both directions and the worker's
 /// recovery (H3_LIVE_H6=1), and the whole flow written, stopped and
 /// generated a few times with the memory measured (H3_LIVE_H6_FLOW=1,
 /// H3_H6_ROUNDS). H3_LLM_WORKER (the app's bundled worker) and H3_LLM_MODEL.
 final class LiveH6Tests: XCTestCase {
     var environment: [String: String] { ProcessInfo.processInfo.environment }
-    let project = URL(fileURLWithPath: NSHomeDirectory() + "/H3cApp-models/prompt-h2/project")
+    let project = URL(fileURLWithPath: NSHomeDirectory() + "/H3MacPi-models/prompt-h2/project")
 
     func worker() throws -> WorkerProvider {
         guard let binary = environment["H3_LLM_WORKER"], let model = environment["H3_LLM_MODEL"] else {
@@ -102,7 +102,7 @@ final class LiveH6Tests: XCTestCase {
         let path = try await coordinator.openProject(directory: project, name: "H3 Prompt Studio test")
         let body = videoBody("integrated_multimodal_description: [Shot 1] A paper lantern sways in the wind.")
 
-        // 1. The LLM holds the GPU: H3cApp's checks and generate refuse.
+        // 1. The LLM holds the GPU: H3MacPi's checks and generate refuse.
         try await worker.start()
         let first = try await worker.complete(shortRequest(16))
         XCTAssertFalse(first.text.isEmpty)
@@ -131,7 +131,7 @@ final class LiveH6Tests: XCTestCase {
         let after = await coordinator.validate(body)
         XCTAssertEqual(after, .valid, "the lock should be free once the worker is gone")
 
-        // 3. H3cApp generates: the worker refuses to load, then loads after.
+        // 3. H3MacPi generates: the worker refuses to load, then loads after.
         let job = Task { await coordinator.run(kind: .video, request: body, projectPath: path, modelName: nil) { _ in } }
         var generating = false
         for _ in 0..<60 where !generating {
@@ -141,10 +141,10 @@ final class LiveH6Tests: XCTestCase {
         XCTAssertTrue(generating)
         do {
             try await worker.start()
-            XCTFail("the worker should not load while H3cApp generates")
+            XCTFail("the worker should not load while H3MacPi generates")
         } catch {
-            print("worker while H3cApp generates: \(error.localizedDescription)")
-            XCTAssertTrue(error.localizedDescription.contains("H3cApp が GPU を使っています"))
+            print("worker while H3MacPi generates: \(error.localizedDescription)")
+            XCTAssertTrue(error.localizedDescription.contains("H3MacPi is using the GPU"))
         }
         let done = await job.value
         XCTAssertEqual(done.state, .completed, done.message ?? "")
@@ -159,14 +159,14 @@ final class LiveH6Tests: XCTestCase {
         let appPID = try XCTUnwrap(environment["H3_APP_PID"].flatMap { Int32($0) })
         let rounds = Int(environment["H3_H6_ROUNDS"] ?? "3") ?? 3
         let encoder = TargetEncoder(rawValue: environment["H3_H6_ENCODER"] ?? "standard") ?? .standard
-        let stories = ["古い港町の朝。漁師が網を引き上げると、銀色の魚が跳ねる",
-                       "雪の降る駅のホームで、少女が赤いマフラーを巻いて電車を待つ。看板に「北見」",
-                       "夜の屋台でラーメンを作る店主。湯気が上がり、客が「いただきます」と言う",
-                       "ひまわり畑を走る犬。風で花が揺れ、遠くで夏の雷が鳴る"]
+        let stories = ["古老港镇的早晨。渔夫拉起渔网，银色的鱼跃出水面",
+                       "下雪的车站月台上，少女围着红围巾等电车。招牌上写着「北见」",
+                       "夜晚的摊位上，店主在煮拉面。热气升腾，客人说「我开动了」",
+                       "向日葵田里奔跑的狗。风吹动花朵，远处响起夏日的雷声"]
         let coordinator = GenerationCoordinator(api: H3API())
         let path = try await coordinator.openProject(directory: project, name: "H3 Prompt Studio test")
         let h3 = try await coordinator.environment()
-        let log = URL(fileURLWithPath: NSHomeDirectory() + "/H3cApp-models/prompt-h6/flow.jsonl")
+        let log = URL(fileURLWithPath: NSHomeDirectory() + "/H3MacPi-models/prompt-h6/flow.jsonl")
         let sampler = MemorySampler()
         sampler.watch(appPID)
         defer { sampler.stop() }

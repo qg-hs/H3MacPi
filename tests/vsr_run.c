@@ -20,7 +20,7 @@ int main(int argc, char **argv) {
     const char *model_dir = getenv("H3_VSR_MODEL_DIR");
     static char default_model[4096];
     if (!model_dir || !model_dir[0]) {
-        snprintf(default_model, sizeof(default_model), "%s/Library/Application Support/H3cApp/Upscalers/SwiftVR", getenv("HOME") ? getenv("HOME") : ".");
+        snprintf(default_model, sizeof(default_model), "%s/Library/Application Support/H3MacPi/Upscalers/SwiftVR", getenv("HOME") ? getenv("HOME") : ".");
         model_dir = default_model;
     }
     h3_vsr_precision precision = !strcmp(precision_name, "int8") ? H3_VSR_PRECISION_INT8 :

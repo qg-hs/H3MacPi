@@ -14,7 +14,7 @@ part of the app, which has no Python.
   `FusedLayerNorm` as float32 PyTorch modules. The official attention casts
   q/k/v to bf16 before flash attention; the stand-in computes in float32.
 - **Weights:** the MLX int8 export the app installs
-  (`~/Library/Application Support/H3cApp/Upscalers/SeedVR2`), dequantised
+  (`~/Library/Application Support/H3MacPi/Upscalers/SeedVR2`), dequantised
   (`w = scale * q + bias` per group of 64), renamed through mflux's
   `seedvr2_weight_mapping.py` (mflux `ab162f3b99bdf1897ab42574fc52f3bd8cba92d5`),
   the VAE's conv kernels transposed `(O, kt, kh, kw, I) -> (O, I, kt, kh, kw)`.
@@ -111,7 +111,7 @@ and the 13 GB float32 transformer are loaded one after the other).
 SEEDVR_REPO=~/src/SeedVR MFLUX_MAPPING=~/src/mflux/src/mflux/models/seedvr2/weights/seedvr2_weight_mapping.py \
 SEEDVR_COMMIT=e4de8c2 MFLUX_COMMIT=ab162f3 \
 python -I tools/dump_seedvr2_temporal_fixture.py \
-    --model "$HOME/Library/Application Support/H3cApp/Upscalers/SeedVR2" \
+    --model "$HOME/Library/Application Support/H3MacPi/Upscalers/SeedVR2" \
     --frames ~/Documents/work/h3c/seedvr2-temporal/frames-256 --frames-count 17 \
     --out ~/Documents/work/h3c/seedvr2-temporal/fixtures/sv2t_T17_256.safetensors
 ```

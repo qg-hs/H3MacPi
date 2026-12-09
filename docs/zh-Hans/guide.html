@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="zh-Hans" data-alt-href="../guide.html">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>指南 — H3MacPi</title>
+  <meta name="description" content="使用 H3MacPi：两种从图像制作视频的方式、项目与批量生成、三种速度设置、尺寸与 2 倍放大，以及提示词写法。">
+  <link rel="canonical" href="https://qg-hs.github.io/H3MacPi/zh-Hans/guide.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/">
+  <link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/">
+  <link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="H3MacPi">
+  <meta property="og:title" content="Guide — H3MacPi">
+  <meta property="og:description" content="Making video from images, projects and batches, the speed settings, sizes and 2x upscaling.">
+  <meta property="og:url" content="https://qg-hs.github.io/H3MacPi/zh-Hans/guide.html">
+  <meta property="og:image" content="https://qg-hs.github.io/H3MacPi/assets/images/og-image-en.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3MacPi</a>
+      <nav class="site-nav" aria-label="站点">
+        <ul>
+          <li><a href="./#examples">示例</a></li>
+          <li><a href="./#requirements">系统要求</a></li>
+          <li><a href="getting-started.html">快速入门</a></li>
+          <li><a href="guide.html" aria-current="page">指南</a></li>
+          <li><a href="image.html">图像</a></li>
+          <li><a href="gguf.html">GGUF</a></li>
+          <li><a href="faq.html">问题排查</a></li>
+          <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+          <li class="lang-switch"><a href="../en/" hreflang="en" lang="en">English</a> <a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <h1>指南</h1>
+      <p class="lead">第一个视频顺利生成之后，可以继续了解基于图像的生成以及项目中的批量生成。本页以 macOS 设为英文时的 H3MacPi v0.9.0 为准。</p>
+      <nav class="toc" aria-label="本页内容">
+        <p>本页内容</p>
+        <ol>
+          <li><a href="#images">用图像生成视频</a></li>
+          <li><a href="#lipsync">匹配人声或歌曲（口型同步）</a></li>
+          <li><a href="#projects">项目与批量生成</a></li>
+          <li><a href="#speed">三种速度设置</a></li>
+          <li><a href="#size">尺寸与 2 倍放大</a></li>
+          <li><a href="#upscale">事后放大</a></li>
+          <li><a href="#continue">续写视频</a></li>
+          <li><a href="#chain">制作更长的视频（拼接生成）</a></li>
+          <li><a href="#prompts">撰写提示词</a></li>
+          <li><a href="#lora">使用附加模型（LoRA，可选）</a></li>
+          <li><a href="#advanced">面向高级用户</a></li>
+          <li><a href="image.html">生成和编辑静帧图像（单独页面，从 v0.10.0 起）</a></li>
+          <li><a href="upscale.html">视频放大详解（单独页面）</a></li>
+          <li><a href="refmod.html">RefMod（已保存的参考）详解（单独页面）</a></li>
+          <li><a href="settings.html">高级设置详解（单独页面）</a></li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="section section-narrow" id="images" aria-labelledby="images-title">
+      <h2 id="images-title">用图像生成视频</h2>
+      <p>在面板左上角选择“<span class="ui">From images</span>”，然后从两种使用图像的方式中选一种。两者的含义差别很大，请按你想要的效果来选择。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col"></th><th scope="col">首帧/尾帧图像</th><th scope="col">参考图像、视频和音频</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">作用</th><td>生成一段从你的图像开始的视频。再添加一张尾帧图像，视频就会过渡到那张图。</td><td>参照图像、视频和音频（人物、氛围、声音）生成一段新视频。第一帧不一定是参考图像。</td></tr>
+            <tr><th scope="row">需要的模型</th><td>FL2VA（最先下载的那个）</td><td>Ref2VA（<a href="getting-started.html#models">之后再添加</a>）。在 M5 级 Mac 上使用“Fast (int8 cache)”时，还要为 Ref2VA 构建缓存。</td></tr>
+            <tr><th scope="row">设置方法</th><td>在“<span class="ui">First image</span>”下选择一张图像，如有需要再用“<span class="ui">Also Set the Last Image…</span>”</td><td>用“<span class="ui">Choose Files…</span>”添加文件。它们按添加顺序使用；要改变顺序，请移除后重新添加。</td></tr>
+            <tr><th scope="row">注意事项</th><td>图像会按要生成的形状居中裁剪。</td><td>音频不能单独作为参考；请与图像或视频一起使用。较大的参考视频会让生成时间长得多。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>示例</h3>
+      <ul>
+        <li><strong>首帧图像</strong>：用一张你拍的风景照片，配合“云朵缓缓飘动，树叶轻轻摇曳”这样的提示词让它动起来。</li>
+        <li><strong>参考</strong>：把一张角色图像作为参考，用“这个角色走过公园”这样的提示词生成一个新场景。</li>
+      </ul>
+      <p class="small">点击提示词面板中的文件名，可以查看正在使用的图像或视频。生成的视频也可以通过预览中的“<span class="ui">Use as Reference</span>”添加为参考。</p>
+      <p class="small">从 v0.10.0 起，你可以在 H3MacPi 内生成那张初始图片：把面板切换到“<span class="ui">Image</span>”，生成一张静帧图像，然后按“<span class="ui">Make a Video from This Image</span>”。请参见<a href="image.html">生成和编辑静帧图像</a>。</p>
+      <h3>RefMod（已保存的参考）</h3>
+      <p>在参考行上使用“<span class="ui">Save as RefMod…</span>”，会把该图像、视频或音频编码一次，并保存为一个小文件（.safetensors）。保存的 RefMod 会列在“<span class="ui">Model Manager</span>”的“<span class="ui">RefMod</span>”下，参考区的“<span class="ui">Add RefMod…</span>”可以把其中一个用于任何生成。不会再重新编码，文本编码器也看不到它，因此提示词中无需写 <code>&lt;Picture n&gt;</code>。它生成的 RefMod 为 Full，包含普通参考所包含的内容，同一个角色的多张图片可以叠加成一个。用 ComfyUI 的 ComfyUI-MiniMaxH3Mod 制作的文件也能加载，包括压缩过的。制作和使用方法详见<a href="refmod.html">使用 RefMod（已保存的参考）</a>。</p>
+    </section>
+
+    <section class="section section-narrow" id="lipsync" aria-labelledby="lipsync-title">
+      <h2 id="lipsync-title">匹配人声或歌曲（口型同步）</h2>
+      <p>选择一段人声或歌曲的音频文件，画面（例如嘴部动作）会据此生成以与之匹配。视频的声音就是这段音频本身。</p>
+      <ol class="steps">
+        <li><strong>选择音频。</strong>点击面板中的“<span class="ui">Match a Voice or Song (Lip Sync)…</span>”，选择一个音频文件（带声音的视频文件也可以）。</li>
+        <li><strong>设置起始位置。</strong>在“<span class="ui">s onward</span>”栏中输入从第几秒开始。从那里起，使用与视频时长等长的音频。</li>
+        <li><strong>写提示词并生成。</strong>描述谁在说话或唱歌、在哪里、以什么方式。它可以配合“<span class="ui">From text</span>”，也可以配合“<span class="ui">From images</span>”下的首帧图像（例如说话者的照片）。</li>
+      </ol>
+      <ul>
+        <li><strong>尺寸</strong>：建议 Medium 或更大。在横向 Small（448×256）下，更容易出现彩色的发光斑点。</li>
+        <li><strong>时长</strong>：如果音频比视频短，剩下的部分没有声音。起始位置超过音频结尾时无法生成。</li>
+        <li><strong>长音频</strong>：配合<a href="#continue">续写视频</a>或<a href="#chain">拼接生成</a>时，音频的起始位置会随每个片段自动前移，因此可以跟着一段很长的录音走。</li>
+        <li><strong>耗时</strong>：与不带音频生成差不多。</li>
+        <li>要停止使用，请点击“<span class="ui">Remove</span>”。</li>
+      </ul>
+      <div class="warn">
+        <p>使用他人的声音、歌曲或照片时，请注意著作权和肖像权，并取得本人同意。不要制作冒充真实人物的视频。</p>
+      </div>
+    </section>
+
+    <section class="section section-narrow" id="projects" aria-labelledby="projects-title">
+      <h2 id="projects-title">项目与批量生成</h2>
+      <p>项目是一个文件夹，把提示词和设置、参考文件的副本以及生成的视频放在一起。默认位于 <code>~/Movies/H3MacPi/&lt;name&gt;</code>。你生成的每个视频都保存在某个项目中，并附带其设置记录（.json）和 latent 文件（.h3lt，用于续写该视频以及 Open-H3 重新生成）。</p>
+      <h3>创建和打开项目</h3>
+      <ul>
+        <li>使用左上角的项目菜单（文件夹图标），或菜单栏中的项目菜单。</li>
+        <li>“<span class="ui">New Project…</span>”：为它命名并选择保存位置。当前的提示词、设置和参考文件会一并放入。</li>
+        <li><strong>未命名项目</strong>（从 v0.7.10 起）：新窗口会打开一个“Untitled Project”（除非启动时重新打开上一个项目）。在其中生成的视频和任何项目一样保留。它们的名称是“Untitled Project”、“Untitled Project 2”等，编号不会与其他未命名项目重复。</li>
+        <li>“<span class="ui">Save as Project…</span>”：为未命名项目指定名称和位置；它的文件夹会连同目前生成的所有视频一起移过去。</li>
+        <li>不含任何视频的未命名项目在关闭后会消失。含有视频的会保留，并连同创建日期列在“Recent Projects”下。执行“<span class="ui">Close Project</span>”后，窗口会以一个新建的未命名项目继续。</li>
+        <li>“<span class="ui">Open Project…</span>”和“Recent Projects”：打开已保存的项目会恢复它的提示词和设置。</li>
+      </ul>
+      <h3>用相同设置生成多个视频</h3>
+      <ol class="steps">
+        <li>用提示词输入框下方的数量按钮选择数量，例如 3（1 至 20）。</li>
+        <li>开始生成：视频会依次用不同的种子生成，并保存在当前打开的项目中（未命名项目也一样）。当“Randomness”设为“Fixed”时，只有第一个视频使用该种子；其余的使用随机种子。</li>
+      </ol>
+      <h3>查看和复用视频</h3>
+      <p>项目菜单中的“<span class="ui">Project Videos and Images…</span>”会打开列表。</p>
+      <ul>
+        <li>“<span class="ui">Show</span>”（或点击缩略图）：在预览中显示该视频，并把它的提示词和设置恢复到面板中，同时固定种子。</li>
+        <li>“<span class="ui">Restore Settings</span>”：把该视频的提示词和设置恢复到面板中并固定其种子，这样再次生成会得到相同的视频。</li>
+        <li>“<span class="ui">Use as Reference</span>”：把该视频添加为参考视频（需要 Ref2VA）。</li>
+        <li>“<span class="ui">More</span>”→“<span class="ui">Continue This Video</span>”/“<span class="ui">Join Up to Here and Export</span>”：见<a href="#continue">续写视频</a>。</li>
+        <li>“<span class="ui">More</span>”→“<span class="ui">Move to Another Project…</span>”（从 v0.7.10 起）：选择一个项目（最近的项目或某个文件夹），视频会连同其设置记录和 latent 文件一起移过去；拼接生成的视频会连它的片段文件夹一起移动。记录所使用的参考文件会被复制到那里，已存在的同名文件会加上“-2”等后缀。移动一段由其他视频拼接导出的视频时，那些源视频会留在原处。</li>
+        <li>“<span class="ui">Delete…</span>”：把视频及其设置记录移到废纸篓。</li>
+      </ul>
+      <p class="small">预览上方的“<span class="ui">Settings Used…</span>”会显示当前屏幕上视频的设置，“<span class="ui">Back to the Form</span>”则把它们放回面板。</p>
+    </section>
+
+    <section class="section section-narrow" id="speed" aria-labelledby="speed-title">
+      <h2 id="speed-title">三种速度设置</h2>
+      <p>“<span class="ui">Advanced Settings</span>”的“<span class="ui">Performance</span>”标签页中有三个影响速度的设置。它们的名字相似，但指的是不同的东西。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">设置</th><th scope="col">选项</th><th scope="col">改变什么</th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row">计算模式</th>
+              <td>Fast (int8 cache) / Resident (for plenty of memory, no cache) / Low memory (SSD streaming)</td>
+              <td>模型如何加载和计算；请根据你的 Mac 选择。“Fast (int8 cache)”需要 M5 级 GPU。Resident 适合内存充足的 Mac。</td>
+            </tr>
+            <tr>
+              <th scope="row">速度</th>
+              <td>Standard (best quality) / Fast / Fastest</td>
+              <td>跳过部分计算以加快速度。由于跳过的方式不同，即使种子相同，结果也可能变化。</td>
+            </tr>
+            <tr>
+              <th scope="row">注意力（实验性）</th>
+              <td>Standard / Fast (int8) / Sol-Attn (sparse)（默认 Standard）</td>
+              <td>这是仅在受支持的 M5 Mac 上显示的独立功能。“Fast (int8)”是以前的快速模式：对长视频帮助最大，对短视频或小尺寸视频可能不会提速。“Sol-Attn (sparse)”是更进一步实验性选项，会跳过不太重要的部分；画面越大，帮助越大。无论哪种，即使种子相同，结果也会变化。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>先用默认设置做一段小视频，如果等待时间太长，再试试速度设置。在高级设置 Basics 标签页的“Size”下，应用会根据这台 Mac 过去的生成情况，显示当前设置的大致耗时估计。</p>
+      <p class="small muted">每个高级设置都在<a href="settings.html">高级设置详解</a>中有说明，包括“Steps”、“Denoiser reuse”和“Layer count”。层数过少可能破坏音频，所以在熟悉之前请先不要改动。</p>
+    </section>
+
+    <section class="section section-narrow" id="size" aria-labelledby="size-title">
+      <h2 id="size-title">尺寸与 2 倍放大</h2>
+      <p>用提示词输入框下方的“<span class="ui">Shape</span>”和“<span class="ui">Size</span>”选择。尺寸越大，耗时越长。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">形状</th><th scope="col">Small</th><th scope="col">Medium</th><th scope="col">Large</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">方形</th><td class="num">256×256</td><td class="num">512×512</td><td class="num">768×768</td></tr>
+            <tr><th scope="row">横向</th><td class="num">448×256</td><td class="num">672×384</td><td class="num">960×544</td></tr>
+            <tr><th scope="row">纵向</th><td class="num">256×448</td><td class="num">384×672</td><td class="num">544×960</td></tr>
+          </tbody>
+          <caption>生成的尺寸（v0.5.0）。默认是方形、Medium。</caption>
+        </table>
+      </div>
+      <ul>
+        <li><strong>2 倍放大</strong>：在尺寸菜单中打开“<span class="ui">Upscale 2x</span>”，会用高质量重采样把生成的视频在每个方向上放大 2 倍。它不是绘制细节的 AI 超分辨率。放大本身耗时很少。例如：横向 Large 放大 2 倍后是 1920×1088（并非正好 1920×1080）。完成的视频也可以<a href="#upscale">事后放大</a>，包括 AI 放大。</li>
+        <li><strong>自定义尺寸</strong>：在“<span class="ui">Size</span>”菜单中选择“<span class="ui">Custom…</span>”，输入成品的宽度和高度。生成尺寸限制在 600,000 像素以内。详情请参见<a href="settings.html#size">高级设置详解中的尺寸</a>。</li>
+        <li><strong>时长</strong>：单次生成 1 至 15 秒。由于模型的工作方式，实际时长会略长一些（选择 5 秒约得到 5.2 秒）。更长的视频请用<a href="#chain">拼接生成</a>。</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="upscale" aria-labelledby="upscale-title">
+      <h2 id="upscale-title">事后放大</h2>
+      <p>完成的视频可以事后放大（从 v0.6.8 起）。它也适用于其他视频文件，不只是 H3MacPi 生成的视频。所有方法都在应用内运行，无需其他程序。<a href="upscale.html">视频放大</a>详细说明了如何选择方法并设置其模型。</p>
+      <ol class="steps">
+        <li><strong>选择视频。</strong>对于窗口中显示的视频，在菜单栏中选择“<span class="ui">Video</span>”→“<span class="ui">Enlarge the Video Shown…</span>”。项目中的视频也可以在“<span class="ui">Project Videos and Images…</span>”中通过“<span class="ui">More</span>”→“<span class="ui">Make an Enlarged Copy…</span>”选择。对于其他视频文件，请选择“<span class="ui">Video</span>”→“<span class="ui">Enlarge a Video File…</span>”。</li>
+        <li><strong>选择放大器，再选择倍数。</strong>面板会显示该放大器可用的倍数，以及每个倍数得到的大小。除了 1.5 倍、2 倍、3 倍和 4 倍，“<span class="ui">Custom</span>”还可以输入最多两位小数的倍数，并显示结果尺寸。AI 放大器还提供“<span class="ui">Same size</span>”，保持尺寸不变、重绘精细细节。Standard 和 MetalFX 的倍数上限为 8 倍，AI 放大器为 4 倍，所有放大器的每边上限均为 4096 像素。</li>
+        <li><strong>点击“<span class="ui">Enlarge</span>”。</strong>项目中的视频会在项目里得到一份新副本，文件名以倍数结尾（例如 <code>_x2</code>）；其他视频则由你选择保存位置，结束时提示信息中的“<span class="ui">Show in Finder</span>”会打开它所在的位置。运行期间，窗口顶部会显示进度，并带有“<span class="ui">Cancel</span>”。</li>
+      </ol>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">放大器</th><th scope="col">工作方式</th><th scope="col">适用场景</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Standard（高质量缩放）</th><td>与“<span class="ui">Upscale 2x</span>”相同的高质量重采样</td><td>任何内容，保持原有观感。最接近原片，闪烁最少</td></tr>
+            <tr><th scope="row">MetalFX（边缘保留）</th><td>Apple 的 MetalFX，沿边缘放大并稍微锐化</td><td>比 Standard 略锐利</td></tr>
+            <tr><th scope="row">Real-ESRGAN General（AI 放大）</th><td>在放大的同时补充细节的 AI</td><td>实拍和一般素材；由于它会绘制细节，可能出现原片没有的图案</td></tr>
+            <tr><th scope="row">Real-ESRGAN Anime（AI 放大）</th><td>让线条和纯色更清晰的 AI</td><td>动画和插画风格的视频</td></tr>
+            <tr><th scope="row">SwiftVR（AI 视频超分辨率）</th><td>一种纵观整段视频的 AI（基于 Wan2.2 的一步式修复模型），在放大的同时补回纹理和细节</td><td>当皮肤、头发或织物需要恢复质感时。它每次处理 24 帧，耗时远高于 Real-ESRGAN。其权重不随应用附带：首次使用时按“Set up model…”，下载模型卡声明以 Apache License 2.0 发布的那一版本并转换（约 20 GB；在 M5 上转换后为 4.6 GB，转换完成后可删除原始文件）</td></tr>
+            <tr><th scope="row">SwiftVR，先 4 倍修复再缩小（纹理更柔和）</th><td>同一个模型以 4 倍修复，再用 Standard 方法降到所选尺寸；大画面会分块重叠修复</td><td>面部特写，以及其他不应重绘眼睛和眉毛、结果应忠实于原片的场合。耗时约为 SwiftVR 的五倍（在 M5 上，5 秒的 544×960 以 2 倍放大约需 4 分钟）</td></tr>
+            <tr><th scope="row">SeedVR2（AI 超分辨率，细节优先；非常慢，实验性）</th><td>字节跳动 Seed 的 SeedVR2-3B（一步式扩散修复模型，Apache License 2.0）逐帧单独重绘</td><td>当睫毛、皮肤纹理等精细细节最为重要时。它可能比 SwiftVR 偏离原片更多（面部观感可能改变），且每帧需要数秒（在 M5 上，5 秒的 672×384 以 2 倍放大约需 8 分钟，从 960×544 起约需 21 分钟，占用 10–13 GB GPU 内存）。其权重不随应用附带：首次使用时按“Set up model…”，下载 8 位 MLX 导出（约 4.7 GB；无需转换）</td></tr>
+            <tr><th scope="row">SeedVR2 视频（闪烁更少；非常慢，实验性）</th><td>同一个 SeedVR2-3B 以 17 帧为窗口重绘视频（使用其时间 VAE 和 3D 窗口注意力）；窗口之间共享 5 帧交叉淡化</td><td>想要 SeedVR2 的细节、又希望头发、皮肤和毛发闪烁更少时。在我们的对比中，帧间抖动比逐帧处理低 35–45%（快速运动和动画差别不大），细节略柔和。耗时约为逐帧处理的两倍（在 M5 上，5 秒的 672×384 以 2 倍放大约需 17 分钟），占用约 13 GB GPU 内存，在 24 GB Mac 上最高支持 1920×1088（超过 1344×768 时状态以 8 位保存，1920×1088 时以 4 位保存，输出会略有变化；16 GB Mac 上不可用）。权重与逐帧版 SeedVR2 相同</td></tr>
+            <tr><th scope="row">Open-H3 重新生成（由 H3 重绘，最高 1344×768；非常慢，实验性）</th><td>片段的 latent 先由 Open-H3 的 latent 放大器拓宽，再由 H3 本身配合 NVIDIA 的 Open-H3 refiner LoRA 和 LightX2V Turbo v1.2，仅用两三步重绘。重绘强度分为 Light（σ 0.4，默认）、Medium（σ 0.7）或 Strong（σ 0.909）：越强，补充的细节越多，也越容易出现不同的画面</td><td>当图案和纹理希望以 H3 自身生成的质量重绘时。尺寸保持在 H3 的限制内（1344×768），且只有本应用生成、带有 latent 文件的视频才适用。耗时和内存相当于一次生成（在 M5 上，1344×768 的 5 秒约需 12 分钟，占用约 15 GB）。其权重不随应用附带：首次使用时按“Set up model…”，下载 NVIDIA 的合并 LoRA（约 12.5 GB）和 latent 放大器，并在这台 Mac 上单独提取 refiner 部分（MiniMax H3 Community License）</td></tr>
+          </tbody>
+          <caption>放大器（v0.7.2）。</caption>
+        </table>
+      </div>
+      <ul>
+        <li><strong>耗时</strong>：Standard 和 MetalFX 只需几秒。Real-ESRGAN 更久：在 24 GB 的 M5 上，800×544 的视频约每帧 0.08 秒（General）、0.05 秒（Anime），1620×1080 时约为 0.32 秒和 0.18 秒。大视频会分块处理，以降低内存占用（从 v0.6.9 起）。</li>
+        <li><strong>声音与记录</strong>：声音和文件中的 AI 生成信息保持原样。</li>
+        <li><strong>续写</strong>（从 v0.6.9 起）：放大后的副本可以像任何视频一样续写。续写内容按原片的尺寸生成，再用相同的倍数和放大器放大成自己的一份副本；“<span class="ui">Join and Export</span>”会拼接放大后的副本。放大副本的副本不能续写，拼接长度后的放大副本也不能续写。</li>
+        <li><strong>保存位置</strong>：视频只有在完全完成后才会替换文件，因此已存在的文件在失败或取消后仍会保留。它不能覆盖原视频本身。</li>
+        <li><strong>SwiftVR 耗时</strong>：在 24 GB 的 M5 上，把 960×544 的视频放大到 1920×1088，每 24 帧约需 8 秒，5 秒的片段约需 40 秒；“先 4 倍修复再缩小”约需五倍时间（5 秒的 544×960 以 2 倍放大约需 4 分钟）。它不能在生成、构建缓存或导入运行时运行（需要占用整个 GPU）。</li>
+        <li><strong>SeedVR2 耗时</strong>：在 24 GB 的 M5 上，把 672×384 的视频放大到 1344×768 约每帧 4 秒，5 秒的片段约需 8 分钟；960×544 到 1920×1088 约每帧 10 秒，约需 21 分钟。没有 M5 张量硬件的 Mac 会慢好几倍。“SeedVR2 视频”从 672×384 到 1344×768 约每帧 8 秒，5 秒的片段约需 17 分钟，占用约 13 GB GPU 内存。1920×768 时约每帧 13 秒，5 秒约需 26 分钟，占用约 15 GB；1920×1088 时约每帧 17 秒，约需 35 分钟，占用约 17 GB（24 GB Mac 上的上限；超过 1344×768 时状态以 8 位保存，1920×1088 时以 4 位保存）。与 SwiftVR 一样，它不能在生成、构建缓存或导入运行时运行。</li>
+        <li><strong>Open-H3 重新生成的尺寸与耗时</strong>：输出就是 H3 的画布本身（最大 1344×768）：把倍数对应的大小取整到 32 的倍数，再沿宽高比缩小到能够容纳（672×384 的 2 倍正好是 1344×768；960×544 在任何倍数下都会变成 1344×768）。耗时相当于一次生成：在 24 GB 的 M5 上，1344×768 的 5 秒约需 12 分钟，占用约 15 GB 内存。拼接生成的视频会通过拼接它的各个片段重新生成；导入的视频无法这样处理。</li>
+        <li><strong>许可协议</strong>：应用包含 Real-ESRGAN 的预训练权重（BSD-3-Clause）。SwiftVR 的权重不包含在内：应用从 Hugging Face 下载，并固定到模型卡声明以 Apache License 2.0 发布的那一版本，同时按该版本的记录校验每个文件的 SHA-256（2026-10-10 发布方将新版本改为 SwiftVR Research License，仅限研究和非商业用途；其第 14 条使此前以 Apache License 2.0 发布的版本继续适用该协议）。应用会显示许可声明和文本。SeedVR2 的权重也不包含在内：应用从固定的修订版本下载 SeedVR2-3B 的 8 位 MLX 导出（mlx-community；模型卡声明 apache-2.0），该模型由字节跳动 Seed 以 Apache License 2.0 发布，应用以同样方式用 SHA-256 校验，并保存上游的 Apache License 2.0 文本。哪些条件适用于你的使用，需要你自己判断。</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="continue" aria-labelledby="continue-title">
+      <h2 id="continue-title">续写视频</h2>
+      <p>你可以在已完成的视频之后再接一段。原片最后约 0.9 秒的画面和声音会延续下来，因此新片段从原片结束的地方开始。</p>
+      <ol class="steps">
+        <li><strong>选择视频。</strong>预览中有视频时，点击面板中的“<span class="ui">Continue</span>”。从列表中，可在“<span class="ui">Project Videos and Images…</span>”里选择“<span class="ui">More</span>”→“<span class="ui">Continue This Video</span>”。</li>
+        <li><strong>修改提示词并生成。</strong>原片的提示词和设置会回到面板中，原片显示在“<span class="ui">Continues</span>”下。把提示词改写为接下来发生的事，然后生成。</li>
+        <li><strong>拼接。</strong>显示续写片段时，面板中的“<span class="ui">Join and Export</span>”会把从最初的原片直到该片段的所有内容拼成一段视频，保存在项目中。列表中的“<span class="ui">More</span>”→“<span class="ui">Join Up to Here and Export</span>”效果相同。你可以对续写片段再续写，最后把它们全部拼接起来。</li>
+      </ol>
+      <ul>
+        <li><strong>条件</strong>：续写不能使用首帧或尾帧，但可以使用参考图像，这样人物的样子能保持一致。它以与原片相同的尺寸生成。</li>
+        <li><strong>其他地方制作的视频</strong>（从 v0.6.6 起）：菜单栏中的“<span class="ui">Project</span>”→“<span class="ui">Continue a Video File…</span>”可以续写不是 H3MacPi 制作的视频（来自其他工具，或你自己拍摄的）。在“<span class="ui">Bring In a Video</span>”中，显示视频的最后一帧时，选择<span class="ui">要生成的尺寸</span>以及<span class="ui">延续多少</span>（约 0.9、1.6 或 2.3 秒）；对于其他宽高比的视频，可以拖动画面来选择保留的部分。“<span class="ui">Import</span>”会把它转换为 24 fps 存入项目，随时可以续写。延续得越多，导入和生成就越久。</li>
+        <li><strong>种子</strong>：续写片段的种子不固定，每次都会变化。</li>
+        <li><strong>较早的视频</strong>：v0.5.0 之前制作的视频没有所需的数据，无法续写。从 v0.5.0 起，每个视频旁边都会保存一个小数据文件（<code>.h3lt</code>，5 秒横向 Medium 的约 3.6 MB）。</li>
+        <li><strong>耗时</strong>：续写比新生成一个片段大约多 20%（在 24 GB 的 M5 上，5 秒横向 Medium：446 秒对 364 秒）。</li>
+      </ul>
+      <p>要一次做出指定长度的长视频，下面的<a href="#chain">拼接生成</a>更方便。</p>
+    </section>
+
+    <section class="section section-narrow" id="chain" aria-labelledby="chain-title">
+      <h2 id="chain-title">制作更长的视频（拼接生成）</h2>
+      <p>一次生成最多产生 15 秒。更长的视频来自拼接生成：短视频依次生成，每一段都接着上一段，并在重叠处拼接成一段。</p>
+      <ol class="steps">
+        <li><strong>项目。</strong>片段和拼接后的视频都保存在当前打开的项目中（新窗口的未命名项目也一样）。</li>
+        <li><strong>选择长度。</strong>在提示词下方的长度菜单中，从“<span class="ui">Joined Generation</span>”部分选择“<span class="ui">15 s Joined</span>”或“<span class="ui">Custom Clips…</span>”。15 s Joined 是三个约 7 秒的片段。在 Custom Clips 中，打开的编辑器可以设置每个片段的长度（3 至 15 秒）以及其中发生的事，“<span class="ui">Add a Clip</span>”会在下方添加下一个片段。面板下方的摘要会显示片段数量，例如“3 clips joined (15.1 s in all)”。</li>
+        <li><strong>写共同的指令。</strong>提示词框中的内容会用于每个片段（人物、衣着、风格）；每个片段再各自追加自己的指令。从上一段的结尾开始，描述动作、这一段如何结束以及镜头怎么运动，能推动故事发展。</li>
+        <li><strong>生成。</strong>从第二个片段起，每一段都会延续上一段最后约 0.9 秒的画面和声音。运行期间，预览区会显示正在生成第几段（共几段），以及整轮运行的已用时间、剩余时间和完成时间。</li>
+        <li><strong>完成。</strong>片段会在重叠处平滑拼接成一段视频，显示在预览中。在“<span class="ui">Project Videos and Images…</span>”中，它是一行“Joined video (5 clips, 30.7 s)”，其片段分组显示在它下面。</li>
+      </ol>
+      <ul>
+        <li><strong>片段长度</strong>：“<span class="ui">Advanced Settings</span>”中的“<span class="ui">Clip length for joined generation</span>”约为 7 秒（标准）或约 5 秒。片段越长，接缝越少。</li>
+        <li><strong>做得更长</strong>：显示拼接后的视频时，面板中的“<span class="ui">Continue</span>”会再生成一个片段。然后“<span class="ui">Join and Export</span>”会把整轮内容重新拼成一段。</li>
+        <li><strong>中途停止</strong>：当完成了两个或更多片段时，这些片段会被拼接起来。</li>
+        <li><strong>再生成同样的视频</strong>：当“<span class="ui">Randomness</span>”设为“<span class="ui">Fixed</span>”时，相同的设置会得到相同的一轮结果（后面的片段使用之后的种子）。</li>
+        <li><strong>图像</strong>：参考图像会用于每个片段，因此人物离开画面后再回来时样子保持一致。在 Custom Clips 中，从第二个片段起，关闭“<span class="ui">Use the same reference images</span>”可以让该片段使用自己的参考图像，或使用首帧和/或尾帧。带有首帧的片段不延续上一段：它从那张图像开始，并以硬切方式拼接。只有尾帧时，它仍然延续，并被引导着以那张图像结束。面板中的首帧和尾帧只用于第一个片段。</li>
+        <li><strong>口型同步</strong>：音频的位置会随每个片段自动前移。在 Custom Clips 中，每个片段都可以选择“<span class="ui">Carry on from the clip before</span>”、“<span class="ui">Change to another audio file</span>”或“<span class="ui">No lip sync</span>”。</li>
+        <li><strong>保存到文件</strong>：Custom Clips 编辑器中的“<span class="ui">Save…</span>”和“<span class="ui">Open…</span>”用于写入和读取 JSON 文件。</li>
+        <li><strong>删除</strong>：删除拼接后的视频时，它的片段也会被移到废纸篓。</li>
+      </ul>
+      <div class="note">
+        <p><strong>需要一些时间。</strong>在配备 24 GB 内存的 M5 Mac 上，横向 Medium（672×384）时，成品视频每 1 秒约需 105 秒（30 秒约需 50 分钟，90 秒约需 2.5 小时）。高级设置中的“Estimate on this Mac”会显示当前设置大致需要多久。先从“15 s Joined”或较小尺寸开始。</p>
+      </div>
+    </section>
+
+    <section class="section section-narrow" id="prompts" aria-labelledby="prompts-title">
+      <h2 id="prompts-title">撰写提示词</h2>
+      <p>用简短的句子说明画面里有什么、如何运动、镜头以及声音，通常效果较好。</p>
+      <ul>
+        <li><strong>有什么</strong>：木地板上的一只小橘猫</li>
+        <li><strong>如何运动</strong>：玩着毛线球，动作轻柔</li>
+        <li><strong>镜头</strong>：固定机位 / 缓慢推近的镜头</li>
+        <li><strong>声音</strong>：轻柔的室内环境声，没有人声，没有音乐</li>
+      </ul>
+      <p>你也可以在提示词中描述声音。如果不想要人声或音乐，请明确说明，例如“no speech”和“no music”。</p>
+      <p class="small">模型提供方的<a href="https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/docs/VIDEO_PROMPT_WRITING_GUIDE_base_en.md">提示词撰写指南</a>也很有用。本站的示例均为英文。使用标准文本编码器时，英语以外的行文可能不能很好地被遵循；中文提示可以使用轻量文本编码器“Qwen3.5-9B”（<a href="settings.html#text-encoder">文本编码器</a>）。</p>
+    </section>
+
+    <section class="section section-narrow" id="lora" aria-labelledby="lora-title">
+      <h2 id="lora-title">使用附加模型（LoRA，可选）</h2>
+      <p>LoRA 是叠加在 MiniMax H3 之上的小型额外权重文件。有可以用少得多的步数生成视频的“Turbo”LoRA，也有针对特定观感或运动训练的 LoRA。<strong>用 H3MacPi 生成视频不需要任何 LoRA。</strong>熟悉基本操作之后再尝试。</p>
+
+      <h3>获取 LoRA 文件</h3>
+      <p>H3MacPi 不下载 LoRA，请自行获取为 MiniMax H3 制作的 <code>.safetensors</code> 文件。用于其他视频模型的 LoRA 无法使用。</p>
+      <p>想加快生成，可以使用 lightx2v 的 <a href="https://huggingface.co/lightx2v/Minimax-h3-Turbo">Minimax-h3-Turbo</a>（Hugging Face）。文件名说明了每个文件的用途：</p>
+      <ul>
+        <li>名称中含 <code>fl2v</code>：用于“<span class="ui">From text</span>”和“<span class="ui">First/last image</span>”</li>
+        <li>名称中含 <code>ref2v</code>：用于“<span class="ui">Reference images, videos and audio</span>”</li>
+        <li><code>4step</code> / <code>8step</code>：使用该 LoRA 生成时的步数</li>
+      </ul>
+      <p class="small muted">应用无法预先判断某个文件是为哪种模式制作的。请打开与你所用模式相符的文件。</p>
+
+      <h3>登记和使用</h3>
+      <figure class="shot">
+        <img src="../assets/images/app-lora-en.jpg" width="1128" height="928" loading="lazy" alt="模型管理器的 LoRA 标签页。已登记两个 LoRA：一个 Turbo LoRA 和 DMAD，每个都有复选框、文件名、所在位置、“diffusers · 50/50 blocks+refiner · rank 128”这一行，以及 Strength 和 Steps 输入栏。每个下方都有一个 Step rule 菜单（Turbo 为“Auto (Euler)”，DMAD 为“Auto (re-noise)”）和一个 Audio shift 输入栏。Turbo 下方记录着它的来源和许可协议。顶部是 H3 models、Image model、LoRA、RefMod 和 Upscaling models 标签页；右下角是 Open Folder 和 Add… 按钮。">
+        <figcaption>模型管理器的“LoRA”标签页（真实的 v0.13.0 画面），已登记 lightx2v 的 Turbo LoRA 和 DMAD。每个文件都会显示其格式、覆盖的模块数和 rank，并有各自的 Strength 和 Steps，下方是 Step rule 和 Audio shift。</figcaption>
+      </figure>
+      <ol class="steps">
+        <li>
+          <strong>打开工具栏中的“<span class="ui">Model Manager</span>”，选择“<span class="ui">LoRA</span>”标签页。</strong>
+        </li>
+        <li>
+          <strong>点击“<span class="ui">Add…</span>”，选择 <code>.safetensors</code> 文件。</strong>如果可以加载，会显示其格式、覆盖的模块数和 rank。如果无法用于 MiniMax H3，则显示原因。
+        </li>
+        <li>
+          <strong>打开 LoRA。</strong>使用模型管理器中的复选框，或在“<span class="ui">Advanced Settings</span>”的“<span class="ui">Add-on models (LoRA)</span>”下打开它。“<span class="ui">Strength</span>”会乘以其效果；留空表示 1。
+        </li>
+        <li>
+          <strong>照常生成。</strong>已打开的 LoRA 会用于每次生成，直到你把它关闭。
+        </li>
+      </ol>
+
+      <h3>Turbo LoRA 与步数</h3>
+      <p>Turbo LoRA 是按固定的步数（4 或 8）训练的。如果文件名中包含类似 <code>4step</code> 的内容，应用会读取这个数字，并在你打开该 LoRA 时把“<span class="ui">Steps</span>”设为它。关闭时，步数会恢复原样，除非你自己改动过。</p>
+      <ul>
+        <li>使用 4 步 LoRA 时，从默认的 20 步改为 4 步会大大加快生成。结果看起来会与不使用该 LoRA 生成时不同。</li>
+        <li>在非训练步数下，质量会下降。如果手动更改步数，高级设置中的提示会变红。</li>
+        <li>如果无法从文件名读出步数，请在模型管理器的“<span class="ui">Steps</span>”栏中输入。普通 LoRA 请留空。</li>
+        <li>只打开一个 Turbo LoRA。叠加多个会使效果过强。</li>
+      </ul>
+
+      <h3 id="lora-pi-h3">pi-H3（2 步或 4 步）</h3>
+      <p><a href="https://huggingface.co/Lakonik/pi-H3">pi-H3</a> 是一种附加模型，可让 MiniMax H3 用 2 步或 4 步生成。它的登记和使用方法与 LoRA 相同（从 v0.12.0 起）。它有两种。详情、对比和问题排查见 <a href="pi-h3.html">pi-H3 页面</a>。</p>
+      <ul>
+        <li><strong>带 pixel head</strong>：<code>pi_h3_4step_dwd_adapter_int8_convrot.safetensors</code> 和 <code>pi_h3_2step_dwd_adapter_int8_convrot.safetensors</code>（各 2.2 GB）。附加模型内部的“pixel head”代替视频 VAE 生成画面，因此把结果转成视频更快。</li>
+        <li><strong>不带 pixel head</strong>：<code>pi_h3_4step_adapter</code> 和 <code>pi_h3_2step_adapter</code> 文件夹中的 <code>diffusion_pytorch_model.safetensors</code>（各 0.5 GB）。由视频 VAE 解码视频。模型管理器会以其文件夹名列出该文件。</li>
+      </ul>
+      <div class="table-wrap">
+        <table>
+          <caption>生成 512×512、3 秒所需的时间（M5 配 24 GB，int8 缓存，在应用中各运行一次；标准 20 步耗时 206 秒）</caption>
+          <thead><tr><th scope="col">附加模型</th><th scope="col">4 步</th><th scope="col">2 步</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">带 pixel head</th><td class="num">68 秒</td><td class="num">37 秒</td></tr>
+            <tr><th scope="row">不带 pixel head</th><td class="num">100 秒</td><td class="num">71 秒</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>打开它会把步数设为该附加模型对应的数字（4 或 2）。若步数为其他值，应用会在开始前说明原因，并且不进行生成。</li>
+        <li>它打开期间，不使用“<span class="ui">Speed</span>”和“<span class="ui">Denoiser reuse</span>”：每一步都会完整计算。它们的设置会保留，关闭后再次使用。</li>
+        <li>它要求 MiniMax H3 模型的 AdaLN 为“curve”（剪枝）形式。已用从 GGUF 导入的模型验证过（<a href="gguf.html">使用 GGUF 模型</a>）。如果模型不适用，生成开始时会显示错误。</li>
+        <li>它可以与“<span class="ui">First/last image</span>”、“<span class="ui">Reference images, videos and audio</span>”和“<span class="ui">Continue This Video</span>”组合使用。已用 int8 缓存和 SSD streaming 验证过。</li>
+        <li>带 pixel head 时，2 步的细节比 4 步更柔和。</li>
+        <li>只打开一个。</li>
+      </ul>
+
+      <h3 id="lora-sampling">Step rule 与 audio shift</h3>
+      <p>一些少步数 LoRA 是用特定的步进方式训练的。在模型管理器中，每个 LoRA 都有两个相关设置。通常保持“Auto”和留空即可。</p>
+      <ul>
+        <li><strong><span class="ui">Step rule</span></strong>：“<span class="ui">Auto</span>”、“<span class="ui">Euler</span>”或“<span class="ui">re-noise (LCM-style)</span>”。
+          <ul>
+            <li>Euler 是 H3MacPi 的标准规则。lightx2v 的 Turbo LoRA 就是按它训练的。</li>
+            <li>re-noise 与 ComfyUI 的“lcm”采样器规则相同，LCM 和 DMD 风格的 LoRA 通常推荐使用。使用 re-noise 时，去噪复用按 1 运行。</li>
+            <li>Auto 使用 LoRA 文件元数据中写明的规则，没有则使用 Euler。不会使用文件名。从文件中读取到的规则会显示在括号中。</li>
+          </ul>
+        </li>
+        <li><strong><span class="ui">Audio shift</span></strong>：设置音频噪声的降低方式。留空则使用文件元数据中的值（或默认值 3）。</li>
+      </ul>
+      <p>例如，4 步的 <a href="https://github.com/Yzmblog/DMAD">DMAD</a> LoRA 在其元数据中写明“re-noise”和“audio shift 2”，因此“Auto”会按它训练时的方式运行。对于文件中没有说明的 LoRA，请按其发布者的说明设置。用与训练时不同的规则运行，LoRA 可能会显得模糊或出现重影。</p>
+      <p>如果有任何一个已打开的 LoRA 使用 re-noise，生成就会使用它。所用的规则和 audio shift 会显示在“<span class="ui">Settings Used…</span>”中，并保存在视频的记录里。</p>
+
+      <h3>须知</h3>
+      <ul>
+        <li>最多可以叠加 8 个 LoRA。它们的效果会累加。</li>
+        <li>LoRA 可用于全部三种计算模式。每一步都会因 LoRA 而稍微久一点。</li>
+        <li>已打开的 LoRA 及其强度会记录在视频的设置和项目中。如果你打开的项目所用的 LoRA 没有登记在模型管理器中，应用会提示无法使用。</li>
+        <li>模型管理器中的“<span class="ui">Delete</span>”只是把 LoRA 从列表中移除；文件仍然保留。</li>
+      </ul>
+      <p class="small">支持的格式：diffusers / PEFT、ComfyUI 和 kohya（BF16 / F16 / F32）。并非每个 LoRA 都能用。详情请参见 README 中的 <a href="https://github.com/qg-hs/H3MacPi#lora">LoRA</a>。</p>
+      <div class="warn">
+        <p>每个 LoRA 都附带其发布方的条款。请连同 MiniMax H3 的许可协议一起确认（见<a href="faq.html#license">许可协议与条款</a>）。</p>
+      </div>
+    </section>
+
+    <section class="section section-narrow" id="advanced" aria-labelledby="advanced-title">
+      <h2 id="advanced-title">面向高级用户</h2>
+      <details>
+        <summary>本地 API</summary>
+        <p>H3MacPi 提供了用于从脚本驱动生成的 HTTP API。它默认关闭：请在通用设置的 <span class="ui">API</span> 标签页中打开“<span class="ui">Use the API</span>”（起初只有这台 Mac 能访问）。请参见开发者文档中的 <a href="https://github.com/qg-hs/H3MacPi/blob/main/docs/API.md#api">API</a>。</p>
+      </details>
+      <details>
+        <summary>从源代码构建</summary>
+        <p>使用应用时并不需要。开发者说明见开发者文档中的<a href="https://github.com/qg-hs/H3MacPi/blob/main/docs/BUILD.md#building-from-source">从源代码构建</a>。</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/issues">报告问题（Issues）</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/blob/main/README.md">README</a></li>
+        <li><a href="faq.html#license">许可协议</a></li>
+        <li><a href="../en/" hreflang="en" lang="en">English</a></li><li><a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
+      </ul>
+      <p>H3MacPi by qg-hs</p>
+      <p class="small muted">H3MacPi 是一款基于 Salvatore Sanfilippo（antirez）的 <a href="https://github.com/antirez/h3.c">h3.c</a>（MIT 许可协议）开发的 macOS 应用。视频使用 <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a> 生成，这是 MiniMax 的视频生成模型，遵循其自己的许可协议 MiniMax H3 Community License。</p>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-Hans" data-alt-href="../image.html">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>制作和编辑静态图像 — H3MacPi</title>
+  <meta name="description" content="从 v0.10.0 起，H3MacPi 中的静态图像：用提示词生成图片，用参考图像和指令修改图片，并把一张图片变成视频的第一帧。两个图像模型（MiniMax H3 Image 和 P-H3-Image）、耗时与许可。">
+  <link rel="canonical" href="https://qg-hs.github.io/H3MacPi/en/image.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/">
+  <link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/">
+  <link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="zh_HK">
+  <meta property="og:site_name" content="H3MacPi">
+  <meta property="og:title" content="制作和编辑静态图像 — H3MacPi">
+  <meta property="og:description" content="用提示词画出一张图片，用指令修改它，再让它动起来。都在你的 Mac 上完成。">
+  <meta property="og:url" content="https://qg-hs.github.io/H3MacPi/zh-Hans/image.html">
+  <meta property="og:image" content="https://qg-hs.github.io/H3MacPi/assets/images/og-image-en.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3MacPi</a>
+      <nav class="site-nav" aria-label="站点">
+        <ul>
+          <li><a href="./#examples">示例</a></li>
+          <li><a href="./#requirements">系统要求</a></li>
+          <li><a href="getting-started.html">入门</a></li>
+          <li><a href="guide.html">指南</a></li>
+          <li><a href="image.html" aria-current="page">图像</a></li>
+          <li><a href="gguf.html">GGUF</a></li>
+          <li><a href="faq.html">故障排查</a></li>
+          <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+          <li class="lang-switch"><a href="../en/" hreflang="en" lang="en">English</a> <a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <h1>制作和编辑静态图像</h1>
+      <p class="lead">从 v0.10.0 起，H3MacPi 可以在与视频相同的窗口中制作静态图像。用提示词画出一张图片，用指令修改自己的图片，再把结果用作视频的第一帧。这一切都在你的 Mac 上完成。</p>
+      <nav class="toc" aria-label="本页内容">
+        <p>本页内容</p>
+        <ol>
+          <li><a href="#examples">示例</a></li>
+          <li><a href="#models">两个图像模型</a></li>
+          <li><a href="#setup">安装模型</a></li>
+          <li><a href="#make">制作图像</a></li>
+          <li><a href="#edit">编辑图像</a></li>
+          <li><a href="#video">从图片到视频</a></li>
+          <li><a href="#time">耗时</a></li>
+          <li><a href="#license">许可</a></li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="section" id="examples" aria-labelledby="examples-title">
+      <h2 id="examples-title">示例</h2>
+      <p><strong>本页所有图片均为 AI 生成</strong>（由 H3MacPi 的图像生成功能使用 P-H3-Image 生成；Powered by MiniMax H3）。为便于网页展示，已缩小并转为 JPEG。</p>
+      <div class="examples">
+        <figure class="example">
+          <div class="media media-still">
+            <img src="../assets/image/teapot.jpg" width="1024" height="1024" loading="lazy" alt="蓝色木桌上放着一只黄色珐琅茶壶和一个白色杯子，茶壶旁斜靠着一块手写的小牌子，上面写着 OPEN。">
+          </div>
+          <figcaption>
+            <p class="spec">来自文本 · 1024×1024</p>
+            <p class="small muted">8 步，种子 1。耗时 35 秒（M5，24 GB）。</p>
+            <p class="prompt">A yellow enamel teapot and a white cup on a blue wooden table, with a small handwritten sign that reads "OPEN" leaning against the teapot.</p>
+          </figcaption>
+        </figure>
+        <figure class="example">
+          <div class="media media-still">
+            <img src="../assets/image/teapot-edit.jpg" width="1024" height="1024" loading="lazy" alt="编辑后的左图：白色杯子变成了一只绿色的小陶瓷鸟；茶壶、牌子和桌子都没有变化。">
+          </div>
+          <figcaption>
+            <p class="spec">编辑，以左图为参考 · 1024×1024</p>
+            <p class="small muted">8 步，种子 5。耗时 2 分 17 秒（M5，24 GB）。</p>
+            <p class="prompt">Edit &lt;Picture 1&gt;. Replace the white cup with a small green ceramic bird. Keep the teapot, the sign and the table.</p>
+          </figcaption>
+        </figure>
+        <figure class="example">
+          <div class="media media-still">
+            <img src="../assets/image/fisherman.jpg" width="960" height="1292" loading="lazy" alt="黎明时分港口上一位老年渔夫的侧脸特写，他戴着藏青色针织帽，低角度的阳光从左侧照来，显出深深的皱纹、日晒斑和胡茬。">
+          </div>
+          <figcaption>
+            <p class="spec">来自文本 · Extra Large（2496×3360，约 8 百万像素）</p>
+            <p class="small muted">8 步，种子 7。耗时 3 分 58 秒（M5，24 GB）。</p>
+            <p class="prompt">A close-up portrait photograph by an experienced documentary photographer of an elderly Japanese fisherman on a harbor at dawn, his weathered face filling the frame, deep wrinkles, sun spots and stubble on his cheeks, a faded navy knit cap, soft side light from the low sun on the left, shallow depth of field.</p>
+          </figcaption>
+        </figure>
+      </div>
+      <figure class="example detail-figure">
+        <div class="media media-still">
+          <img src="../assets/image/fisherman-crop.jpg" width="800" height="800" loading="lazy" alt="渔夫图片中眼睛和脸颊周围的一部分，未经缩小裁出：皱纹、毛孔、斑点和睫毛都清晰细腻。">
+        </div>
+        <figcaption>
+          <p class="spec">Extra Large 图片的一部分（原尺寸 800×800）</p>
+          <p class="small muted">P-H3-Image 在 8 百万像素时表现最佳。不缩小观看时，皮肤的细节一直画到很精细的程度。</p>
+        </figcaption>
+      </figure>
+      <p class="small muted">开发期间用命令行运行与 v0.10.0 相同的处理生成。相同的提示词和种子在另一台 Mac 上或使用其他设置时，可能得到不同的结果。</p>
+    </section>
+
+    <section class="section section-narrow" id="models" aria-labelledby="models-title">
+      <h2 id="models-title">两个图像模型</h2>
+      <p>静态图像使用与视频模型分开的图像模型。有两个可选；可以都安装，并用面板中的模型菜单切换。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col"></th><th scope="col">MiniMax H3 Image</th><th scope="col">P-H3-Image</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">开发方</th><td>MiniMax</td><td>Pruna AI（基于 MiniMax H3 构建的图像模型）</td></tr>
+            <tr><th scope="row">下载</th><td>约 22 GB。请先安装视频模型：它使用视频模型的文本编码器。从 v0.13.0 起，还可以选择<a href="settings.html#text-encoder">轻量文本编码器</a>（位于图像模型菜单的“<span class="ui">Text encoder</span>”下），因此即使视频模型没有 Qwen3-VL-32B，也能生成图像。</td><td>约 29 GB（无需视频模型）。已安装视频模型时约 10 GB：随附的 LoRA 会应用到视频模型的 DiT 上（生成耗时约为两倍）。</td></tr>
+            <tr><th scope="row">步数</th><td>6</td><td>8</td></tr>
+            <tr><th scope="row">优势</th><td>速度，以及带多个参考的编辑</td><td>照片质感。在 8 百万像素（“<span class="ui">Extra Large</span>”尺寸）时最佳</td></tr>
+            <tr><th scope="row">编辑时可用的参考数</th><td>最多 16 个（方形图片为 15 个）</td><td>最多 8 个</td></tr>
+            <tr><th scope="row">许可</th><td>MiniMax-H3-Image Community License Agreement（与视频模型的分开）</td><td>MiniMax H3 Community License Agreement（与视频模型相同）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>相同提示词生成的图片并排对比见<a href="image-compare.html">比较静态图像</a>，其中也介绍了放大图片的各种方法。</p>
+    </section>
+
+    <section class="section section-narrow" id="setup" aria-labelledby="setup-title">
+      <h2 id="setup-title">安装模型</h2>
+      <ol class="steps">
+        <li><strong>用面板左上角的开关选择“<span class="ui">Image</span>”。</strong> 视频一侧和图像一侧各自保留自己的提示词和设置。</li>
+        <li><strong>从模型菜单选择要安装的模型。</strong> 共有三项：“<span class="ui">Download Image Model (MiniMax H3 Image)…</span>”、“<span class="ui">Download Image Model (P-H3-Image)…</span>”和“<span class="ui">Download Image Model (P-H3-Image, Using the Video Model)…</span>”。</li>
+        <li><strong>阅读显示的许可摘要并开始下载。</strong> 如果中断，下次开始时会从断点继续。完成后，每个文件都会与固定版本核对，然后才注册模型。</li>
+      </ol>
+      <p class="small">在“<span class="ui">Model Manager</span>”中，也可以从图像模型处开始同样的下载。</p>
+      <p class="small">下载面板中“<span class="ui">Location</span>”旁的“<span class="ui">Change…</span>”可以选择模型的存放文件夹，例如另一块磁盘（从 v0.10.1 起）。请在下载前选择。</p>
+      <p class="small">MiniMax H3 Image 存放在视频模型以外的磁盘时不会复制文本编码器：它会就地读取视频模型文件夹中的那一个（从 v0.10.2 起）。如果 v0.10.1 制作了副本，请在“<span class="ui">Model Manager</span>”中该图像模型的“<span class="ui">Manage…</span>”下使用“<span class="ui">Share the Video Model's…</span>”，它会比较两者然后删除副本，可释放 18 至 27 GB。</p>
+    </section>
+
+    <section class="section section-narrow" id="make" aria-labelledby="make-title">
+      <h2 id="make-title">制作图像</h2>
+      <ol class="steps">
+        <li><strong>写提示词。</strong> 使用 P-H3-Image 时，在第一句说明这是什么照片或图片，并具体描述场景。</li>
+        <li><strong>选择形状、尺寸和数量。</strong> 形状有方形、横向和纵向。尺寸有“<span class="ui">Standard</span>”（1024×1024 或 1344×768）、“<span class="ui">Large</span>”（两倍）、“<span class="ui">Extra Large</span>”（约 8 百万像素，2912×2912 或 3808×2176）和“<span class="ui">For video</span>”（视频的尺寸）。数量为 1 至 20。</li>
+        <li><strong>按生成按钮。</strong></li>
+      </ol>
+      <ul>
+        <li><strong>种子</strong>：面板顶部的种子控件可选择每次使用新种子，或使用固定种子。使用固定种子时，相同设置会得到相同的图片。生成多张时，只有第一张使用该种子。</li>
+        <li><strong>图片的存放位置</strong>：保存在项目的 <code>images</code> 文件夹中，为 PNG，并附有设置记录（.json）和 latent 文件。PNG 带有说明它由 AI 生成的元数据。它们会连同视频一起列在“<span class="ui">Project Videos and Images…</span>”下。</li>
+        <li><strong>导入</strong>：“<span class="ui">Import</span>”可将你自己的图像文件作为项目图片（保存为 PNG）。</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="edit" aria-labelledby="edit-title">
+      <h2 id="edit-title">编辑图像</h2>
+      <p>给出参考图片，并在提示词中说明如何修改，就会得到修改后的图片。编辑由同一个图像模型完成，因此无需额外下载。</p>
+      <ol class="steps">
+        <li><strong>选择要编辑的图片。</strong> 在预览或列表中某张图片上按“<span class="ui">Edit This Image</span>”。若要用你自己的文件，请使用面板顶部的“<span class="ui">Add Reference Images…</span>”。</li>
+        <li><strong>写明要改什么、要保留什么。</strong> 用编号指代参考，例如 <code>&lt;Picture 1&gt;</code>（按参考下方的 <code>&lt;Picture 1&gt;</code> 会将其插入提示词）。<br>示例：<code>Edit &lt;Picture 1&gt;. Replace the white cup with a small green ceramic bird. Keep the teapot, the sign and the table.</code></li>
+        <li><strong>按生成按钮。</strong></li>
+      </ol>
+      <ul>
+        <li><strong>多个参考</strong>：可以排列多个参考；编号按顺序排列，可右键更改。示例：<code>Edit &lt;Picture 1&gt;. Replace the cup with the bird from &lt;Picture 2&gt;.</code> 参考越多，耗时和内存占用越大；其下方会显示所需内存的估计值。</li>
+        <li><strong>尺寸</strong>：添加第一个参考时，尺寸会被设为该图片的形状。之后可以更改。使用 P-H3-Image 时，尺寸会设在 4 至 8 百万像素之间，这是该模型编辑效果最好的区间。</li>
+        <li><strong>写明要保留什么</strong>：使用 P-H3-Image 时，<code>Edit &lt;Picture 1&gt;.</code> 会自动放在你的指令前面。请描述你想要的最终效果以及必须保持不变的内容（面孔、姿态、背景、光线）；否则它倾向于重绘整张图片。</li>
+        <li><strong>记录</strong>：编辑后图片的记录会列出它来自哪些图片。参考文件会被复制到项目的 <code>references</code> 文件夹。</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="video" aria-labelledby="video-title">
+      <h2 id="video-title">从图片到视频</h2>
+      <p>在图片上按“<span class="ui">Make a Video from This Image</span>”可建立一个以它为起点的视频（如果视频提示词为空，图片的提示词也会一并填入）。在“<span class="ui">More</span>”下，它还可以成为最后一帧或参考。先把开场镜头确定成一张静态图，再让它动起来，而不是反复生成视频的开头。</p>
+      <p class="small">制作视频的方法见指南中的<a href="guide.html#images">用图像制作视频</a>。</p>
+    </section>
+
+    <section class="section section-narrow" id="time" aria-labelledby="time-title">
+      <h2 id="time-title">耗时</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">项目</th><th scope="col">MiniMax H3 Image</th><th scope="col">P-H3-Image</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1024×1024</th><td class="num">约 35 秒</td><td class="num">约 35 秒</td></tr>
+            <tr><th scope="row">2048×2048</th><td class="num">约 1 分 40 秒</td><td class="num">约 1 分 50 秒</td></tr>
+            <tr><th scope="row">2912×2912（Extra Large）</th><td class="num">—</td><td class="num">约 4 分钟</td></tr>
+            <tr><th scope="row">编辑：一个参考，输出 1024×1024</th><td class="num">约 1 分 20 秒</td><td class="num">约 2 分 20 秒</td></tr>
+            <tr><th scope="row">编辑：一个参考，输出 2048×2048</th><td class="num">约 2 分 40 秒</td><td class="num">约 5 分钟</td></tr>
+          </tbody>
+          <caption>在 M5（24 GB）上每张图片的大致耗时（— 表示未测量）。通过视频模型的 DiT 和 LoRA（约 10 GB）使用 P-H3-Image 时，耗时约为两倍。</caption>
+        </table>
+      </div>
+    </section>
+
+    <section class="section section-narrow" id="license" aria-labelledby="license-title">
+      <h2 id="license-title">许可</h2>
+      <ul>
+        <li><strong>MiniMax H3 Image</strong>：遵循 <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3-Image/blob/5f90473023975e6271b0ed1dd84c4e88e4bbc6d3/LICENSE">MiniMax-H3-Image Community License Agreement</a>，该协议与视频模型的分开。在欧盟、英国、韩国和美国，不得使用该模型，也不得使用由它生成的图片。</li>
+        <li><strong>P-H3-Image</strong>：与视频模型遵循相同的 <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE">MiniMax H3 Community License Agreement</a>。使用它的产品和服务会显示“Powered by MiniMax H3”。</li>
+        <li>对于两者，应用都会在下载前显示要点及完整文本的链接。发布生成的图片时，请说明它们由 AI 生成（PNG 元数据始终会记录这一点）。视频模型的许可摘要在<a href="faq.html#license">许可与条款</a>中。</li>
+      </ul>
+      <p class="small muted">详情请见 GitHub 上的 <a href="https://github.com/qg-hs/H3MacPi/blob/main/docs/GUIDE.md">GUIDE.md</a> 和 <a href="https://github.com/qg-hs/H3MacPi/blob/main/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/issues">报告问题（Issues）</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/blob/main/README.md">README</a></li>
+        <li><a href="faq.html#license">许可</a></li>
+        <li><a href="../en/" hreflang="en" lang="en">English</a></li><li><a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
+      </ul>
+      <p>H3MacPi by qg-hs</p>
+      <p class="small muted">H3MacPi 是一个 macOS 应用，基于 Salvatore Sanfilippo（antirez）的 <a href="https://github.com/antirez/h3.c">h3.c</a>（MIT License）。视频使用 <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a> 生成，这是 MiniMax 的视频生成模型，遵循其自身的许可协议 MiniMax H3 Community License。</p>
+    </div>
+  </footer>
+</body>
+</html>

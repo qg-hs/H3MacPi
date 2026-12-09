@@ -275,7 +275,7 @@ int ccv_dense_attention_bf16(h3_gpu *gpu, h3_gpu_tensor *output,
 
 /* Experimental: ccv's int8 Sol attention (NAInt8SolAttentionKernel) on the
  * FP16 row-major bridge. B64 key blocks, Q64 query groups, local radius 1
- * (the configuration measured in tools/ccv_eval and plans/PI_H3_PLAN.ja.md);
+ * (the configuration measured in tools/ccv_eval and plans/PI_H3_PLAN.md);
  * rows [0, exact_rows) are outside the approximation interval, so text,
  * conditions and audio stay exact as queries and as keys. */
 int ccv_sol_attention_bf16(h3_gpu *gpu, h3_gpu_tensor *output,

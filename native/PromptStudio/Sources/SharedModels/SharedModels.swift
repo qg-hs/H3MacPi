@@ -1,9 +1,9 @@
 import CryptoKit
 import Foundation
 
-/// A model the helper can write with, as H3cApp's light text encoders keep
-/// it (plans/PROMPT_PLAN.ja.md 9.6): the publisher's files at a pinned
-/// revision, in a folder named after the repository, with H3cApp's record
+/// A model the helper can write with, as H3MacPi's light text encoders keep
+/// it (plans/PROMPT_PLAN.md 9.6): the publisher's files at a pinned
+/// revision, in a folder named after the repository, with H3MacPi's record
 /// (H3_TEXT_ENCODER_PROVENANCE.json). The helper only reads these folders.
 public struct PinnedModel: Sendable, Identifiable {
     public struct File: Sendable {
@@ -11,7 +11,7 @@ public struct PinnedModel: Sendable, Identifiable {
         public let bytes: Int64
         public let sha256: String
     }
-    public let id: String          // H3cApp's component id
+    public let id: String          // H3MacPi's component id
     public let label: String
     public let repo: String
     public let revision: String
@@ -20,7 +20,7 @@ public struct PinnedModel: Sendable, Identifiable {
     public var folderName: String { String(repo.split(separator: "/").last ?? "") }
 }
 
-/// The two Qwen3-VL models of H3cApp v0.13.1's catalog
+/// The two Qwen3-VL models of H3MacPi v0.13.1's catalog
 /// (TextEncoderCatalog.swift at the tag): the 4B (the first candidate) and
 /// the 2B. The keys that map them to H3 are not listed: they are not models
 /// and the helper never reads them.
@@ -51,7 +51,7 @@ public struct SharedModelStatus: Sendable, Identifiable {
     public enum State: Equatable, Sendable {
         case missing                 // no folder
         case incomplete([String])    // files absent or of the wrong size
-        case recordMismatch(String)  // H3cApp's record names another revision or hash
+        case recordMismatch(String)  // H3MacPi's record names another revision or hash
         case ready                   // every file at its pinned size, the record agrees
     }
     public let model: PinnedModel
@@ -63,16 +63,16 @@ public struct SharedModelStatus: Sendable, Identifiable {
 }
 
 public enum SharedModelResolver {
-    /// H3cApp's folder for light text encoders (H3_TEXT_ENCODER_DIR moves it).
+    /// H3MacPi's folder for light text encoders (H3_TEXT_ENCODER_DIR moves it).
     public static var appFolder: URL {
         if let path = ProcessInfo.processInfo.environment["H3_TEXT_ENCODER_DIR"], !path.isEmpty {
             return URL(fileURLWithPath: path, isDirectory: true)
         }
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return support.appendingPathComponent("H3cApp/TextEncoders", isDirectory: true)
+        return support.appendingPathComponent("H3MacPi/TextEncoders", isDirectory: true)
     }
 
-    /// Checks one model folder by size and by H3cApp's record. Reads no
+    /// Checks one model folder by size and by H3MacPi's record. Reads no
     /// file's contents beyond the record (see verifyHashes for that).
     public static func status(of model: PinnedModel, in directory: URL, source: String) -> SharedModelStatus {
         let manager = FileManager.default
@@ -92,46 +92,46 @@ public enum SharedModelResolver {
         guard let data = try? Data(contentsOf: recordURL),
               let record = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             return SharedModelStatus(model: model, directory: directory, source: source,
-                                     state: .recordMismatch("H3cApp の照合の記録がありません"))
+                                     state: .recordMismatch("H3MacPi's verification record is missing"))
         }
         if (record["revision"] as? String) != model.revision {
             return SharedModelStatus(model: model, directory: directory, source: source,
-                                     state: .recordMismatch("記録の revision が違います"))
+                                     state: .recordMismatch("the revision in the record differs"))
         }
         let files = record["files"] as? [String: Any] ?? [:]
         for file in model.files {
             let entry = files[file.path] as? [String: Any]
             if (entry?["sha256"] as? String) != file.sha256 {
                 return SharedModelStatus(model: model, directory: directory, source: source,
-                                         state: .recordMismatch("記録のハッシュが違います: \(file.path)"))
+                                         state: .recordMismatch("the hash in the record differs: \(file.path)"))
             }
         }
         return SharedModelStatus(model: model, directory: directory, source: source, state: .ready)
     }
 
-    /// Every pinned model in H3cApp's folder and in the extra folders (each
-    /// holding repository-named model folders, like H3cApp's).
+    /// Every pinned model in H3MacPi's folder and in the extra folders (each
+    /// holding repository-named model folders, like H3MacPi's).
     public static func scan(extraFolders: [URL] = [], appDirectories: [URL] = []) -> [SharedModelStatus] {
         var results: [SharedModelStatus] = []
         var seen = Set<String>()
-        let roots = [(appFolder, "H3cApp")] + extraFolders.map { ($0, "追加のフォルダ") }
+        let roots = [(appFolder, "H3MacPi")] + extraFolders.map { ($0, "extra folder") }
         for model in PinnedModels.all {
             var candidates = roots.map { ($0.0.appendingPathComponent(model.folderName, isDirectory: true), $0.1) }
-            candidates += appDirectories.filter { $0.lastPathComponent == model.folderName }.map { ($0, "H3cApp の API") }
+            candidates += appDirectories.filter { $0.lastPathComponent == model.folderName }.map { ($0, "H3MacPi API") }
             for (directory, source) in candidates where !seen.contains(model.id + directory.standardizedFileURL.path) {
                 seen.insert(model.id + directory.standardizedFileURL.path)
                 let status = status(of: model, in: directory, source: source)
-                if status.state != .missing || source == "H3cApp" { results.append(status) }
+                if status.state != .missing || source == "H3MacPi" { results.append(status) }
             }
         }
         return results
     }
 
-    /// The model folders H3cApp reports (GET /api/text-encoders), when its
+    /// The model folders H3MacPi reports (GET /api/text-encoders), when its
     /// API is on. Empty when it is not running or the API is off.
     public static func directoriesFromApp(port: Int = 8420) async -> [URL] {
         let tokenURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("H3cApp/api-token")
+            .appendingPathComponent("H3MacPi/api-token")
         guard let token = try? String(contentsOf: tokenURL, encoding: .utf8)
                 .trimmingCharacters(in: .whitespacesAndNewlines), !token.isEmpty,
               let url = URL(string: "http://127.0.0.1:\(port)/api/text-encoders") else { return [] }

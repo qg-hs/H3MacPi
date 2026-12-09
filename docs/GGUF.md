@@ -1,8 +1,8 @@
 # Downloading and importing GGUF (quantized) models
 
-[English](GGUF.md) | [日本語](GGUF.ja.md)
+[English](GGUF.md) | [简体中文](GGUF.zh-Hans.md) | [繁體中文](GGUF.zh-HK.md)
 
-From H3cApp v0.6.0 a quantized model (GGUF) can stand in for the official
+From H3MacPi v0.6.0 a quantized model (GGUF) can stand in for the official
 BF16 checkpoint (about 134 GiB for FL2VA alone), cutting what you download
 and store to about 45 GB with the recommended files, or about 35 GB at the
 smallest.
@@ -40,7 +40,7 @@ published as GGUF; the rest come from the official model.
 A tokenizer is a few MB of vocabulary, not weights, so there is no GGUF of it.
 The VAEs aren't published as GGUF either, but unsloth and Comfy-Org publish them
 as single safetensors files (the video VAE in FP16, half the size), which
-H3cApp reads too.
+H3MacPi reads too.
 
 ## Way 1: the download wizard (recommended)
 
@@ -113,7 +113,7 @@ With GGUF files already on disk, use Model Manager's "Import GGUF…".
    - What the import will write (such as the trimmed text encoder) and the
      free space are shown.
 3. **Import**: creates the model folder in
-   `~/Library/Application Support/H3cApp/Imported/` and registers it.
+   `~/Library/Application Support/H3MacPi/Imported/` and registers it.
 
 ## After importing
 
@@ -207,7 +207,7 @@ this check covers loading it.
 A plain Q2_K DiT (unsloth's `minimax_h3_fl2va_pruned-Q2_K`) makes broken videos
 (melted figures, a grid-like background, humming audio): its block matrices are
 all Q2_K, 27.7% relative error against Q8_0 (15.6% for Q3_K, 7.4% for Q4_K).
-Use Q3_K_M or better; H3cApp marks such files with a warning. Q2_K text encoders
+Use Q3_K_M or better; H3MacPi marks such files with a warning. Q2_K text encoders
 work, and mixes such as "UD-Q2_K_XL" are untested.
 
 ## HyperFlow H3 Flash
@@ -216,7 +216,7 @@ work, and mixes such as "UD-Q2_K_XL" are untested.
 is a derivative of MiniMax H3 whose DiT is distilled and compressed for few
 steps: FL2VA has 13.7B parameters (47 blocks, 18 of them with low-rank
 factored linears), Ref2VA 13.9B (49 blocks). The text encoder and the VAEs
-are MiniMax H3's own. H3cApp supports the GGUF files (`fl2va_gguf/`,
+are MiniMax H3's own. H3MacPi supports the GGUF files (`fl2va_gguf/`,
 `ref2va_gguf/`); the int8 file made for ComfyUI
 [can be imported too](#the-int8-file-comfyui-safetensors) (checked with FL2VA and Ref2VA).
 
@@ -339,7 +339,7 @@ the generation until denoising begins):
 - Against the ComfyUI reference dump the int8 file differs more (20% at the
   last block, Q4_K_M 5%). The dump was made with the Q4_K_M weights, so this
   does not mean the int8 file is less accurate. How close either is to the
-  BF16 output was not measured in H3cApp.
+  BF16 output was not measured in H3MacPi.
 - With FL2VA only text-to-video was checked. The audio has not been checked
   by listening.
 

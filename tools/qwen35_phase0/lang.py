@@ -17,25 +17,25 @@ import time
 import torch
 from transformers import AutoModelForImageTextToText, AutoProcessor
 
-OUT = os.environ.get("Q0_OUT", os.path.expanduser("~/H3cApp-models/qwen35/q0"))
+OUT = os.environ.get("Q0_OUT", os.path.expanduser("~/H3MacPi-models/qwen35/q0"))
 WRITER = ("You write prompts for a text-to-video model. Rewrite the user's request as one English "
           "paragraph of 60 to 100 words that describes the shot: subject, action, setting, camera, "
           "light and sound. Keep every detail the user gave and add none that contradicts it. "
           "Spoken lines stay in their original language, exactly as given, inside "
           "<d>[Language] ...</d>. Output only the paragraph.")
 TASKS = [
-    ("ja_to_en", WRITER, "雨上がりの路地を、赤い傘をさした女性がゆっくり歩いていく。カメラは後ろから追いかける。", []),
+    ("ja_to_en", WRITER, "雨后的小巷，撑红伞的女子慢慢走着。镜头从背后跟随。", []),
     ("short", WRITER, "A cat playing with a ball of yarn.", []),
-    ("keep_details", WRITER, "夕方の漁港。青い帽子の老人が左から右へ歩く。手には黄色いバケツ。"
-                             "背景に白い船が3隻。カメラは固定。音楽は無し。", []),
-    ("keep_line", WRITER, "台所でおばあさんが味噌汁をお椀によそって、こちらを向いて"
-                          "「熱いから気をつけてね」と言う。", []),
+    ("keep_details", WRITER, "傍晚的渔港。戴蓝帽子的老人从左向右走，手里提着黄色水桶。"
+                             "背景里有三艘白船。镜头固定。无音乐。", []),
+    ("keep_line", WRITER, "厨房里，奶奶把味噌汤盛进碗里，转身朝这边说"
+                          "「小心烫」。", []),
     ("json", "Answer with one JSON object and nothing else. Keys: \"prompt\" (the user's request as an "
              "English description of the shot, under 60 words), \"seconds\" (integer length of the clip), "
              "\"has_dialogue\" (true or false), \"line\" (the spoken line exactly as given, or null).",
-     "5秒の動画。台所でおばあさんが味噌汁をよそって「熱いから気をつけてね」と言う。", []),
-    ("kana", "次の台詞を、読みのとおりに、ひらがなだけで書き直してください。1 行に 1 つ、ほかの説明は書かない。",
-     "熱いから気をつけてね\n今年の桜は遅いね\n終電は十二時ですよ\n明日の朝、駅で待っています", []),
+     "5秒的视频。厨房里，奶奶盛好味噌汤说「小心烫」。", []),
+    ("kana", "Rewrite the following lines in pinyin, one per line, with no other explanation.",
+     "小心烫\n今年的樱花开得晚\n末班车是十二点\n明天早上在车站等你", []),
     ("picture", "You describe reference pictures for a video prompt.",
      "Describe the person in Picture 1 and the person in Picture 2 in one English sentence each "
      "(age, clothing, setting). Start the sentences with \"Picture 1:\" and \"Picture 2:\".",

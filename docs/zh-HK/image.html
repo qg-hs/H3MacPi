@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-HK" data-alt-href="../image.html">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>製作和編輯靜態圖像 — H3MacPi</title>
+  <meta name="description" content="從 v0.10.0 起，H3MacPi 中的靜態圖像：用提示詞生成圖片，用參考圖像和指令修改圖片，並把一張圖片變成影片的第一幀。兩個圖像模型（MiniMax H3 Image 和 P-H3-Image）、耗時與許可。">
+  <link rel="canonical" href="https://qg-hs.github.io/H3MacPi/zh-HK/image.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/">
+  <link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/">
+  <link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_HK">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:site_name" content="H3MacPi">
+  <meta property="og:title" content="Making and editing still images — H3MacPi">
+  <meta property="og:description" content="Make a picture from a prompt, change it with an instruction, then set it in motion. On your Mac.">
+  <meta property="og:url" content="https://qg-hs.github.io/H3MacPi/zh-HK/image.html">
+  <meta property="og:image" content="https://qg-hs.github.io/H3MacPi/assets/images/og-image-en.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3MacPi</a>
+      <nav class="site-nav" aria-label="站點">
+        <ul>
+          <li><a href="./#examples">示例</a></li>
+          <li><a href="./#requirements">系統要求</a></li>
+          <li><a href="getting-started.html">入門</a></li>
+          <li><a href="guide.html">指南</a></li>
+          <li><a href="image.html" aria-current="page">圖像</a></li>
+          <li><a href="gguf.html">GGUF</a></li>
+          <li><a href="faq.html">故障排查</a></li>
+          <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+          <li class="lang-switch"><a href="../zh-Hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="../en/" hreflang="en" lang="en">English</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <h1>製作和編輯靜態圖像</h1>
+      <p class="lead">從 v0.10.0 起，H3MacPi 可以在與影片相同的視窗中製作靜態圖像。用提示詞畫出一張圖片，用指令修改自己的圖片，再把結果用作影片的第一幀。這一切都在你的 Mac 上完成。</p>
+      <nav class="toc" aria-label="本頁內容">
+        <p>本頁內容</p>
+        <ol>
+          <li><a href="#examples">示例</a></li>
+          <li><a href="#models">兩個圖像模型</a></li>
+          <li><a href="#setup">安裝模型</a></li>
+          <li><a href="#make">製作圖像</a></li>
+          <li><a href="#edit">編輯圖像</a></li>
+          <li><a href="#video">從圖片到影片</a></li>
+          <li><a href="#time">耗時</a></li>
+          <li><a href="#license">許可</a></li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="section" id="examples" aria-labelledby="examples-title">
+      <h2 id="examples-title">示例</h2>
+      <p><strong>本頁所有圖片均為 AI 生成</strong>（由 H3MacPi 的圖像生成功能使用 P-H3-Image 生成；Powered by MiniMax H3）。為便於網頁展示，已縮小並轉為 JPEG。</p>
+      <div class="examples">
+        <figure class="example">
+          <div class="media media-still">
+            <img src="../assets/image/teapot.jpg" width="1024" height="1024" loading="lazy" alt="藍色木桌上放著一隻黃色琺琅茶壺和一個白色杯子，茶壺旁斜靠著一塊手寫的小牌子，上面寫著 OPEN。">
+          </div>
+          <figcaption>
+            <p class="spec">來自文字 · 1024×1024</p>
+            <p class="small muted">8 步，種子 1。耗時 35 秒（M5，24 GB）。</p>
+            <p class="prompt">A yellow enamel teapot and a white cup on a blue wooden table, with a small handwritten sign that reads "OPEN" leaning against the teapot.</p>
+          </figcaption>
+        </figure>
+        <figure class="example">
+          <div class="media media-still">
+            <img src="../assets/image/teapot-edit.jpg" width="1024" height="1024" loading="lazy" alt="編輯後的左圖：白色杯子變成了一隻綠色的小陶瓷鳥；茶壺、牌子和桌子都沒有變化。">
+          </div>
+          <figcaption>
+            <p class="spec">編輯，以左圖為參考 · 1024×1024</p>
+            <p class="small muted">8 步，種子 5。耗時 2 分 17 秒（M5，24 GB）。</p>
+            <p class="prompt">Edit &lt;Picture 1&gt;. Replace the white cup with a small green ceramic bird. Keep the teapot, the sign and the table.</p>
+          </figcaption>
+        </figure>
+        <figure class="example">
+          <div class="media media-still">
+            <img src="../assets/image/fisherman.jpg" width="960" height="1292" loading="lazy" alt="黎明時分港口上一位老年漁夫的側臉特寫，他戴著藏青色針織帽，低角度的陽光從左側照來，顯出深深的皺紋、日曬斑和胡茬。">
+          </div>
+          <figcaption>
+            <p class="spec">來自文字 · Extra Large（2496×3360，約 8 百萬像素）</p>
+            <p class="small muted">8 步，種子 7。耗時 3 分 58 秒（M5，24 GB）。</p>
+            <p class="prompt">A close-up portrait photograph by an experienced documentary photographer of an elderly Japanese fisherman on a harbor at dawn, his weathered face filling the frame, deep wrinkles, sun spots and stubble on his cheeks, a faded navy knit cap, soft side light from the low sun on the left, shallow depth of field.</p>
+          </figcaption>
+        </figure>
+      </div>
+      <figure class="example detail-figure">
+        <div class="media media-still">
+          <img src="../assets/image/fisherman-crop.jpg" width="800" height="800" loading="lazy" alt="漁夫圖片中眼睛和臉頰周圍的一部分，未經縮小裁出：皺紋、毛孔、斑點和睫毛都清晰細膩。">
+        </div>
+        <figcaption>
+          <p class="spec">Extra Large 圖片的一部分（原尺寸 800×800）</p>
+          <p class="small muted">P-H3-Image 在 8 百萬像素時表現最佳。不縮小觀看時，皮膚的細節一直畫到很精細的程度。</p>
+        </figcaption>
+      </figure>
+      <p class="small muted">開發期間用命令列執行與 v0.10.0 相同的處理生成。相同的提示詞和種子在另一臺 Mac 上或使用其他設定時，可能得到不同的結果。</p>
+    </section>
+
+    <section class="section section-narrow" id="models" aria-labelledby="models-title">
+      <h2 id="models-title">兩個圖像模型</h2>
+      <p>靜態圖像使用與影片模型分開的圖像模型。有兩個可選；可以都安裝，並用面板中的模型選單切換。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col"></th><th scope="col">MiniMax H3 Image</th><th scope="col">P-H3-Image</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">開發者</th><td>MiniMax</td><td>Pruna AI（基於 MiniMax H3 構建的圖像模型）</td></tr>
+            <tr><th scope="row">下載</th><td>約 22 GB。請先安裝影片模型：它使用影片模型的文字編碼器。從 v0.13.0 起，還可以在圖像模型選單的“<span class="ui">Text encoder</span>”下選擇<a href="settings.html#text-encoder">輕量文字編碼器</a>，因此即使影片模型沒有 Qwen3-VL-32B，也能生成圖像。</td><td>約 29 GB（無需影片模型）。已安裝影片模型時約 10 GB：隨附的 LoRA 會應用到影片模型的 DiT 上（生成耗時約為兩倍）。</td></tr>
+            <tr><th scope="row">步數</th><td>6</td><td>8</td></tr>
+            <tr><th scope="row">優勢</th><td>速度，以及帶多個參考的編輯</td><td>照片質感。在 8 百萬像素（“<span class="ui">Extra Large</span>”尺寸）時最佳</td></tr>
+            <tr><th scope="row">編輯時可用的參考數</th><td>最多 16 個（方形圖片為 15 個）</td><td>最多 8 個</td></tr>
+            <tr><th scope="row">許可</th><td>MiniMax-H3-Image 社群許可協議（與影片模型的分開）</td><td>MiniMax H3 社群許可協議（與影片模型相同）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>相同提示詞生成的圖片並排對比見<a href="image-compare.html">比較靜態圖像</a>，其中也介紹了放大圖片的各種方法。</p>
+    </section>
+
+    <section class="section section-narrow" id="setup" aria-labelledby="setup-title">
+      <h2 id="setup-title">安裝模型</h2>
+      <ol class="steps">
+        <li><strong>用面板左上角的開關選擇“<span class="ui">Image</span>”。</strong> 影片一側和圖像一側各自保留自己的提示詞和設定。</li>
+        <li><strong>從模型選單選擇要安裝的模型。</strong> 共有三項：“<span class="ui">Download Image Model (MiniMax H3 Image)…</span>”、“<span class="ui">Download Image Model (P-H3-Image)…</span>”和“<span class="ui">Download Image Model (P-H3-Image, Using the Video Model)…</span>”。</li>
+        <li><strong>閱讀顯示的許可摘要並開始下載。</strong> 如果中斷，下次開始時會從斷點繼續。完成後，每個檔案都會與固定版本核對，然後才註冊模型。</li>
+      </ol>
+      <p class="small">在“<span class="ui">Model Manager</span>”中，也可以從圖像模型處開始同樣的下載。</p>
+      <p class="small">下載面板中“<span class="ui">Location</span>”旁的“<span class="ui">Change…</span>”可以選擇模型的存放資料夾，例如另一塊磁碟（從 v0.10.1 起）。請在下載前選擇。</p>
+      <p class="small">MiniMax H3 Image 存放在影片模型以外的磁碟時不會複製文字編碼器：它會就地讀取影片模型資料夾中的那一個（從 v0.10.2 起）。如果 v0.10.1 製作了副本，請在“<span class="ui">Model Manager</span>”中該圖像模型的“<span class="ui">Manage…</span>”下使用“<span class="ui">Share the Video Model's…</span>”，它會比較兩者然後刪除副本，可釋放 18 至 27 GB。</p>
+    </section>
+
+    <section class="section section-narrow" id="make" aria-labelledby="make-title">
+      <h2 id="make-title">製作圖像</h2>
+      <ol class="steps">
+        <li><strong>寫提示詞。</strong> 使用 P-H3-Image 時，在第一句說明這是什麼照片或圖片，並具體描述場景。</li>
+        <li><strong>選擇形狀、尺寸和數量。</strong> 形狀有方形、橫向和縱向。尺寸有“<span class="ui">Standard</span>”（1024×1024 或 1344×768）、“<span class="ui">Large</span>”（兩倍）、“<span class="ui">Extra Large</span>”（約 8 百萬像素，2912×2912 或 3808×2176）和“<span class="ui">For video</span>”（影片的尺寸）。數量為 1 至 20。</li>
+        <li><strong>按生成按鈕。</strong></li>
+      </ol>
+      <ul>
+        <li><strong>種子</strong>：面板頂部的種子控制元件可在每次使用新種子和固定種子之間選擇。使用固定種子時，相同設定會得到相同的圖片。生成多張時，只有第一張使用該種子。</li>
+        <li><strong>圖片的存放位置</strong>：儲存在項目的 <code>images</code> 資料夾中，為 PNG，並附有設定記錄（.json）和 latent 檔案。PNG 帶有說明它由 AI 生成的後設資料。它們會連同影片一起列在“<span class="ui">Project Videos and Images…</span>”下。</li>
+        <li><strong>匯入</strong>：“<span class="ui">Import</span>”可將你自己的圖像檔案作為項目圖片（儲存為 PNG）。</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="edit" aria-labelledby="edit-title">
+      <h2 id="edit-title">編輯圖像</h2>
+      <p>給出參考圖片，並在提示詞中說明如何修改，就會得到修改後的圖片。編輯由同一個圖像模型完成，因此無需額外下載。</p>
+      <ol class="steps">
+        <li><strong>選擇要編輯的圖片。</strong> 在預覽或列表中某張圖片上按“<span class="ui">Edit This Image</span>”。若要用你自己的檔案，請使用面板頂部的“<span class="ui">Add Reference Images…</span>”。</li>
+        <li><strong>寫明要改什麼、要保留什麼。</strong> 用編號指代參考，例如 <code>&lt;Picture 1&gt;</code>（按參考下方的 <code>&lt;Picture 1&gt;</code> 會將其插入提示詞）。<br>示例：<code>Edit &lt;Picture 1&gt;. Replace the white cup with a small green ceramic bird. Keep the teapot, the sign and the table.</code></li>
+        <li><strong>按生成按鈕。</strong></li>
+      </ol>
+      <ul>
+        <li><strong>多個參考</strong>：可以排列多個參考；編號按順序排列，可右鍵更改。示例：<code>Edit &lt;Picture 1&gt;. Replace the cup with the bird from &lt;Picture 2&gt;.</code> 參考越多，耗時和記憶體佔用越大；其下方會顯示所需記憶體的估計值。</li>
+        <li><strong>尺寸</strong>：新增第一個參考時，尺寸會被設為該圖片的形狀。之後可以更改。使用 P-H3-Image 時，尺寸會設在 4 至 8 百萬像素之間，這是該模型編輯效果最好的區間。</li>
+        <li><strong>寫明要保留什麼</strong>：使用 P-H3-Image 時，<code>Edit &lt;Picture 1&gt;.</code> 會自動放在你的指令前面。請描述你想要的最終效果以及必須保持不變的內容（面孔、姿態、背景、光線）；否則它傾向於重繪整張圖片。</li>
+        <li><strong>記錄</strong>：編輯後圖片的記錄會列出它來自哪些圖片。參考檔案會被複制到項目的 <code>references</code> 資料夾。</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="video" aria-labelledby="video-title">
+      <h2 id="video-title">從圖片到影片</h2>
+      <p>在圖片上按“<span class="ui">Make a Video from This Image</span>”可建立一個以它為起點的影片（如果影片提示詞為空，圖片的提示詞也會一併填入）。在“<span class="ui">More</span>”下，它還可以成為最後一幀或參考。先把開場鏡頭確定成一張靜態圖，再讓它動起來，而不是反覆生成影片的開頭。</p>
+      <p class="small">製作影片的方法見指南中的<a href="guide.html#images">用圖像製作影片</a>。</p>
+    </section>
+
+    <section class="section section-narrow" id="time" aria-labelledby="time-title">
+      <h2 id="time-title">耗時</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">項目</th><th scope="col">MiniMax H3 Image</th><th scope="col">P-H3-Image</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1024×1024</th><td class="num">約 35 秒</td><td class="num">約 35 秒</td></tr>
+            <tr><th scope="row">2048×2048</th><td class="num">約 1 分 40 秒</td><td class="num">約 1 分 50 秒</td></tr>
+            <tr><th scope="row">2912×2912（Extra Large）</th><td class="num">—</td><td class="num">約 4 分鐘</td></tr>
+            <tr><th scope="row">編輯：一個參考，輸出 1024×1024</th><td class="num">約 1 分 20 秒</td><td class="num">約 2 分 20 秒</td></tr>
+            <tr><th scope="row">編輯：一個參考，輸出 2048×2048</th><td class="num">約 2 分 40 秒</td><td class="num">約 5 分鐘</td></tr>
+          </tbody>
+          <caption>在 M5（24 GB）上每張圖片的大致耗時（— 表示未測量）。透過影片模型的 DiT 和 LoRA（約 10 GB）使用 P-H3-Image 時，耗時約為兩倍。</caption>
+        </table>
+      </div>
+    </section>
+
+    <section class="section section-narrow" id="license" aria-labelledby="license-title">
+      <h2 id="license-title">許可</h2>
+      <ul>
+        <li><strong>MiniMax H3 Image</strong>：遵循 <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3-Image/blob/5f90473023975e6271b0ed1dd84c4e88e4bbc6d3/LICENSE">MiniMax-H3-Image 社群許可協議</a>，該協議與影片模型的分開。在歐盟、英國、韓國和美國，不得使用該模型，也不得使用由它生成的圖片。</li>
+        <li><strong>P-H3-Image</strong>：與影片模型遵循相同的 <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE">MiniMax H3 社群許可協議</a>。使用它的產品和服務會顯示“Powered by MiniMax H3”。</li>
+        <li>對於兩者，應用都會在下載前顯示要點及完整文字的連結。釋出生成的圖片時，請說明它們由 AI 生成（PNG 後設資料始終會記錄這一點）。影片模型的許可摘要在<a href="faq.html#license">許可與條款</a>中。</li>
+      </ul>
+      <p class="small muted">詳情請見 GitHub 上的 <a href="https://github.com/qg-hs/H3MacPi/blob/main/docs/GUIDE.md">GUIDE.md</a> 和 <a href="https://github.com/qg-hs/H3MacPi/blob/main/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/issues">報告問題（Issues）</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/blob/main/README.zh-HK.md">README</a></li>
+        <li><a href="faq.html#license">許可</a></li>
+        <li><a href="../en/" hreflang="en" lang="en">English</a></li><li><a href="../zh-Hans/" hreflang="zh-Hans" lang="zh-Hans">簡體中文</a></li><li><a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
+      </ul>
+      <p>H3MacPi by qg-hs</p>
+      <p class="small muted">H3MacPi 是一個 macOS 應用，基於 Salvatore Sanfilippo（antirez）的 <a href="https://github.com/antirez/h3.c">h3.c</a>（MIT License）。影片使用 <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a> 生成，這是 MiniMax 的影片生成模型，遵循其自身的許可協議 MiniMax H3 Community License。</p>
+    </div>
+  </footer>
+</body>
+</html>

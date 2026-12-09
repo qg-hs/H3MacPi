@@ -3,20 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script src="../assets/js/lang.js"></script>
-  <title>Guide — H3cApp</title>
-  <meta name="description" content="Using H3cApp: two ways to make video from images, projects and batches, the three speed settings, sizes and 2x upscaling, and writing prompts.">
-  <link rel="canonical" href="https://junzokamahara.github.io/H3cApp/en/guide.html">
-  <link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/guide.html">
-  <link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/guide.html">
-  <link rel="alternate" hreflang="x-default" href="https://junzokamahara.github.io/H3cApp/guide.html">
+  <title>Guide — H3MacPi</title>
+  <meta name="description" content="Using H3MacPi: two ways to make video from images, projects and batches, the three speed settings, sizes and 2x upscaling, and writing prompts.">
+  <link rel="canonical" href="https://qg-hs.github.io/H3MacPi/en/guide.html">
+
+  <link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/">
+  <link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en_US">
-  <meta property="og:site_name" content="H3cApp">
-  <meta property="og:title" content="Guide — H3cApp">
+  <meta property="og:site_name" content="H3MacPi">
+  <meta property="og:title" content="Guide — H3MacPi">
   <meta property="og:description" content="Making video from images, projects and batches, the speed settings, sizes and 2x upscaling.">
-  <meta property="og:url" content="https://junzokamahara.github.io/H3cApp/en/guide.html">
-  <meta property="og:image" content="https://junzokamahara.github.io/H3cApp/assets/images/og-image-en.jpg">
+  <meta property="og:url" content="https://qg-hs.github.io/H3MacPi/en/guide.html">
+  <meta property="og:image" content="https://qg-hs.github.io/H3MacPi/assets/images/og-image-en.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
   <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
@@ -27,7 +28,7 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3cApp</a>
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3MacPi</a>
       <nav class="site-nav" aria-label="Site">
         <ul>
           <li><a href="./#examples">Examples</a></li>
@@ -37,8 +38,8 @@
           <li><a href="image.html">Images</a></li>
           <li><a href="gguf.html">GGUF</a></li>
           <li><a href="faq.html">Troubleshooting</a></li>
-          <li><a href="https://github.com/JunzoKamahara/H3cApp">GitHub</a></li>
-          <li class="lang-switch"><a href="../guide.html?lang=ja" hreflang="ja" lang="ja">日本語</a></li>
+          <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+          <li class="lang-switch"><a href="../zh-Hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
         </ul>
       </nav>
     </div>
@@ -47,7 +48,7 @@
   <main id="main">
     <div class="page-head">
       <h1>Guide</h1>
-      <p class="lead">Once your first video works, move on to image-based generation and batches in a project. This page follows H3cApp v0.9.0 with macOS set to English.</p>
+      <p class="lead">Once your first video works, move on to image-based generation and batches in a project. This page follows H3MacPi v0.9.0 with macOS set to English.</p>
       <nav class="toc" aria-label="On this page">
         <p>On this page</p>
         <ol>
@@ -90,7 +91,7 @@
         <li><strong>Reference</strong>: add a character image as a reference and make a new scene with a prompt like “the character walks through a park”.</li>
       </ul>
       <p class="small">Click a file name in the prompt panel to see the image or video in use. A generated video can also be added as a reference with “<span class="ui">Use as Reference</span>” in the preview.</p>
-      <p class="small">From v0.10.0 you can make that first picture inside H3cApp: switch the panel to “<span class="ui">Image</span>”, make a still image, then press “<span class="ui">Make a Video from This Image</span>”. See <a href="image.html">Making and editing still images</a>.</p>
+      <p class="small">From v0.10.0 you can make that first picture inside H3MacPi: switch the panel to “<span class="ui">Image</span>”, make a still image, then press “<span class="ui">Make a Video from This Image</span>”. See <a href="image.html">Making and editing still images</a>.</p>
       <h3>RefMods (saved references)</h3>
       <p>“<span class="ui">Save as RefMod…</span>” on a reference row encodes that image, video or audio once and keeps it as a small file (.safetensors). Saved RefMods are listed under “<span class="ui">RefMod</span>” in “<span class="ui">Model Manager</span>”, and “<span class="ui">Add RefMod…</span>” in the references puts one into any generation. Nothing is encoded again, and the text encoder is not shown it, so the prompt needs no <code>&lt;Picture n&gt;</code>. The RefMods it makes are Full, holding what the ordinary reference would, and several pictures of one character can be stacked into one. Files made with ComfyUI-MiniMaxH3Mod for ComfyUI load too, compressed ones included. <a href="refmod.html">Using RefMods (saved references)</a> explains how to make and use them.</p>
     </section>
@@ -117,7 +118,7 @@
 
     <section class="section section-narrow" id="projects" aria-labelledby="projects-title">
       <h2 id="projects-title">Projects and batches</h2>
-      <p>A project is a folder that keeps the prompt and settings, copies of the reference files, and the generated videos together. It defaults to <code>~/Movies/H3cApp/&lt;name&gt;</code>. Every video you generate is kept in a project, with its settings record (.json) and latent file (.h3lt, used to continue it and for Open-H3 regeneration).</p>
+      <p>A project is a folder that keeps the prompt and settings, copies of the reference files, and the generated videos together. It defaults to <code>~/Movies/H3MacPi/&lt;name&gt;</code>. Every video you generate is kept in a project, with its settings record (.json) and latent file (.h3lt, used to continue it and for Open-H3 regeneration).</p>
       <h3>Creating and opening projects</h3>
       <ul>
         <li>Use the project menu at the top left (folder icon), or the project menu in the menu bar.</li>
@@ -197,7 +198,7 @@
 
     <section class="section section-narrow" id="upscale" aria-labelledby="upscale-title">
       <h2 id="upscale-title">Enlarging afterwards</h2>
-      <p>A finished video can be enlarged afterwards (from v0.6.8). It works on other video files too, not only on videos made in H3cApp. Every method runs inside the app, with no other program. <a href="upscale.html">Enlarging videos</a> explains how to choose a method and set up its model in detail.</p>
+      <p>A finished video can be enlarged afterwards (from v0.6.8). It works on other video files too, not only on videos made in H3MacPi. Every method runs inside the app, with no other program. <a href="upscale.html">Enlarging videos</a> explains how to choose a method and set up its model in detail.</p>
       <ol class="steps">
         <li><strong>Pick the video.</strong> For the video shown in the window, choose “<span class="ui">Video</span>” → “<span class="ui">Enlarge the Video Shown…</span>” in the menu bar. A project video can also be picked with “<span class="ui">More</span>” → “<span class="ui">Make an Enlarged Copy…</span>” in “<span class="ui">Project Videos and Images…</span>”. For any other video file, choose “<span class="ui">Video</span>” → “<span class="ui">Enlarge a Video File…</span>”.</li>
         <li><strong>Choose the upscaler, then the scale.</strong> The sheet shows the scales that upscaler can make, each with the size it makes. Besides 1.5x, 2x, 3x and 4x, “<span class="ui">Custom</span>” takes a scale with up to two decimals and shows the resulting size. The AI upscalers also offer “<span class="ui">Same size</span>”, which keeps the size and redraws the fine detail. Scales stop at 8x for Standard and MetalFX and at 4x for the AI upscalers, and every upscaler stops at 4096 pixels a side.</li>
@@ -242,7 +243,7 @@
       </ol>
       <ul>
         <li><strong>Conditions</strong>: a continuation can't use a first or last frame, but it can use reference images, which keep the people looking the same. It is made at the same size as the original.</li>
-        <li><strong>Videos made elsewhere</strong> (from v0.6.6): “<span class="ui">Project</span>” → “<span class="ui">Continue a Video File…</span>” in the menu bar continues a video not made in H3cApp (from another tool, or one you filmed). In “<span class="ui">Bring In a Video</span>”, with the video's last frame shown, choose the <span class="ui">Size to generate</span> and how much to <span class="ui">Carry over</span> (about 0.9, 1.6 or 2.3 s); for a video of another aspect ratio, drag the frame to choose what is kept. “<span class="ui">Import</span>” converts it to 24 fps into the project, ready to continue. Carrying over more makes importing and generating take longer.</li>
+        <li><strong>Videos made elsewhere</strong> (from v0.6.6): “<span class="ui">Project</span>” → “<span class="ui">Continue a Video File…</span>” in the menu bar continues a video not made in H3MacPi (from another tool, or one you filmed). In “<span class="ui">Bring In a Video</span>”, with the video's last frame shown, choose the <span class="ui">Size to generate</span> and how much to <span class="ui">Carry over</span> (about 0.9, 1.6 or 2.3 s); for a video of another aspect ratio, drag the frame to choose what is kept. “<span class="ui">Import</span>” converts it to 24 fps into the project, ready to continue. Carrying over more makes importing and generating take longer.</li>
         <li><strong>Seed</strong>: a continuation's seed isn't fixed; it changes each time.</li>
         <li><strong>Older videos</strong>: videos made before v0.5.0 don't have the data needed and can't be continued. From v0.5.0 on, each video keeps a small data file next to it (<code>.h3lt</code>, about 3.6 MB for 5 s at landscape medium).</li>
         <li><strong>Time</strong>: a continuation takes about 20% longer than a new clip (on a 24 GB M5, 5 s at landscape medium: 446 s against 364 s).</li>
@@ -285,15 +286,15 @@
         <li><strong>Sound</strong>: Soft room ambience, no speech, no music</li>
       </ul>
       <p>You can describe the sound in the prompt too. If you don't want speech or music, say so, as in “no speech” and “no music”.</p>
-      <p class="small">The model provider's <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/docs/VIDEO_PROMPT_WRITING_GUIDE_base_en.md">prompt writing guide</a> is also useful. The examples on this site are in English. With the standard text encoder, Japanese prose tends not to be followed closely; for writing in Japanese, the light text encoder “Qwen3.5-9B” suits it better (<a href="settings.html#text-encoder">Text encoder</a>).</p>
+      <p class="small">The model provider's <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/docs/VIDEO_PROMPT_WRITING_GUIDE_base_en.md">prompt writing guide</a> is also useful. The examples on this site are in English. With the standard text encoder, prose in languages other than English may not be followed closely; for Chinese prompts, the light text encoder “Qwen3.5-9B” is an alternative (<a href="settings.html#text-encoder">Text encoder</a>).</p>
     </section>
 
     <section class="section section-narrow" id="lora" aria-labelledby="lora-title">
       <h2 id="lora-title">Using add-on models (LoRA, optional)</h2>
-      <p>A LoRA is a small extra weight file applied on top of MiniMax H3. There are “Turbo” LoRAs that let you generate in far fewer steps, and LoRAs trained for a particular look or motion. <strong>You don't need any LoRA to make videos with H3cApp.</strong> Try them once you're comfortable with the basics.</p>
+      <p>A LoRA is a small extra weight file applied on top of MiniMax H3. There are “Turbo” LoRAs that let you generate in far fewer steps, and LoRAs trained for a particular look or motion. <strong>You don't need any LoRA to make videos with H3MacPi.</strong> Try them once you're comfortable with the basics.</p>
 
       <h3>Getting a LoRA file</h3>
-      <p>H3cApp doesn't download LoRAs, so get a <code>.safetensors</code> file made for MiniMax H3 yourself. LoRAs for other video models won't work.</p>
+      <p>H3MacPi doesn't download LoRAs, so get a <code>.safetensors</code> file made for MiniMax H3 yourself. LoRAs for other video models won't work.</p>
       <p>For faster generation you can use <a href="https://huggingface.co/lightx2v/Minimax-h3-Turbo">Minimax-h3-Turbo</a> by lightx2v (Hugging Face). The file names tell you what each one is for:</p>
       <ul>
         <li>Names with <code>fl2v</code>: for “<span class="ui">From text</span>” and “<span class="ui">First/last image</span>”</li>
@@ -361,7 +362,7 @@
       <ul>
         <li><strong><span class="ui">Step rule</span></strong>: “<span class="ui">Auto</span>”, “<span class="ui">Euler</span>” or “<span class="ui">re-noise (LCM-style)</span>”.
           <ul>
-            <li>Euler is H3cApp's standard rule. The lightx2v Turbo LoRAs are trained for it.</li>
+            <li>Euler is H3MacPi's standard rule. The lightx2v Turbo LoRAs are trained for it.</li>
             <li>re-noise is the same rule as ComfyUI's “lcm” sampler, which LCM- and DMD-style LoRAs usually recommend. With re-noise, denoising reuse runs at 1.</li>
             <li>Auto uses the rule written in the LoRA file's metadata, and Euler if there is none. The file name is never used. The rule read from the file is shown in parentheses.</li>
           </ul>
@@ -378,7 +379,7 @@
         <li>The LoRAs that were on and their strengths are recorded in a video's settings and in projects. If you open a project whose LoRA isn't registered in the Model Manager, the app tells you it can't be used.</li>
         <li>“<span class="ui">Delete</span>” in the Model Manager only removes the LoRA from the list; the file stays.</li>
       </ul>
-      <p class="small">Supported formats: diffusers / PEFT, ComfyUI and kohya (BF16 / F16 / F32). Not every LoRA works. See <a href="https://github.com/JunzoKamahara/H3cApp#lora">LoRA</a> in the README for details.</p>
+      <p class="small">Supported formats: diffusers / PEFT, ComfyUI and kohya (BF16 / F16 / F32). Not every LoRA works. See <a href="https://github.com/qg-hs/H3MacPi#lora">LoRA</a> in the README for details.</p>
       <div class="warn">
         <p>Each LoRA comes with its own terms from whoever distributes it. Check them together with the MiniMax H3 license (see <a href="faq.html#license">Licenses and terms</a>).</p>
       </div>
@@ -388,11 +389,11 @@
       <h2 id="advanced-title">For advanced users</h2>
       <details>
         <summary>Local API</summary>
-        <p>H3cApp has an HTTP API for driving generation from scripts. It is off by default: turn on “<span class="ui">Use the API</span>” on the <span class="ui">API</span> tab of the General Settings (at first only this Mac can reach it). See <a href="https://github.com/JunzoKamahara/H3cApp/blob/main/docs/API.md#api">API</a> in the developer documentation.</p>
+        <p>H3MacPi has an HTTP API for driving generation from scripts. It is off by default: turn on “<span class="ui">Use the API</span>” on the <span class="ui">API</span> tab of the General Settings (at first only this Mac can reach it). See <a href="https://github.com/qg-hs/H3MacPi/blob/main/docs/API.md#api">API</a> in the developer documentation.</p>
       </details>
       <details>
         <summary>Building from source</summary>
-        <p>Not needed to use the app. Developer instructions are in <a href="https://github.com/JunzoKamahara/H3cApp/blob/main/docs/BUILD.md#building-from-source">Building from source</a> in the developer documentation.</p>
+        <p>Not needed to use the app. Developer instructions are in <a href="https://github.com/qg-hs/H3MacPi/blob/main/docs/BUILD.md#building-from-source">Building from source</a> in the developer documentation.</p>
       </details>
     </section>
   </main>
@@ -400,14 +401,14 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <ul class="footer-links">
-        <li><a href="https://github.com/JunzoKamahara/H3cApp">GitHub</a></li>
-        <li><a href="https://github.com/JunzoKamahara/H3cApp/issues">Report a problem (Issues)</a></li>
-        <li><a href="https://github.com/JunzoKamahara/H3cApp/blob/main/README.md">README</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/issues">Report a problem (Issues)</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/blob/main/README.en.md">README</a></li>
         <li><a href="faq.html#license">License</a></li>
-        <li><a href="../guide.html?lang=ja" hreflang="ja" lang="ja">日本語</a></li>
+        <li><a href="../zh-Hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
       </ul>
-      <p>H3cApp by Junzo Kamahara, Faculty of Data Science, Osaka Seikei University</p>
-      <p class="small muted">H3cApp is a macOS app based on <a href="https://github.com/antirez/h3.c">h3.c</a> by Salvatore Sanfilippo (antirez) (MIT License). Videos are generated with <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a>, a video generation model by MiniMax, which comes under its own license, the MiniMax H3 Community License.</p>
+      <p>H3MacPi by qg-hs</p>
+      <p class="small muted">H3MacPi is a macOS app based on <a href="https://github.com/antirez/h3.c">h3.c</a> by Salvatore Sanfilippo (antirez) (MIT License). Videos are generated with <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a>, a video generation model by MiniMax, which comes under its own license, the MiniMax H3 Community License.</p>
     </div>
   </footer>
   <script src="../assets/js/main.js" defer></script>

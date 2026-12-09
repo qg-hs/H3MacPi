@@ -4,7 +4,7 @@ import StudioCore
 /// The native worker (tools/h3_llm_worker.c, L2): a process of its own that
 /// loads a shared Qwen3-VL folder read-only, takes one request at a time as
 /// a JSON line and answers with JSON lines. Started when first needed,
-/// stopped with stop() (9.2: write, then let the memory go before H3cApp
+/// stopped with stop() (9.2: write, then let the memory go before H3MacPi
 /// generates). One system and one user turn per request.
 public final class WorkerProvider: LLMProvider, @unchecked Sendable {
     public let workerURL: URL
@@ -74,7 +74,7 @@ public final class WorkerProvider: LLMProvider, @unchecked Sendable {
             lock.withLock { readyContinuation = continuation }
             do { try process.run() } catch {
                 lock.withLock { readyContinuation = nil }
-                continuation.resume(throwing: ProviderError.workerFailed("起動できません: \(error.localizedDescription)"))
+                continuation.resume(throwing: ProviderError.workerFailed("Could not start: \(error.localizedDescription)"))
             }
         }
         lock.withLock { readyInfo = info }
@@ -101,7 +101,7 @@ public final class WorkerProvider: LLMProvider, @unchecked Sendable {
         try await start()
         let system = request.messages.first { $0.role == .system }?.content
         guard let user = request.messages.last(where: { $0.role == .user })?.content else {
-            throw ProviderError.badReply("依頼の文がありません")
+            throw ProviderError.badReply("The request has no text")
         }
         let claimed: (String, FileHandle?)? = lock.withLock {
             if currentID != nil { return nil }
@@ -133,7 +133,7 @@ public final class WorkerProvider: LLMProvider, @unchecked Sendable {
         }
         lock.withLock { currentID = nil }
         if (result["event"] as? String) == "error" {
-            throw ProviderError.workerFailed(result["message"] as? String ?? "不明なエラー")
+            throw ProviderError.workerFailed(result["message"] as? String ?? "Unknown error")
         }
         let stop: LLMReply.Stop
         switch result["stop"] as? String {
@@ -187,13 +187,13 @@ public final class WorkerProvider: LLMProvider, @unchecked Sendable {
                 resume = { continuation.resume(returning: object) }
             } else if let continuation = readyContinuation {
                 readyContinuation = nil
-                var message = object["message"] as? String ?? "読み込めません"
+                var message = object["message"] as? String ?? "Could not load"
                 if (object["code"] as? String) == "gpu_busy" {
-                    // The GPU lock shared with H3cApp (H6): it is generating,
+                    // The GPU lock shared with H3MacPi (H6): it is generating,
                     // enlarging or making a RefMod, or another worker runs.
                     message = message.contains("another LLM worker")
-                        ? "別のローカルの LLM が GPU を使っています（\(message)）"
-                        : "H3cApp が GPU を使っています（生成・拡大などの最中です）。終わってから書かせてください"
+                        ? "Another local LLM is using the GPU (\(message))"
+                        : "H3MacPi is using the GPU (generating, enlarging, and so on). Let it finish before writing"
                 }
                 resume = { continuation.resume(throwing: ProviderError.workerFailed(message)) }
             }
@@ -217,9 +217,9 @@ public final class WorkerProvider: LLMProvider, @unchecked Sendable {
         process = nil
         input = nil
         lock.unlock()
-        ready?.resume(throwing: ProviderError.workerFailed("ワーカーが終了しました"))
+        ready?.resume(throwing: ProviderError.workerFailed("The worker exited"))
         for continuation in waiting {
-            continuation.resume(throwing: ProviderError.workerFailed("ワーカーが終了しました"))
+            continuation.resume(throwing: ProviderError.workerFailed("The worker exited"))
         }
     }
 }

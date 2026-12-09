@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""R1 of plans/PROMPT_PLAN.ja.md 12.4: the phase 0 checks, and a few more,
+"""R1 of plans/PROMPT_PLAN.md 12.4: the phase 0 checks, and a few more,
 over every writer's texts side by side (the Claude API's from phase 0 and
 the local models' from local_write.py).
 
@@ -25,8 +25,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "prompt_phase0"))
 import enhance  # noqa: E402
 
-SOURCES = [("claude-opus-5-5", os.path.expanduser("~/H3cApp-models/prompt-p0/text"))]
-LOCAL = os.path.expanduser("~/H3cApp-models/prompt-l0/text")
+SOURCES = [("claude-opus-5-5", os.path.expanduser("~/H3MacPi-models/prompt-p0/text"))]
+LOCAL = os.path.expanduser("~/H3MacPi-models/prompt-l0/text")
 
 
 def strip_alignment(case, fields):

@@ -1,7 +1,7 @@
 import Foundation
 
 /// The helper's own files (6): one JSON file per prompt item under its own
-/// folder. Never H3cApp's project files. Writes replace the file
+/// folder. Never H3MacPi's project files. Writes replace the file
 /// atomically; a file from a newer version of the app is read but never
 /// written back; a file that cannot be read is reported and left alone.
 public final class PlanStore: @unchecked Sendable {
@@ -20,7 +20,7 @@ public final class PlanStore: @unchecked Sendable {
         public var errorDescription: String? {
             switch self {
             case .newerSchema(let version):
-                return "このファイルは新しい版のアプリの形式（\(version)）なので、上書きしません。"
+                return "This file is in a newer version of the app's format (\(version)); it will not be overwritten."
             }
         }
     }
@@ -86,7 +86,7 @@ public final class PlanStore: @unchecked Sendable {
         }
     }
 
-    /// The item as JSON, for "JSON を出力".
+    /// The item as JSON, for "Export JSON".
     public static func exportData(_ item: PromptItem) throws -> Data {
         try encoder.encode(item)
     }

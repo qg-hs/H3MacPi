@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-Hans" data-alt-href="../choose-model.html">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>如何选择模型（面向初次使用的用户）— H3MacPi</title>
+  <meta name="description" content="如何为 H3MacPi 选择 MiniMax H3 模型：推荐套件、各自所需磁盘空间、视频耗时以及结果差异，按你最看重的方面说明。">
+  <link rel="canonical" href="https://qg-hs.github.io/H3MacPi/zh-Hans/choose-model.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/">
+  <link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/">
+  <link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="zh_HK">
+  <meta property="og:site_name" content="H3MacPi">
+  <meta property="og:title" content="如何选择模型（面向初次使用的用户）— H3MacPi">
+  <meta property="og:description" content="推荐套件，以及按磁盘空间、速度或质量该如何选择。">
+  <meta property="og:url" content="https://qg-hs.github.io/H3MacPi/zh-Hans/choose-model.html">
+  <meta property="og:image" content="https://qg-hs.github.io/H3MacPi/assets/images/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3MacPi</a>
+      <nav class="site-nav" aria-label="站点">
+        <ul>
+          <li><a href="./#examples">示例</a></li>
+          <li><a href="./#requirements">系统要求</a></li>
+          <li><a href="getting-started.html" aria-current="page">入门指南</a></li>
+          <li><a href="guide.html">使用指南</a></li>
+          <li><a href="image.html">图像</a></li>
+          <li><a href="gguf.html">GGUF</a></li>
+          <li><a href="faq.html">疑难解答</a></li>
+          <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+          <li class="lang-switch"><a href="../en/" hreflang="en" lang="en">English</a> <a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <h1>如何选择模型（面向初次使用的用户）</h1>
+      <p class="lead">要使用 H3MacPi 制作视频，需要另外下载 MiniMax H3“模型”（AI 的权重文件）。有几种设置方式，但<strong>如果不确定，请保留首次启动时窗口中已选中的推荐选项。</strong>本页按你最看重的方面对选项进行排序：磁盘空间、视频耗时或生成结果。</p>
+      <nav class="toc" aria-label="目录">
+        <p>本页内容</p>
+        <ol>
+          <li><a href="#recommend">如果不确定</a></li>
+          <li><a href="#by-priority">按你最看重的方面选择</a></li>
+          <li><a href="#compare">所有选项</a></li>
+          <li><a href="#time">视频需要多长时间</a></li>
+          <li><a href="#mac">Mac 之间的差异</a></li>
+          <li><a href="#where">在应用中的选择位置</a></li>
+          <li><a href="#terms">术语</a></li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="section section-narrow" id="recommend" aria-labelledby="recommend-title">
+      <h2 id="recommend-title">如果不确定</h2>
+      <div class="note">
+        <p><strong>推荐：标准 GGUF（量化）套件</strong>（下载约 45 GB）</p>
+        <ul>
+          <li>在首次启动时打开的“<span class="ui">设置 MiniMax-H3 模型</span>”窗口中，已默认选中“<span class="ui">GGUF（量化）及所需部件</span>”标签页。只需按下“<span class="ui">下载并导入</span>”。</li>
+          <li>其大小不到官方模型（约 145 GB）的三分之一。它与官方权重的差异约为量化误差的大小。</li>
+          <li>几乎所有功能都可使用：文生视频、首尾帧图片、续写片段等。</li>
+          <li>在配备 24 GB 内存的 M5 Mac 上，512x512、5 秒的视频约需 6 分钟（20 步）。</li>
+        </ul>
+        <p>只有使用参考图片、视频或音频的功能需要另一个部件（Ref2VA）。可以在需要时添加。</p>
+      </div>
+    </section>
+
+    <section class="section section-narrow" id="by-priority" aria-labelledby="by-priority-title">
+      <h2 id="by-priority-title">按你最看重的方面选择</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">看重的方面</th><th scope="col">推荐</th><th scope="col">下载大小</th><th scope="col">简要说明</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">刚开始使用（均衡）</th><td>GGUF，标准</td><td class="num">约 45 GB</td><td>上述推荐套件。</td></tr>
+            <tr><th scope="row">更少磁盘空间</th><td>GGUF，较小（DiT 为 Q4_K）</td><td class="num">约 35 GB</td><td>占用更少；精细细节往往受损。</td></tr>
+            <tr><th scope="row">更少磁盘空间（实验性）</th><td>使用轻量文本编码器的 GGUF</td><td class="num">约 22–47 GB</td><td>用小模型替代 Qwen3-VL-32B（约 18 GB）。参考视频和音频以及续写无法使用。</td></tr>
+            <tr><th scope="row">速度</th><td>GGUF，标准，配合 pi-H3（附加模型）</td><td class="num">+ 约 2.2 GB</td><td>以 2 或 4 步生成。在 672x384、5 秒下，20 步约 10 分 45 秒可缩短到约 1–2 分钟。</td></tr>
+            <tr><th scope="row">最接近原始结果</th><td>GGUF，标准，20 步</td><td class="num">约 45 GB</td><td>也可以选择官方模型（约 145 GB），但它与 GGUF 的差异仅为量化误差。</td></tr>
+            <tr><th scope="row">参考图片、视频或音频</th><td>开启“包含 Ref2VA”</td><td class="num">+ 约 11–21 GB</td><td>也可以稍后在模型管理器中添加。</td></tr>
+            <tr><th scope="row">用中文描述场景（实验性）</th><td>轻量文本编码器“Qwen3.5-9B”</td><td class="num">+ 约 19.9 GB</td><td>擅长中文行文；标准编码器不能很好遵循中文提示时使用。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">尺寸为下载大小；导入后的模型占用大致相同。使用轻量文本编码器时：例如 DiT 为 Q4_K 加 2B 约 22 GB，Q8_0 加 4B 约 37 GB，Q8_0 加 9B 约 47 GB。</p>
+    </section>
+
+    <section class="section section-narrow" id="compare" aria-labelledby="compare-title">
+      <h2 id="compare-title">所有选项</h2>
+      <h3>视频模型（必需其一）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">套件</th><th scope="col">下载大小</th><th scope="col">结果</th><th scope="col">无法使用的功能</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">GGUF，标准（推荐）</th><td class="num">约 45 GB</td><td>与官方权重的差异约为量化误差（其 VAE 经检查与官方版无法区分）。</td><td>参考图片、视频和音频（添加 Ref2VA 后即可使用）</td></tr>
+            <tr><th scope="row">GGUF，较小</th><td class="num">约 35 GB</td><td>DiT 的误差比标准版更大（相对 Q8_0 约 7%）；精细细节往往受损。</td><td>相同</td></tr>
+            <tr><th scope="row">使用轻量文本编码器的 GGUF（实验性）</th><td class="num">约 22–47 GB</td><td>相同种子会得到与标准版不同的视频。各自的擅长之处见<a href="settings.html#text-encoder">设置指南</a>。</td><td>参考视频和音频、续写、拼接生成、给定音频</td></tr>
+            <tr><th scope="row">官方模型（BF16）</th><td class="num">约 145 GB</td><td>原始权重本身。</td><td>参考图片、视频和音频（包含 Ref2VA 约 290 GB）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="warn">即使在 GGUF 中，完全由 Q2_K 构成的 DiT 也会严重损坏：人物会融化，声音会变成嗡鸣。请选择 Q3_K_M 或更高（应用也会警告）。</p>
+
+      <h3>用于加速的附加组件（部分为实验性）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">附加组件</th><th scope="col">大小</th><th scope="col">步数</th><th scope="col">特点</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="pi-h3.html">pi-H3</a>（附加模型）</th><td class="num">约 2.2 GB</td><td>2、4</td><td>最快的选择。带像素头的版本还能更快地将结果转换为帧。</td></tr>
+            <tr><th scope="row">Turbo LoRA（附加模型）</th><td class="num">约 1.4 GB</td><td>4</td><td>往往画面清晰，但闪烁更多。</td></tr>
+            <tr><th scope="row"><a href="hyperflow.html">HyperFlow H3 Flash</a>（另一种模型）</th><td class="num">DiT 约 9 GB</td><td>4、6、8</td><td>闪烁更少。请先设置一个常规模型：它会借用其文本编码器和 VAE。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>静态图像使用单独的<a href="image.html">图像模型</a>（MiniMax H3 Image 约 22 GB）。</p>
+    </section>
+
+    <section class="section section-narrow" id="time" aria-labelledby="time-title">
+      <h2 id="time-title">视频需要多长时间</h2>
+      <p>在配备 24 GB 内存的 M5 Mac 上测得：横版中尺寸（672x384）、5 秒、计算模式“快速（int8 缓存）”，取三个提示词的平均值。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">生成方式</th><th scope="col">时间</th><th scope="col">结果特点</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">常规，20 步</th><td class="num">10 分 45 秒</td><td>最自然的结果</td></tr>
+            <tr><th scope="row">HyperFlow，6 步</th><td class="num">3 分 36 秒</td><td>画质约与 Turbo 相当，闪烁约为其一半</td></tr>
+            <tr><th scope="row">Turbo LoRA，4 步</th><td class="num">3 分 02 秒</td><td>清晰，闪烁更多</td></tr>
+            <tr><th scope="row">pi-H3，4 步（像素头）</th><td class="num">2 分 18 秒</td><td>精细细节稍显柔和</td></tr>
+            <tr><th scope="row">pi-H3，2 步（像素头）</th><td class="num">1 分 08 秒</td><td>最快；声音中可能残留隆隆声</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">时间会随提示词和尺寸变化。在 512x512、5 秒下，20 步约需 6 分钟。尺寸越大、时间越长，耗时越多（512x512、15 秒约 30 分钟）。轻量文本编码器耗时大致相同。详情见 <a href="hyperflow.html#numbers">HyperFlow</a> 和 <a href="pi-h3.html#numbers">pi-H3</a> 页面。</p>
+    </section>
+
+    <section class="section section-narrow" id="mac" aria-labelledby="mac-title">
+      <h2 id="mac-title">Mac 之间的差异</h2>
+      <ul>
+        <li><strong>M5 且内存 24 GB 或以上</strong>：最快。每个模型约 19 GB 的“int8 缓存”可进一步提升速度，因此也要为其预留磁盘空间。</li>
+        <li><strong>M1–M4</strong>：可使用“常驻”和“低内存（SSD 流式读取）”计算模式，但比 M5 慢。为减少从 SSD 读取的数据，HyperFlow 每步读取量约为 80%。</li>
+        <li><strong>内存 16 GB 或以下</strong>：未测试。</li>
+      </ul>
+      <p>在任何 Mac 上，请在模型大小之外预留可用空间，用于下载、临时文件和你的视频。模型也可以保存在外置 SSD 上。</p>
+    </section>
+
+    <section class="section section-narrow" id="where" aria-labelledby="where-title">
+      <h2 id="where-title">在应用中的选择位置</h2>
+      <ol class="steps">
+        <li><strong>首次启动时</strong>，会打开“<span class="ui">设置 MiniMax-H3 模型</span>”。在顶部选择“<span class="ui">GGUF（量化）及所需部件</span>”（推荐）或“<span class="ui">官方模型（BF16）</span>”。</li>
+        <li>使用 GGUF 时，可以为每个部件选择文件（初始为推荐的已勾选套件）。如需参考图片，请开启“<span class="ui">包含 Ref2VA</span>”；如需节省空间，请开启“<span class="ui">省略标准文本编码器（Qwen3-VL-32B）</span>”并选择要使用的轻量文本编码器。</li>
+        <li>按钮会显示总下载量和目标位置的可用空间；空间不足时无法按下。</li>
+        <li><strong>之后</strong>，可通过<span class="ui">模型管理器</span>添加其他模型、添加 Ref2VA，并注册附加模型（pi-H3、Turbo LoRA）。轻量文本编码器在高级设置的<span class="ui">基础</span>标签页中选择。</li>
+      </ol>
+      <p>详细步骤请参见<a href="getting-started.html#models">入门指南</a>和<a href="gguf.html">使用 GGUF</a>。</p>
+    </section>
+
+    <section class="section section-narrow" id="terms" aria-labelledby="terms-title">
+      <h2 id="terms-title">术语</h2>
+      <ul>
+        <li><strong>DiT</strong>：模型的核心，逐步完成视频和声音。最大的文件。</li>
+        <li><strong>文本编码器</strong>：将提示词和图片转换为 DiT 所读取的内容。标准版为 Qwen3-VL-32B（约 18 GB）。</li>
+        <li><strong>VAE</strong>：将完成的结果转换为视频帧和声音。</li>
+        <li><strong>GGUF，量化</strong>：用更少的位数表示权重数值，以减小文件。Q8_0 误差较小，Q4_K 的文件更小，Q2_K 会损坏。</li>
+        <li><strong>FL2VA、Ref2VA</strong>：FL2VA 是用于文生视频和首尾帧图片的 DiT；Ref2VA 是用于参考图片、视频和音频的 DiT。</li>
+        <li><strong>步数</strong>：模型从噪声开始细化的次数。越少越快，可使用为此设计的附加模型（pi-H3、Turbo LoRA）或 HyperFlow。</li>
+      </ul>
+      <p>视频模型（包括 GGUF、HyperFlow 和 pi-H3）遵循 MiniMax H3 许可证；文本编码器（Qwen）遵循 Apache License 2.0。下载前请阅读<a href="faq.html#license">许可证说明</a>。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/issues">报告问题（Issues）</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/blob/main/README.md">README</a></li>
+        <li><a href="faq.html#license">许可证</a></li>
+        <li><a href="../en/" hreflang="en" lang="en">English</a></li><li><a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
+      </ul>
+      <p>H3MacPi by qg-hs</p>
+      <p class="small muted">H3MacPi 是一款 macOS 应用，基于 Salvatore Sanfilippo（antirez）的 <a href="https://github.com/antirez/h3.c">h3.c</a>（MIT 许可证）。视频使用 MiniMax 的视频生成模型 <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a> 生成，该模型遵循其自身的许可证，即 MiniMax H3 社区许可证。</p>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js" defer></script>
+</body>
+</html>

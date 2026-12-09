@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Q0 of plans/QWEN35_ENCODER_PLAN.ja.md: the generations, through the
+"""Q0 of plans/QWEN35_ENCODER_PLAN.md: the generations, through the
 engine's CLI (build/bin/h3_generate_cli), set up as the app's "Fast, int8
 cache" mode sets the engine up (tools/perf/p0_run.sh).
 
@@ -16,7 +16,7 @@ cache" mode sets the engine up (tools/perf/p0_run.sh).
 
 Q0_SEED=<n> makes the same generations with another seed, as <name>_s<n>.
 
-<out> is $Q0_OUT (default ~/H3cApp-models/qwen35/q0). A generation that
+<out> is $Q0_OUT (default ~/H3MacPi-models/qwen35/q0). A generation that
 already has its .mp4 is skipped. Run nothing else on the GPU meanwhile.
 """
 import json
@@ -27,10 +27,10 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-OUT = os.environ.get("Q0_OUT", os.path.expanduser("~/H3cApp-models/qwen35/q0"))
-SUPPORT = os.path.expanduser("~/Library/Application Support/H3cApp")
+OUT = os.environ.get("Q0_OUT", os.path.expanduser("~/H3MacPi-models/qwen35/q0"))
+SUPPORT = os.path.expanduser("~/Library/Application Support/H3MacPi")
 # Variants whose rows the engine computes itself (plan Q1), not a file.
-W = "~/H3cApp-models/qwen35/"
+W = "~/H3MacPi-models/qwen35/"
 ENGINE = {
     "ev2": {"H3_TEXT_PROJECTION": W + "adapter/minimax_h3_qwen3.5_9b_projection_v2.safetensors",
             "H3_TEXT_PROJECTION_ENCODER": W + "Qwen3.5-9B",

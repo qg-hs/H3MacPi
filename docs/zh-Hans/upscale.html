@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="zh-Hans" data-alt-href="../upscale.html">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>放大视频 — H3MacPi</title>
+  <meta name="description" content="在 H3MacPi 中事后放大视频的方法：在九种方法中选择、选择倍率、设置 AI 模型、Open-H3 强度、耗时，以及出问题时该检查什么。">
+  <link rel="canonical" href="https://qg-hs.github.io/H3MacPi/en/upscale.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/">
+  <link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/">
+  <link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="zh_HK">
+  <meta property="og:site_name" content="H3MacPi">
+  <meta property="og:title" content="放大视频 — H3MacPi">
+  <meta property="og:description" content="选择并使用九种放大方法、模型设置与耗时。">
+  <meta property="og:url" content="https://qg-hs.github.io/H3MacPi/zh-Hans/upscale.html">
+  <meta property="og:image" content="https://qg-hs.github.io/H3MacPi/assets/images/og-image-en.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3MacPi</a>
+      <nav class="site-nav" aria-label="站点">
+        <ul>
+          <li><a href="./#examples">示例</a></li>
+          <li><a href="./#requirements">系统要求</a></li>
+          <li><a href="getting-started.html">入门</a></li>
+          <li><a href="guide.html" aria-current="page">指南</a></li>
+          <li><a href="image.html">图像</a></li>
+          <li><a href="gguf.html">GGUF</a></li>
+          <li><a href="faq.html">故障排查</a></li>
+          <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+          <li class="lang-switch"><a href="../en/" hreflang="en" lang="en">English</a> <a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <h1>放大视频</h1>
+      <p class="lead">事后把做好的视频放大，或在相同尺寸下重绘其精细细节的方法。共有九种方法，差别最大的是速度以及补充细节的多少。请先<a href="#compare">比较结果</a>，如果仍不确定，请见<a href="#choose">选择方法</a>。本页使用 macOS 设为英文时的 H3MacPi 标签。</p>
+      <nav class="toc" aria-label="本页内容">
+        <p>本页内容</p>
+        <ol>
+          <li><a href="#compare">比较结果</a></li>
+          <li><a href="#steps">逐步放大视频</a></li>
+          <li><a href="#choose">选择方法</a></li>
+          <li><a href="#scale">选择倍率</a></li>
+          <li><a href="#methods">各方法的使用</a></li>
+          <li><a href="#setup">设置 AI 模型</a></li>
+          <li><a href="#strength">选择 Open-H3 的强度</a></li>
+          <li><a href="#time">耗时与内存</a></li>
+          <li><a href="#after">放大之后</a></li>
+          <li><a href="#trouble">出问题时</a></li>
+          <li><a href="#license">权重与许可</a></li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="section compare-section" id="compare" aria-labelledby="compare-title">
+      <h2 id="compare-title">比较结果</h2>
+      <p>同一段片段用每种方法放大 2 倍（672×384 到 1344×768），并排显示。为左右两侧各选一个片段和一种方法，然后用 <span class="ui">Still</span> 查看细节，用 <span class="ui">Video</span> 查看运动。在面部特写中，把 SeedVR2 和 SeedVR2 video 放在一起：逐帧处理时，眼睛周围和睫毛每帧都被重绘而抖动；按视频方式绘制时则稳定下来。</p>
+      <noscript><p>此比较需要 JavaScript。</p></noscript>
+      <div id="compare-panel" data-base="../assets/compare/" hidden>
+        <div class="compare-choices">
+          <label>片段
+            <select id="compare-clip">
+              <option value="person" data-note="人物：注意皮肤、睫毛和耳环。Real-ESRGAN 会让皮肤变平滑并丢失雀斑。SwiftVR 和 SeedVR2 会强化睫毛和雀斑。SeedVR2 video 绘制的细节与 SeedVR2 大致相同，帧间运动补偿抖动少 17%（2.47 对 2.98）。Open-H3 即使在 Light 下也会改变眼睛颜色；在 Medium 和 Strong 下雀斑会蔓延到额头，Strong 下耳环也会改变。">人物（风中头发，微笑）</option>
+              <option value="anime" data-note="动画：注意轮廓线和眼睛。SwiftVR 会让线条变粗糙，SeedVR2 会在眼睛周围加线。SeedVR2 video 会加入同类线条，在动画上其抖动与逐帧 SeedVR2 相同。Open-H3 的线条最干净，但在 Medium 和 Strong 下脸部和嘴会改变。">动画（奔跑的女孩）</option>
+              <option value="cat" data-note="猫：注意毛线和胡须。SwiftVR 和 SeedVR2 会加上明显的胡须和毛丝。SeedVR2 video 会加上同样的毛丝。它在表中的帧间变化与 SeedVR2 相同，但运动补偿抖动低 13%（2.16 对 2.49）。Open-H3 会一根一根地重绘毛线。在 Strong 下猫的姿态和斑纹也会改变，变成另一个场景。">猫（毛线与毛皮）</option>
+              <option value="face" data-note="面部特写：注意眼睛周围的皮肤、睫毛和牙齿。Standard 和 Real-ESRGAN 保持平滑；SwiftVR 和 SeedVR2 会加上皮肤质感和睫毛。逐帧处理时，SeedVR2 每帧都重绘眼睛周围的细节，因而抖动；SeedVR2 video 使其稳定（运动补偿的帧间抖动 1.73 对 2.09）。Open-H3 即使在 Light 下也会加上睫毛并改变眼睛颜色；在 Medium 和 Strong 下皮肤质感变平滑，脸部会略有变化。">面部特写（湿发，微笑）</option>
+            </select>
+          </label>
+          <label>左侧方法
+            <select id="compare-left">
+              <option value="standard" selected>Standard</option>
+              <option value="metalfx">MetalFX</option>
+              <option value="esrgan-general">Real-ESRGAN General</option>
+              <option value="esrgan-anime">Real-ESRGAN Anime</option>
+              <option value="swiftvr">SwiftVR</option>
+              <option value="swiftvr-4x">SwiftVR，以 4 倍还原后缩小</option>
+              <option value="seedvr2">SeedVR2</option>
+              <option value="seedvr2-video">SeedVR2 video</option>
+              <option value="openh3-light">Open-H3 Light</option>
+              <option value="openh3-medium">Open-H3 Medium</option>
+              <option value="openh3-strong">Open-H3 Strong</option>
+            </select>
+          </label>
+          <label>右侧方法
+            <select id="compare-right">
+              <option value="standard">Standard</option>
+              <option value="metalfx">MetalFX</option>
+              <option value="esrgan-general">Real-ESRGAN General</option>
+              <option value="esrgan-anime">Real-ESRGAN Anime</option>
+              <option value="swiftvr" selected>SwiftVR</option>
+              <option value="swiftvr-4x">SwiftVR，以 4 倍还原后缩小</option>
+              <option value="seedvr2">SeedVR2</option>
+              <option value="seedvr2-video">SeedVR2 video</option>
+              <option value="openh3-light">Open-H3 Light</option>
+              <option value="openh3-medium">Open-H3 Medium</option>
+              <option value="openh3-strong">Open-H3 Strong</option>
+            </select>
+          </label>
+        </div>
+        <div class="compare-buttons">
+          <button type="button" data-mode="still" aria-pressed="true">静态图</button>
+          <button type="button" data-mode="video" aria-pressed="false">视频</button>
+          <span class="compare-video-controls" id="compare-video-controls" hidden>
+            <button type="button" id="compare-play">暂停</button>
+            <button type="button" data-speed="1" aria-pressed="true">正常速度</button>
+            <button type="button" data-speed="0.25" aria-pressed="false">四分之一速度</button>
+          </span>
+        </div>
+        <div class="compare-panes">
+          <figure data-pane="left"><img src="../assets/compare/person/standard.jpg" width="640" height="360" alt=""><video width="640" height="360" muted playsinline preload="auto" hidden></video><figcaption></figcaption></figure>
+          <figure data-pane="right"><img src="../assets/compare/person/swiftvr.jpg" width="640" height="360" alt=""><video width="640" height="360" muted playsinline preload="auto" hidden></video><figcaption></figcaption></figure>
+        </div>
+        <p class="compare-note" id="compare-note" aria-live="polite"></p>
+      </div>
+      <p>在 <span class="ui">Quarter speed</span> 下更容易比较运动。注意头发或背景中的精细细节在移动时是否闪烁，以及脸部是否在中途改变。看起来是否自然取决于你的眼睛和素材，所以也请用自己的一段短视频试试。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">方法</th><th scope="col">耗时</th><th scope="col">帧间变化</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Standard</th><td>2 秒</td><td class="num">2.10</td></tr>
+            <tr><th scope="row">MetalFX</th><td>2 秒</td><td class="num">2.39</td></tr>
+            <tr><th scope="row">Real-ESRGAN General</th><td>4 秒</td><td class="num">1.77</td></tr>
+            <tr><th scope="row">Real-ESRGAN Anime</th><td>4 秒</td><td class="num">1.83</td></tr>
+            <tr><th scope="row">SwiftVR</th><td>18 秒</td><td class="num">1.86</td></tr>
+            <tr><th scope="row">SwiftVR，以 4 倍还原后缩小</th><td>约 1 分钟</td><td class="num">1.91</td></tr>
+            <tr><th scope="row">SeedVR2</th><td>约 5 分钟</td><td class="num">2.79</td></tr>
+            <tr><th scope="row">SeedVR2 video</th><td>约 10 分钟</td><td class="num">2.82</td></tr>
+            <tr><th scope="row">Open-H3 Light</th><td>约 6 分钟</td><td class="num">2.19</td></tr>
+            <tr><th scope="row">Open-H3 Medium</th><td>约 6 分钟</td><td class="num">2.87</td></tr>
+            <tr><th scope="row">Open-H3 Strong</th><td>约 7 分 30 秒</td><td class="num">4.16</td></tr>
+          </tbody>
+          <caption>时间为在 M5（24 GB）上把动画片段（73 帧）放大 2 倍的实测。变化量是几乎静止的猫片段（56 帧）相邻帧之间亮度的平均差，按 0–255 计；源为 2.20。数值越大表示画面帧间变化越大，但并不衡量运动看起来是否自然。</caption>
+        </table>
+      </div>
+      <p class="small muted">每段片段都是 H3MacPi 仅凭文本生成的。每个结果只运行一次，且都从相同区域裁出 640×360。为便于本页展示，视频经过重新压缩，因此比实际输出少一些精细颗粒。</p>
+    </section>
+
+    <section class="section section-narrow" id="steps" aria-labelledby="steps-title">
+      <h2 id="steps-title">逐步放大视频</h2>
+      <p>这也适用于其他视频文件，不只是 H3MacPi 制作的视频。每种方法都在应用内运行，无需其他程序。</p>
+      <ol class="steps">
+        <li><strong>选择视频。</strong> 有三种入口。
+          <ul>
+            <li>屏幕上的视频：<span class="ui">Video</span> → <span class="ui">Enlarge the Video Shown…</span>（在菜单栏中）</li>
+            <li>项目视频：在 <span class="ui">Project Videos and Images…</span> 中，该视频的 <span class="ui">More</span> → <span class="ui">Make an Enlarged Copy…</span></li>
+            <li>其他视频文件：<span class="ui">Video</span> → <span class="ui">Enlarge a Video File…</span></li>
+          </ul>
+        </li>
+        <li><strong>从 <span class="ui">Upscaler</span> 菜单选择方法。</strong> 其下方会显示说明。需要设置模型的方法会在这里通过 <span class="ui">Set up model…</span> 准备（<a href="#setup">步骤</a>）。</li>
+        <li><strong>选择 <span class="ui">Scale</span>。</strong> 只列出该方法可用的倍率，并附上生成后的尺寸。</li>
+        <li><strong>按 <span class="ui">Enlarge</span>。</strong> 项目视频会在项目中生成一个新副本，名称以倍率结尾（2 倍为 <code>_x2</code>）。项目外的视频则会让你选择保存位置。</li>
+        <li><strong>等待完成。</strong> 进度显示在窗口顶部，随时可按 <span class="ui">Cancel</span> 停止。对于项目外的视频，最后消息中的 <span class="ui">Show in Finder</span> 会打开保存文件所在位置。</li>
+      </ol>
+      <figure class="shot">
+        <img src="../assets/images/app-upscale-en.jpg" width="1000" height="680" loading="lazy" alt="“放大视频”面板。顶部是文件名和 672×384 → 1344×768，接着是选中 Standard 的 Upscaler 菜单及其说明，然后是 Scale 单选按钮（1.5x、2x、3x、4x、Custom），右下角是 Cancel 和 Enlarge 按钮。">
+        <figcaption>放大视频面板。更改方法时，倍率列表也随之改变。</figcaption>
+      </figure>
+      <div class="note"><p><strong>先在短视频上试用新方法。</strong> 即使是 5 秒的视频，SeedVR2 和 Open-H3 也要几分钟。你更喜欢哪种结果取决于素材，所以在长时间视频上使用某种方法前，先用短片比较。</p></div>
+    </section>
+
+    <section class="section section-narrow" id="choose" aria-labelledby="choose-title">
+      <h2 id="choose-title">选择方法</h2>
+      <p>按你想达到的效果选择。表中越靠上的方法完成得越快。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">你想要</th><th scope="col">方法</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">立刻变大，外观保持不变</th><td>Standard</td></tr>
+            <tr><th scope="row">比 Standard 略清晰</th><td>MetalFX</td></tr>
+            <tr><th scope="row">在短时间内为实拍或一般素材增加细节</th><td>Real-ESRGAN General</td></tr>
+            <tr><th scope="row">让动画或插画的线条和颜色更清晰</th><td>Real-ESRGAN Anime</td></tr>
+            <tr><th scope="row">找回皮肤、头发和织物的质感</th><td>SwiftVR</td></tr>
+            <tr><th scope="row">清理特写而不改变眼睛或眉毛</th><td>SwiftVR，以 4 倍还原后缩小</td></tr>
+            <tr><th scope="row">在不改变尺寸的情况下清理细节（Same size）</th><td>SwiftVR，以 4 倍还原后缩小（先试用）</td></tr>
+            <tr><th scope="row">优先考虑睫毛、皮肤质感等逐帧细节</th><td>SeedVR2</td></tr>
+            <tr><th scope="row">以 H3 自身生成的质量重绘图案和质感</th><td>Open-H3 regeneration</td></tr>
+            <tr><th scope="row">保留 SeedVR2 的细节，但避免头发和皮肤逐帧抖动</th><td>SeedVR2 video</td></tr>
+          </tbody>
+          <caption>你想要的，与应选择的方法。</caption>
+        </table>
+      </div>
+      <p>方法补充得越多，越可能出现源视频中没有的东西。如果脸部绝不能改变，请选择 Standard 或“SwiftVR，以 4 倍还原后缩小”。</p>
+    </section>
+
+    <section class="section section-narrow" id="scale" aria-labelledby="scale-title">
+      <h2 id="scale-title">选择倍率</h2>
+      <p>面板只列出该方法在此视频上可用的倍率，并附上生成后的尺寸。如果没有 3 倍或 4 倍，说明视频已触及下面的某一限制。</p>
+      <ul>
+        <li><strong>1.5 倍、2 倍、3 倍、4 倍</strong>：列出可用的倍率。</li>
+        <li><strong>Custom</strong>：输入最多两位小数的倍率。旁边的按钮以 0.1 增减，生成尺寸会随之显示。范围显示在 <span class="ui">Custom</span> 行。</li>
+        <li><strong>Same size</strong>：保持尺寸，只重绘精细细节。AI 方法提供此项；Standard 和 MetalFX 不提供，因为它们几乎不会改变什么。</li>
+      </ul>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">方法</th><th scope="col">倍率范围</th><th scope="col">尺寸上限</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Standard、MetalFX</th><td class="num">1.1 倍至 8 倍</td><td>边长 4096 像素</td></tr>
+            <tr><th scope="row">Real-ESRGAN（General、Anime）</th><td class="num">1 倍至 4 倍</td><td>边长 4096 像素</td></tr>
+            <tr><th scope="row">SwiftVR（两种方法）、SeedVR2</th><td class="num">1 倍至 4 倍</td><td>边长 4096 像素，且不超过本机 GPU 内存</td></tr>
+            <tr><th scope="row">SeedVR2 video</th><td class="num">1 倍至 4 倍</td><td>边长 4096 像素，且不超过本机 GPU 内存（24 GB 时最高 1920×1088；16 GB 不可用）</td></tr>
+            <tr><th scope="row">Open-H3 regeneration</th><td class="num">1 倍至 4 倍</td><td>1344×768 像素（H3 的上限）</td></tr>
+          </tbody>
+          <caption>各方法的倍率与限制。</caption>
+        </table>
+      </div>
+      <p>Open-H3 会把尺寸取整到 32 的倍数，并按宽高比缩小直到符合上限。例如 672×384 的 2 倍正好是 1344×768，而 960×544 在任何倍率下都会变成 1344×768。已经达到上限的视频只提供 Same size。</p>
+    </section>
+
+    <section class="section section-narrow" id="methods" aria-labelledby="methods-title">
+      <h2 id="methods-title">各方法的使用</h2>
+
+      <h3>Standard（高质量缩放）</h3>
+      <p>与尺寸菜单中 2 倍放大相同的高质量重采样。它按原样放大外观，因此最接近源视频，闪烁也少。不确定时可把它作为参照。无需设置。</p>
+
+      <h3>MetalFX（边缘保留）</h3>
+      <p>Apple 的 MetalFX 在放大时沿边缘处理，比 Standard 略清晰。无需设置。</p>
+
+      <h3>Real-ESRGAN General（AI 放大）</h3>
+      <p>AI 在放大的同时补充细节。适合实拍和一般素材。由于会补充细节，可能出现源视频中没有的图案。权重内置于应用中，可立即使用。</p>
+
+      <h3>Real-ESRGAN Anime（AI 放大）</h3>
+      <p>让线条和色块更清晰。适合动画和插画，耗时约为 General 的一半。可立即使用。</p>
+
+      <h3>SwiftVR（AI 视频超分辨率）</h3>
+      <p>会观察整段视频的 AI 在放大的同时重新画出质感和细节。用于找回皮肤、头发和织物的质感。它会补充很多细节，边缘处可能出现线条。首次使用需要<a href="#setup">设置模型</a>。</p>
+
+      <h3>SwiftVR，以 4 倍还原后缩小（质感更温和）</h3>
+      <p>同一个模型以 4 倍还原，再把结果降到你所选的尺寸。它较少重绘眼睛和眉毛，质感更温和、更接近源视频。在 Same size 下也建议先试这个。耗时约为 SwiftVR 的五倍，并与 SwiftVR 共用模型。</p>
+      <p>当 4 倍阶段无法放入 GPU 内存时，会自动分块还原。当 4 倍会超过边长 4096 像素时，会降为 3 倍，再降为 2 倍。选择 4 倍与 SwiftVR 的结果相同。</p>
+
+      <h3>SeedVR2（AI 超分辨率，细节优先；很慢，实验性）</h3>
+      <p>每次重绘一帧。睫毛、皮肤质感和织物比 SwiftVR 更强，但结果可能偏离源视频，脸部外观可能改变。毛皮中可能出现摩尔纹，闪烁可能增加。每帧需要数秒。首次使用需要<a href="#setup">设置模型</a>。</p>
+
+      <h3>SeedVR2 video（闪烁更少；很慢，实验性）</h3>
+      <p>同一个 SeedVR2-3B 以 17 帧为窗口重绘视频，而不是一次一帧（自 v0.7.11 起）。相邻窗口共享 5 帧并交叉淡化，因此没有可见接缝。细节按 SeedVR2 的方式绘制，但头发、皮肤和毛皮的逐帧抖动更少。在上面的比较中，运动补偿的帧间抖动在面部特写和人物上比逐帧低 17%，在猫上低 13%，在面部特写上低于 SwiftVR 和 Open-H3。在动画上则不变。代价是细节略柔和。耗时约为逐帧 SeedVR2 的两倍，使用约 13 GB GPU 内存。24 GB 的 Mac 最高可达 1920×1088（超过 1344×768 时中间状态以 8 位保存，在 1920×1088 时以 4 位保存，这会使输出略有变化；16 GB 的 Mac 不可用）。权重与逐帧 SeedVR2 相同，因此<a href="#setup">模型设置</a>只需做一次。</p>
+
+      <h3>Open-H3 regeneration（由 H3 重绘，最高 1344×768；很慢，实验性）</h3>
+      <p>与其说是放大，不如说是 H3 本身在更大的画布上重绘视频。SeedVR2 一次处理一帧，而它把所有帧一起重绘。运动看起来是否自然因视频而异，所以选择前先比较。它会复用生成时的提示词和种子，因此无需输入。你可以选择<a href="#strength">重绘强度</a>。</p>
+      <p>只有部分视频符合条件：</p>
+      <ul>
+        <li>在本应用中生成的项目视频（视频旁必须有 latent 文件 <code>.h3lt</code>；v0.5.0 之前的视频和导入的视频不符合条件）。</li>
+        <li>对于拼接的视频，请在拼接前对每个片段使用。</li>
+        <li>对于已放大的视频，请从它来源的视频重新生成。</li>
+      </ul>
+      <p>首次使用需要<a href="#setup">设置模型</a>。</p>
+    </section>
+
+    <section class="section section-narrow" id="setup" aria-labelledby="setup-title">
+      <h2 id="setup-title">设置 AI 模型</h2>
+      <p>SwiftVR、SeedVR2（其视频方法共用）和 Open-H3 的权重不在应用内，因此每个都需要设置一次。Standard、MetalFX 和 Real-ESRGAN 无需设置。</p>
+      <ol class="steps">
+        <li><strong>在 <span class="ui">Upscaler</span> 菜单中选择方法。</strong> 如果尚未设置，说明下方会出现橙色提示和 <span class="ui">Set up model…</span> 按钮。设置完成前 <span class="ui">Enlarge</span> 不可用。</li>
+        <li><strong>按 <span class="ui">Set up model…</span>。</strong> 也可以从 <span class="ui">Model Manager</span> → <span class="ui">Upscaling models</span> 打开。</li>
+        <li><strong>阅读许可提示并确认。</strong> 确认后开始下载。</li>
+        <li><strong>等待完成。</strong> 文件会用 SHA-256 与来源记录核对，随后的转换或解压会自动进行。结束后即可用该方法放大。</li>
+      </ol>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">方法</th><th scope="col">下载</th><th scope="col">设置之后</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">SwiftVR（两种方法共用）</th><td>约 20 GB；中断后可续传</td><td>针对本机转换（M5 上约 4.6 GB，其他机型约 8.9 GB）。转换后，<span class="ui">Delete Original Weights…</span> 可删除原始的 20 GB。以后再次转换（例如应用更新后）则需要重新下载</td></tr>
+            <tr><th scope="row">SeedVR2</th><td>约 4.7 GB；中断后可续传</td><td>无需转换</td></tr>
+            <tr><th scope="row">Open-H3 regeneration</th><td>合并后的 LoRA 约 12.5 GB，latent upscaler 约 0.7 GB</td><td>只在本机提取 refiner 部分（约 4.2 GB），并删除合并后的 LoRA。如果 LoRA 文件夹中有相同版本，会复用 LightX2V Turbo v1.2</td></tr>
+          </tbody>
+          <caption>设置所需空间。</caption>
+        </table>
+      </div>
+      <div class="warn"><p><strong>先检查可用磁盘空间。</strong> 在转换或解压结束前，下载的文件和生成的新文件都需要空间。</p></div>
+    </section>
+
+    <section class="section section-narrow" id="strength" aria-labelledby="strength-title">
+      <h2 id="strength-title">选择 Open-H3 的强度</h2>
+      <p>选择 Open-H3 regeneration 后，倍率下方会出现 <span class="ui">Redraw strength</span>。它决定重绘前视频被加噪的程度：越强，补充得越多，结果也越偏离源视频。面板每次打开都会回到 <span class="ui">Light</span>。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">强度</th><th scope="col">结果</th><th scope="col">适用情形</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Light（σ 0.4，默认）</th><td>保留人物和构图，重绘精细质感。补充的细节最少</td><td>你想要同一段视频的更高画质</td></tr>
+            <tr><th scope="row">Medium（σ 0.7）</th><td>保留构图，但表情和脸部可能改变</td><td>脸部可以略有变化，并且你想补充更多</td></tr>
+            <tr><th scope="row">Strong（σ 0.909）</th><td>补充最多。可能变成另一个人或另一幅画面，动画也可能变成实拍</td><td>你不介意偏离源视频。耗时约为 1.3 倍</td></tr>
+          </tbody>
+          <caption>重绘强度。σ 是噪声量。</caption>
+        </table>
+      </div>
+      <figure class="shot">
+        <img src="../assets/images/app-upscale-openh3-en.jpg" width="1000" height="998" loading="lazy" alt="选择了 Open-H3 regeneration 的“放大视频”面板。倍率为 Same size、1.5x、2x 和 Custom，其下是 Redraw strength 开关（Light σ 0.4、Medium σ 0.7、Strong σ 0.909），再往下是预计时间。">
+        <figcaption>选择了 Open-H3 regeneration 的面板。更改强度会改变说明和预计时间。</figcaption>
+      </figure>
+      <p>即使强度相同，结果也会因视频而异，所以最稳妥的是先用短片、从 <span class="ui">Light</span> 开始试。你选择的强度会保存在视频的记录中。</p>
+    </section>
+
+    <section class="section section-narrow" id="time" aria-labelledby="time-title">
+      <h2 id="time-title">耗时与内存</h2>
+      <p>在 M5 Mac（24 GB）上实测。在没有 M5 张量单元的 Mac 上，SeedVR2 的耗时会是数倍。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">方法</th><th scope="col">耗时</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Standard、MetalFX</th><td>几秒</td></tr>
+            <tr><th scope="row">Real-ESRGAN General</th><td>800×544 下每帧约 0.08 秒，1620×1080 下约 0.32 秒</td></tr>
+            <tr><th scope="row">Real-ESRGAN Anime</th><td>800×544 下每帧约 0.05 秒，1620×1080 下约 0.18 秒</td></tr>
+            <tr><th scope="row">SwiftVR</th><td>960×544 的 5 秒视频 2 倍放大：约 40 秒</td></tr>
+            <tr><th scope="row">SwiftVR，以 4 倍还原后缩小</th><td>544×960 的 5 秒视频 2 倍放大：约 4 分钟</td></tr>
+            <tr><th scope="row">SeedVR2</th><td>672×384 的 5 秒视频 2 倍放大：约 8 分钟（约 10 GB GPU 内存）。960×544 的 5 秒视频 2 倍放大：约 21 分钟（约 13 GB）</td></tr>
+            <tr><th scope="row">SeedVR2 video</th><td>672×384 的 5 秒视频 2 倍放大：约 17 分钟（约 13 GB）。960×384 的 5 秒视频放大到 1920×768：约 26 分钟（约 15 GB）。960×544 的 5 秒视频放大到 1920×1088：约 35 分钟（约 17 GB，为 24 GB Mac 的上限）</td></tr>
+            <tr><th scope="row">Open-H3 regeneration</th><td>672×384 的 56 帧 2 倍放大：Light 约 4 至 5 分钟，Strong 约 5.5 至 7 分钟。1344×768 的 5 秒视频在 Strong 下约需 12 分钟（内存与生成时相同，约 15 GB）</td></tr>
+          </tbody>
+          <caption>在 M5（24 GB）上的大致耗时。</caption>
+        </table>
+      </div>
+      <p>对于 Open-H3，面板会显示此视频和强度下的估计值。SwiftVR、SeedVR2（两种方法）和 Open-H3 会占用整个 GPU，因此无法在生成、构建缓存或导入视频期间运行。请等这些完成后再放大。</p>
+    </section>
+
+    <section class="section section-narrow" id="after" aria-labelledby="after-title">
+      <h2 id="after-title">放大之后</h2>
+      <ul>
+        <li><strong>声音与记录</strong>：声音和文件的 AI 生成信息保持不变。</li>
+        <li><strong>原视频</strong>：原视频保持原样。不能覆盖保存到原视频本身。</li>
+        <li><strong>保存</strong>：只有写入结束后才会替换文件，因此失败或取消绝不会删除目标位置已有的文件。</li>
+        <li><strong>续写</strong>：放大后的视频可以像其他视频一样<a href="guide.html#continue">续写</a>。续写会按原视频的尺寸生成，然后用相同倍率（对 Open-H3 还要用相同强度）以同样方式放大。<span class="ui">Join and Export</span> 会拼接放大后的视频。放大后视频的放大副本不能续写。</li>
+        <li><strong>拼接视频</strong>：拼接后的视频也可以放大（Open-H3 除外）。</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="trouble" aria-labelledby="trouble-title">
+      <h2 id="trouble-title">出问题时</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">会发生什么</th><th scope="col">该检查什么</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><span class="ui">Enlarge</span> 无法按下</th><td>模型未设置、正在生成或导入，或自定义倍率超出范围。原因会显示在说明或倍率下方</td></tr>
+            <tr><th scope="row">没有列出 3 倍或 4 倍</th><td>已触及限制：边长 4096 像素、GPU 内存，或 Open-H3 的 1344×768。限制显示在倍率下方。请选择更小的倍率，或用 Standard 放大</td></tr>
+            <tr><th scope="row">“This upscaler can't enlarge this video.”</th><td>没有适合本机内存或其他限制的倍率。请选择其他方法</td></tr>
+            <tr><th scope="row">Open-H3 提示视频的 latent 文件（.h3lt）缺失</th><td>视频来自 v0.5.0 之前，或其 latent 文件已不存在。无法使用 Open-H3；请选择其他方法</td></tr>
+            <tr><th scope="row">“Open-H3 regeneration works only on videos this app generated (with a record and a latent file).”</th><td>你打开了项目外的文件。请从项目视频的 <span class="ui">More</span> 菜单重新打开</td></tr>
+            <tr><th scope="row">Open-H3 提示帧数不一致</th><td>这是拼接视频。请在拼接前对每个片段重新生成</td></tr>
+            <tr><th scope="row">脸部或眼睛改变</th><td>使用 Open-H3 时，降到 <span class="ui">Light</span>。使用 SeedVR2 或 SwiftVR 时，试试“SwiftVR，以 4 倍还原后缩小”</td></tr>
+            <tr><th scope="row">出现了源视频中没有的图案</th><td>是 Real-ESRGAN 或 SwiftVR 添加的。改用“SwiftVR，以 4 倍还原后缩小”或 Standard</td></tr>
+            <tr><th scope="row">闪烁增加</th><td>SeedVR2 或 SwiftVR 可能出现。使用 SeedVR2 时改用“SeedVR2 video”；使用 SwiftVR 时试试“SwiftVR，以 4 倍还原后缩小”：在相同尺寸的比较中，六个视频里有五个的闪烁比源视频更少</td></tr>
+            <tr><th scope="row">耗时太长</th><td>按 <span class="ui">Cancel</span>，然后降低倍率或选择更快的方法。目标位置已有的文件不会被删除</td></tr>
+          </tbody>
+          <caption>常见问题及该检查的内容。</caption>
+        </table>
+      </div>
+      <p>如果仍无法解决，请见<a href="faq.html">故障排查</a>或<a href="https://github.com/qg-hs/H3MacPi/issues">Issues</a>。</p>
+    </section>
+
+    <section class="section section-narrow" id="license" aria-labelledby="license-title">
+      <h2 id="license-title">权重与许可</h2>
+      <p>权重和许可因方法而异。设置界面会显示许可提示和文本。哪些条款适用于你的使用，需要你自行判断。</p>
+      <ul>
+        <li><strong>Real-ESRGAN</strong>：训练权重（BSD-3-Clause）内置于应用中。</li>
+        <li><strong>SwiftVR</strong>：权重不在应用内。它们从模型卡声明 Apache License 2.0 的版本下载，并用 SHA-256 校验。</li>
+        <li><strong>SeedVR2</strong>：权重不在应用内。ByteDance Seed 以 Apache License 2.0 发布的 SeedVR2-3B 的 8 位 MLX 导出，从固定版本下载并用 SHA-256 校验。</li>
+        <li><strong>Open-H3 regeneration</strong>：权重不在应用内。refiner LoRA 适用 MiniMax H3 Community License Agreement。</li>
+      </ul>
+      <p>另请参见指南中的<a href="guide.html#upscale">事后放大</a>和<a href="faq.html#license">许可</a>。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/issues">报告问题（Issues）</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/blob/main/README.md">README</a></li>
+        <li><a href="faq.html#license">许可</a></li>
+        <li><a href="../en/" hreflang="en" lang="en">English</a></li><li><a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
+      </ul>
+      <p>H3MacPi by qg-hs</p>
+      <p class="small muted">H3MacPi 是一个 macOS 应用，基于 Salvatore Sanfilippo（antirez）的 <a href="https://github.com/antirez/h3.c">h3.c</a>（MIT License）。视频使用 <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a> 生成，这是 MiniMax 的视频生成模型，遵循其自身的许可协议 MiniMax H3 Community License。</p>
+    </div>
+  </footer>
+  <script src="../assets/js/compare.js" defer></script>
+  <script src="../assets/js/main.js" defer></script>
+</body>
+</html>

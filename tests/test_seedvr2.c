@@ -243,7 +243,7 @@ int main(void) {
     if (!dir) {
         snprintf(fallback, sizeof(fallback), "%s/models/seedvr2/SeedVR2-3B-mlx-int8", getenv("HOME") ? getenv("HOME") : ".");
         if (!exists(fallback))
-            snprintf(fallback, sizeof(fallback), "%s/Library/Application Support/H3cApp/Upscalers/SeedVR2",
+            snprintf(fallback, sizeof(fallback), "%s/Library/Application Support/H3MacPi/Upscalers/SeedVR2",
                      getenv("HOME") ? getenv("HOME") : ".");
         dir = fallback;
     }

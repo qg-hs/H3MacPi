@@ -1,27 +1,27 @@
 {
-  "note": "Phase 0 of plans/PROMPT_PLAN.ja.md. 20 short requests as a user would type them. dialogue: lines that must come out word for word inside <d>...</d>. screen_text: text that must come out word for word inside English double quotes.",
+  "note": "Phase 0 of plans/PROMPT_PLAN.md. 20 short requests as a user would type them. dialogue: lines that must come out word for word inside <d>...</d>. screen_text: text that must come out word for word inside English double quotes.",
   "cases": [
-    {"id": "t01", "mode": "t2va", "seconds": 5, "prompt": "森の中で豹頭の戦士が立ち上がる"},
-    {"id": "t02", "mode": "t2va", "seconds": 5, "prompt": "雨の夜の交差点で、赤い傘をさした女性が振り返る"},
-    {"id": "t03", "mode": "t2va", "seconds": 6, "prompt": "台所で祖母が味噌汁をよそいながら「熱いから気をつけてね」と言う", "dialogue": ["熱いから気をつけてね"]},
-    {"id": "t04", "mode": "t2va", "seconds": 6, "prompt": "古い喫茶店の看板に「珈琲 月光」と書かれている。ドアが開いて店主が出てくる", "screen_text": ["珈琲 月光"]},
-    {"id": "t05", "mode": "t2va", "seconds": 5, "prompt": "砂浜を走る柴犬を、低い位置から追いかける"},
-    {"id": "t06", "mode": "t2va", "seconds": 8, "prompt": "二人の高校生が屋上で話す。男子「明日、転校するんだ」女子「…知ってた」", "dialogue": ["明日、転校するんだ", "…知ってた"]},
-    {"id": "t07", "mode": "t2va", "seconds": 7, "prompt": "宇宙ステーションの窓から地球を見下ろす宇宙飛行士。カメラはゆっくり引く"},
-    {"id": "t08", "mode": "t2va", "seconds": 5, "prompt": "アニメ調。桜並木を自転車で走る少女、花びらが舞う"},
-    {"id": "t09", "mode": "t2va", "seconds": 5, "prompt": "3つの青い風船と1つの黄色い風船が、灰色の空に上っていく"},
-    {"id": "t10", "mode": "t2va", "seconds": 10, "prompt": "料理番組風。シェフがフライパンで炒飯をあおり、最後にカメラに向かって「Bon appétit!」と言う", "dialogue": ["Bon appétit!"]},
+    {"id": "t01", "mode": "t2va", "seconds": 5, "prompt": "森林中，豹头战士站起身来"},
+    {"id": "t02", "mode": "t2va", "seconds": 5, "prompt": "雨夜的十字路口，撑红伞的女子回过头"},
+    {"id": "t03", "mode": "t2va", "seconds": 6, "prompt": "厨房里，祖母一边盛味噌汤一边说「小心烫」", "dialogue": ["小心烫"]},
+    {"id": "t04", "mode": "t2va", "seconds": 6, "prompt": "老咖啡馆的招牌上写着「咖啡 月光」。门开了，店主走出来", "screen_text": ["咖啡 月光"]},
+    {"id": "t05", "mode": "t2va", "seconds": 5, "prompt": "从低处跟拍在沙滩上奔跑的柴犬"},
+    {"id": "t06", "mode": "t2va", "seconds": 8, "prompt": "两个高中生在楼顶说话。男生「明天我要转学了」女生「…我早就知道」", "dialogue": ["明天我要转学了", "…我早就知道"]},
+    {"id": "t07", "mode": "t2va", "seconds": 7, "prompt": "宇航员从空间站的窗户俯视地球。镜头缓慢拉远"},
+    {"id": "t08", "mode": "t2va", "seconds": 5, "prompt": "动画风格。少女骑着自行车穿过樱花道，花瓣飞舞"},
+    {"id": "t09", "mode": "t2va", "seconds": 5, "prompt": "三个蓝色气球和一个黄色气球升向灰色的天空"},
+    {"id": "t10", "mode": "t2va", "seconds": 10, "prompt": "美食节目风格。厨师用平底锅翻炒米饭，最后对着镜头说「Bon appétit!」", "dialogue": ["Bon appétit!"]},
 
-    {"id": "i01", "mode": "i2va", "seconds": 5, "prompt": "この人物がゆっくり微笑んで、こちらに手を振る"},
-    {"id": "i02", "mode": "i2va", "seconds": 5, "prompt": "猫が目を覚まして伸びをする"},
-    {"id": "i03", "mode": "i2va", "seconds": 6, "prompt": "風景にゆっくり霧が流れ込み、カメラが前に進む"},
-    {"id": "i04", "mode": "i2va", "seconds": 5, "prompt": "写真の女性が「おはよう、今日もよろしくね」と話す", "dialogue": ["おはよう、今日もよろしくね"]},
-    {"id": "i05", "mode": "i2va", "seconds": 5, "prompt": "車が発進して画面の右へ走り去る"},
-    {"id": "i06", "mode": "i2va", "seconds": 8, "prompt": "ロボットが箱を持ち上げ、棚に置く。途中で箱を落としそうになる"},
+    {"id": "i01", "mode": "i2va", "seconds": 5, "prompt": "这个人物慢慢微笑，朝这边挥手"},
+    {"id": "i02", "mode": "i2va", "seconds": 5, "prompt": "猫醒来伸了个懒腰"},
+    {"id": "i03", "mode": "i2va", "seconds": 6, "prompt": "雾气缓缓流入风景，镜头向前推进"},
+    {"id": "i04", "mode": "i2va", "seconds": 5, "prompt": "照片中的女子说「早上好，今天也请多关照」", "dialogue": ["早上好，今天也请多关照"]},
+    {"id": "i05", "mode": "i2va", "seconds": 5, "prompt": "汽车启动，向画面右侧驶去"},
+    {"id": "i06", "mode": "i2va", "seconds": 8, "prompt": "机器人举起箱子放到架子上，中途差点把箱子摔了"},
 
-    {"id": "f01", "mode": "fl2va", "seconds": 6, "prompt": "朝の街から夜の街へ、同じ構図のまま時間が流れる"},
-    {"id": "f02", "mode": "fl2va", "seconds": 5, "prompt": "蕾が開いて満開の花になる"},
-    {"id": "f03", "mode": "fl2va", "seconds": 6, "prompt": "人物が椅子から立ち上がり、窓際まで歩く"},
-    {"id": "f04", "mode": "fl2va", "seconds": 8, "prompt": "カメラが建物の外から窓を抜けて室内に入る"}
+    {"id": "f01", "mode": "fl2va", "seconds": 6, "prompt": "从清晨的街道到夜晚的街道，构图不变，时间流逝"},
+    {"id": "f02", "mode": "fl2va", "seconds": 5, "prompt": "花蕾绽放成盛开的花"},
+    {"id": "f03", "mode": "fl2va", "seconds": 6, "prompt": "人物从椅子上站起，走到窗边"},
+    {"id": "f04", "mode": "fl2va", "seconds": 8, "prompt": "镜头从建筑外穿过窗户进入室内"}
   ]
 }

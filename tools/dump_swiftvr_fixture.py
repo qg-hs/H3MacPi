@@ -11,7 +11,7 @@ local (misc/ is gitignored).
 
     python tools/dump_swiftvr_fixture.py \
         --swiftvr-repo /path/to/SwiftVR \
-        --model-dir "$HOME/Library/Application Support/H3cApp/Upscalers/SwiftVR" \
+        --model-dir "$HOME/Library/Application Support/H3MacPi/Upscalers/SwiftVR" \
         --video some_clip.mp4 --out misc/fixtures/swiftvr-768x544
 
 Needs torch, safetensors, diffusers, pillow and av in the environment (a

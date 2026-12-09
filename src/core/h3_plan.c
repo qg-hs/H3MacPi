@@ -68,7 +68,7 @@ static const double vision_output_per_token = 4.0 * 5120 * 2;
  * With the MLP in pieces of 4096 rows at most (the default since) and the
  * scratch returned, 2 steps measured 5.01 GiB at 19293 tokens on the
  * one-call attention path and 5.80 in pieces (about 142 and 174 KiB a
- * token; docs/perf/DIFFUSERS_FFN_SPLIT.ja.md). The estimate is left where
+ * token; docs/perf/DIFFUSERS_FFN_SPLIT.md). The estimate is left where
  * it was, above both: neither was measured on a 16 GB Mac or on an M1 to
  * M4. */
 static const double dit_fixed = 4.0 * GIB;
@@ -79,7 +79,7 @@ static const double dit_per_token =
  * which token reduction can grow by a hidden-sized snapshot; the quantized
  * activation takes a byte a value: 126 KiB. Measured with the int8
  * attention cache streaming every block (docs/perf/
- * DIFFUSERS_BASELINE.ja.md): 116.4 KiB a token and 2.45 GiB beside them at
+ * DIFFUSERS_BASELINE.md): 116.4 KiB a token and 2.45 GiB beside them at
  * 2 steps, 2.78 at 20 (3.56 GiB at 9895 tokens, 4.87 at 21735, 3.88 at
  * 9895 with 20 steps). Core reuse keeps two more hidden-sized buffers,
  * which dit_fixed's margin over those covers up to about 60000 tokens. */
@@ -107,7 +107,7 @@ static const double video_encoder_margin = 0.6 * GIB;
  * until it is written. Loading peaks above that for a moment, as the last
  * blocks arrive (and, for int8, are quantized from F32).
  *
- * Measured on the 24 GB M5 (docs/perf/DIFFUSERS_FFN_SPLIT.ja.md, 13), int8: the
+ * Measured on the 24 GB M5 (docs/perf/DIFFUSERS_FFN_SPLIT.md, 13), int8: the
  * load 3.2 to 4.9 GiB (5.1 after a resident DiT), and at 960x544 4.8 GiB
  * for 243 frames and 5.3 to 5.4 for 362, which is 3.3 to 3.4 beside the
  * frames. F32 (tensor units off, as on an M1 to M4): the load 11.1 to 11.8
@@ -131,7 +131,7 @@ static const double video_decoder_weights_f32 = 9.7 * GIB;
  * KiB); the frames leave as they come. Its int8 linears (M5) take about
  * 0.9 GiB more while the first layer is set up, which is its peak only for
  * a small clip: the floor. Measured on the 24 GB M5, the head alone
- * (plans/PI_H3_PLAN.ja.md, 8.9), int8 / F32: 2.39 / 1.53 GiB at 384x384 and
+ * (plans/PI_H3_PLAN.md, 8.9), int8 / F32: 2.39 / 1.53 GiB at 384x384 and
  * 56 frames (9792 tokens), 2.23 / 2.12 at 832x480 and 124 (57720), 3.95 /
  * 4.04 at 1344x768 and 124 (149184). */
 static const double pixel_head_fixed = 1.5 * GIB;

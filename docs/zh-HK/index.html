@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="zh-HK" data-alt-href="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>H3MacPi — 想象它。讓它動起來。聽見它的聲音。全在你的 Mac 上。</title>
+  <meta name="description" content="H3MacPi is a macOS app that makes still images from text and short videos with sound from text and images on your Apple Silicon Mac, using the MiniMax H3 video model and its image models. How to download, install, get the model and make a first video.">
+  <link rel="canonical" href="https://qg-hs.github.io/H3MacPi/zh-HK/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/">
+  <link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/">
+  <link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_HK">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:site_name" content="H3MacPi">
+  <meta property="og:title" content="H3MacPi — Picture it. Move it. Hear it. All on your Mac.">
+  <meta property="og:description" content="A macOS app that makes still images from text and short videos with sound from text and images on Apple Silicon. A ready-to-use app: no Python, PyTorch or ComfyUI setup.">
+  <meta property="og:url" content="https://qg-hs.github.io/H3MacPi/zh-HK/">
+  <meta property="og:image" content="https://qg-hs.github.io/H3MacPi/assets/images/og-image-en.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3MacPi</a>
+      <nav class="site-nav" aria-label="站點">
+        <ul>
+          <li><a href="#examples">示例</a></li>
+          <li><a href="#requirements">系統要求</a></li>
+          <li><a href="getting-started.html">快速入門</a></li>
+          <li><a href="guide.html">指南</a></li>
+          <li><a href="image.html">圖像</a></li>
+          <li><a href="gguf.html">GGUF</a></li>
+          <li><a href="faq.html">問題排查</a></li>
+          <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+          <li class="lang-switch"><a href="../zh-Hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="../en/" hreflang="en" lang="en">English</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">適用於 macOS 的 H3MacPi</p>
+        <h1 id="hero-title"><span class="phrase">想象它。</span> <span class="phrase">讓它動起來。</span> <span class="phrase">聽見它的聲音。</span><br><span class="phrase">全在你的 Mac 上。</span></h1>
+        <p class="lead">H3MacPi 是一款 macOS 應用，基於 MiniMax 的影片生成模型 MiniMax H3 及其圖像模型構建。它能根據文字繪製靜幀圖像，再把圖像或純文字變成帶運動和聲音的短影片。從 v0.10.0 起，它還能生成和編輯靜幀圖像。生成過程在你的 Apple Silicon Mac 上執行。這是一款開箱即用的應用，無需搭建 Python、PyTorch 或 ComfyUI 環境。</p>
+        <p class="powered">由 <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a> 驅動 —— 這是一款獨立應用，並非 MiniMax 的官方產品。</p>
+        <div class="cta-row">
+          <a class="button button-primary" href="https://github.com/qg-hs/H3MacPi/releases/download/v1.0.0/H3MacPi-1.0.0.dmg">下載最新版本</a>
+          <a class="button button-secondary" href="getting-started.html">如何開始使用</a>
+        </div>
+        <p class="cta-note">適用於執行 macOS 15 Sequoia 或更高版本的 Apple Silicon Mac。MiniMax H3 模型需要單獨下載（官方模型約 144 GB 起，<a href="gguf.html">量化模型（GGUF）</a>約 35–45 GB；<a href="choose-model.html">該選哪個</a>），並遵循 MiniMax H3 自己的許可協議。靜幀圖像還需要一個圖像模型（約 10–29 GB）。</p>
+      </div>
+      <figure class="hero-shot">
+        <img src="../assets/images/app-window-en.jpg" width="1520" height="1001" alt="英文介面的 H3MacPi 視窗。預覽區顯示一段生成的風景影片：黃昏時分，一個人在石頭廣場上彈吉他；預覽區上方有 Export Video…、Settings Used…、Use as Reference 和 Show in Finder 按鈕，下方是收起的提示詞面板，帶有一行摘要、Continue 和向上箭頭的生成按鈕。">
+        <figcaption>真實的 H3MacPi v0.13.0 視窗，顯示用吉他手提示詞生成的影片（生成過程中面板會收起）。</figcaption>
+      </figure>
+    </section>
+
+    <section class="section updates" id="updates" aria-labelledby="updates-title">
+      <h2 id="updates-title">更新</h2>
+      <ul class="update-list">
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v1.0.0"><strong>v1.0.0</strong><span class="update-date">（<time datetime="2026-12-09">2026 年 12 月 9 日</time>）</span>H3MacPi 首個正式版本：應用更名為 H3MacPi；介面預設簡體中文，並支援英文和香港繁體中文。</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.13.2"><strong>v0.13.2</strong><span class="update-date">（<time datetime="2026-12-05">2026 年 12 月 5 日</time>）</span>pi-H3 1.5：檔名以 <code>pi_h3_1_5_</code> 開頭的檔案按 1.5 的間隔取樣（在試過的五個場景中，畫面和聲音都沒有損壞，耗時與 1.0 相同）</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.13.1"><strong>v0.13.1</strong><span class="update-date">（<time datetime="2026-11-30">2026 年 11 月 30 日</time>）</span>層數較少時可以按 H3-Tiny 的順序跳過部分模組，從而保留音訊所依賴的模組（在試過的場景中，即使把音訊和參考圖像降到 43 層也依然正常，去噪時間縮短約 15%）</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.13.0"><strong>v0.13.0</strong><span class="update-date">（<time datetime="2026-11-29">2026 年 11 月 29 日</time>）</span>實驗性的輕量文字編碼器（Qwen3-VL-4B 和 2B 需要 key，Qwen3.5-9B 需要投影和 LoRA），可在從文字和圖像生成影片以及 MiniMax H3 Image 中替代 Qwen3-VL-32B，模型下載嚮導中也會提供；pi-H3 聲音中的低頻轟鳴減少</a></li>
+      </ul>
+      <p class="small"><a href="updates.html">所有更新（每個版本）</a></p>
+    </section>
+
+    <section class="section" id="examples" aria-labelledby="examples-title">
+      <h2 id="examples-title">示例</h2>
+      <h3 id="examples-videos">影片</h3>
+      <p>這些影片用 H3MacPi v0.4.4（模型：MiniMax H3）根據下面的提示詞生成。它們都有聲音；按播放即可聽到（不會自動播放）。</p>
+      <div class="examples">
+        <figure class="example">
+          <div class="media">
+            <video controls playsinline preload="none" width="512" height="512" poster="../assets/video/ex2-poster.jpg" aria-label="示例 2：一隻貓在木地板上玩毛線球（512×512）">
+              <source src="../assets/video/ex2.mp4" type="video/mp4">
+              <a href="../assets/video/ex2.mp4">開啟影片檔案</a>
+            </video>
+          </div>
+          <figcaption>
+            <p class="spec">方形，Medium（512×512），5 秒，帶聲音</p>
+            <p class="small muted">從文字生成，20 步，速度“Standard”，種子 7。耗時 5 分 59 秒（M5，24 GB）。</p>
+            <p class="prompt">A small orange cat plays with a ball of yarn on a wooden floor in soft afternoon light. Static camera, gentle movement. Soft room ambience, no speech, no music.</p>
+          </figcaption>
+        </figure>
+        <figure class="example">
+          <div class="media">
+            <video controls playsinline preload="none" width="1344" height="768" poster="../assets/video/ex3-poster.jpg" aria-label="示例 3：黃昏時分，一位街頭音樂家在石頭廣場上彈吉他（橫向，2 倍放大）">
+              <source src="../assets/video/ex3.mp4" type="video/mp4">
+              <a href="../assets/video/ex3.mp4">開啟影片檔案</a>
+            </video>
+          </div>
+          <figcaption>
+            <p class="spec">橫向，Medium（以 672×384 生成，2 倍放大到 1344×768），5 秒，帶聲音</p>
+            <p class="small muted">從文字生成，20 步，速度“Standard”，種子 7。耗時 6 分 9 秒（M5，24 GB）。2 倍放大是生成之後的高質量重取樣。</p>
+            <p class="prompt">A street musician plays an acoustic guitar in a quiet stone plaza at dusk, warm lights in the windows behind him. Slow push-in camera. Gentle guitar melody, distant footsteps, no speech.</p>
+          </figcaption>
+        </figure>
+        <figure class="example">
+          <div class="media">
+            <video controls playsinline preload="none" width="256" height="256" poster="../assets/video/ex1-poster.jpg" aria-label="示例 1：與示例 2 相同的提示詞，方形，Small（256×256）">
+              <source src="../assets/video/ex1.mp4" type="video/mp4">
+              <a href="../assets/video/ex1.mp4">開啟影片檔案</a>
+            </video>
+          </div>
+          <figcaption>
+            <p class="spec">方形，Small（256×256），5 秒，帶聲音</p>
+            <p class="small muted">與第一隻貓相同的提示詞、種子和設定，只是尺寸設為 Small。這是<a href="getting-started.html#first-video">快速入門</a>中首先嚐試的設定；細節更粗糙。耗時 1 分 44 秒（M5，24 GB）。</p>
+          </figcaption>
+        </figure>
+      </div>
+      <p class="small muted">這些影片為網頁做了重新編碼。相同的提示詞和種子在另一臺 Mac 上或其他設定下可能得到不同的結果。作者還發布了一段<a href="https://youtu.be/PZrm470rGo0">YouTube 影片</a>（外部網站）。</p>
+      <h3 id="examples-images">靜幀圖像</h3>
+      <p>由 v0.10.0 的圖像生成功能生成（模型：P-H3-Image，Powered by MiniMax H3）。第二張圖是第一張圖按指令修改後的結果。為便於網頁顯示已縮小並轉為 JPEG。</p>
+      <div class="examples">
+        <figure class="example">
+          <div class="media media-still"><img src="../assets/image/teapot.jpg" width="1024" height="1024" loading="lazy" alt="藍色木桌上放著一隻黃色搪瓷茶壺和一隻白色杯子，茶壺旁斜靠著一塊手寫的小牌子，上面寫著 OPEN。"></div>
+          <figcaption>
+            <p class="spec">從文字生成 · 1024×1024</p>
+            <p class="small muted">8 步，種子 1。耗時 35 秒（M5，24 GB）。</p>
+          </figcaption>
+        </figure>
+        <figure class="example">
+          <div class="media media-still"><img src="../assets/image/teapot-edit.jpg" width="1024" height="1024" loading="lazy" alt="第一張圖編輯後的樣子：白色杯子變成了一隻綠色的小陶瓷鳥；其他部分沒有變化。"></div>
+          <figcaption>
+            <p class="spec">第一張圖的編輯 · 1024×1024</p>
+            <p class="small muted">“Replace the white cup with a small green ceramic bird; keep the teapot, the sign and the table.” 耗時 2 分 17 秒（M5，24 GB）。</p>
+          </figcaption>
+        </figure>
+        <figure class="example">
+          <div class="media media-still"><img src="../assets/image/fisherman.jpg" width="960" height="1292" loading="lazy" alt="黎明時分的港口，一位戴著藏青色針織帽的老漁夫側面特寫。"></div>
+          <figcaption>
+            <p class="spec">從文字生成 · Extra Large（2496×3360，約 800 萬像素）</p>
+            <p class="small muted">8 步，種子 7。耗時 3 分 58 秒（M5，24 GB）。</p>
+          </figcaption>
+        </figure>
+      </div>
+      <p class="small"><a href="image.html#examples">檢視提示詞和原尺寸區域性圖</a></p>
+    </section>
+
+    <section class="section" id="features" aria-labelledby="features-title">
+      <h2 id="features-title">你可以做什麼</h2>
+      <ul class="features">
+        <li>
+          <h3>把文字變成影片</h3>
+          <p>只需一段文字提示詞，H3MacPi 就能生成畫面與聲音相匹配的影片（MP4）。單次生成時長從 1 秒到 15 秒；拼接生成可以逐個片段接續，做出更長的影片。支援橫向、方形或縱向。</p>
+          <p class="small"><a href="getting-started.html#first-video">製作你的第一個影片</a></p>
+        </li>
+        <li>
+          <h3>繪製和編輯靜幀圖像</h3>
+          <p>根據文字生成靜幀圖像，並用“把杯子換成一隻小鳥”這樣的指令修改自己的圖片或生成的圖片（從 v0.10.0 起）。圖像最高可達 800 萬像素，你滿意的那張還可以作為影片的第一幀。</p>
+          <p class="small"><a href="image.html">生成和編輯靜幀圖像</a></p>
+        </li>
+        <li>
+          <h3>讓圖像動起來</h3>
+          <p>從第一幀（以及可選的最後一幀）圖像開始生成影片，或參照參考圖像、影片和音訊生成一段新影片。</p>
+          <p class="small"><a href="guide.html#images">使用圖像</a></p>
+        </li>
+        <li>
+          <h3>為同一個想法多試幾版</h3>
+          <p>在項目中用不同的種子連續生成多段影片，之後還能找回你喜歡的那一版的設定。</p>
+          <p class="small"><a href="guide.html#projects">項目與批次生成</a></p>
+        </li>
+        <li>
+          <h3>匹配人聲或歌曲</h3>
+          <p>選擇一段人聲或歌曲的音訊檔案，畫面（例如嘴部動作）會據此生成以與之匹配（口型同步）。影片的聲音就是這段音訊本身。</p>
+          <p class="small"><a href="guide.html#lipsync">匹配音訊</a></p>
+        </li>
+        <li>
+          <h3>續寫並做得更長</h3>
+          <p>在已完成的影片基礎上再接一段，或把多個短片段依次拼接成更長的影片，每個片段的時長、指令、圖像和口型同步音訊都可以單獨設定。</p>
+          <p class="small"><a href="guide.html#continue">續寫影片</a> · <a href="guide.html#chain">拼接生成</a></p>
+        </li>
+        <li>
+          <h3>附加模型（LoRA）</h3>
+          <p>可以疊加為 MiniMax H3 製作的 LoRA，例如用少得多的步數生成影片的 Turbo LoRA，或用 2 步、4 步生成的 pi-H3。生成影片並不需要它們。</p>
+          <p class="small"><a href="guide.html#lora">使用 LoRA</a> · <a href="pi-h3.html">使用 pi-H3</a></p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="section" id="requirements" aria-labelledby="req-title">
+      <h2 id="req-title">我的 Mac 能執行嗎？</h2>
+      <p>下載前請確認支援的系統版本和可用磁碟空間。尤其是 AI 模型體積非常大，需要與應用分開下載。</p>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr>
+              <th scope="row">Mac</th>
+              <td>搭載 Apple Silicon（M 系列晶片）的 Mac。不支援 Intel 晶片的 Mac。</td>
+            </tr>
+            <tr>
+              <th scope="row">macOS</th>
+              <td>macOS 15 Sequoia 或更高版本</td>
+            </tr>
+            <tr>
+              <th scope="row">使用 M5 級 GPU 時</th>
+              <td>可使用最快的計算模式“Fast (int8 cache)”，以及“Attention (experimental)”中的“Fast (int8)”和“Sol-Attn (sparse)”選項。</td>
+            </tr>
+            <tr>
+              <th scope="row">其他 Apple Silicon</th>
+              <td>使用“Low memory (SSD streaming)”或“Resident (for plenty of memory, no cache)”執行。速度和記憶體需求取決於 Mac 和設定，不等同於 M5。</td>
+            </tr>
+            <tr>
+              <th scope="row">記憶體</th>
+              <td>作者在配備 24 GB 記憶體的 M5 上測試過（512×512 最長 15 秒在 24 GB 內可以完成）。更少的記憶體未經測試。</td>
+            </tr>
+            <tr>
+              <th scope="row">應用</th>
+              <td>DMG（已簽名並經過公證）</td>
+            </tr>
+            <tr>
+              <th scope="row">AI 模型（從文字、首幀/尾幀圖像）</th>
+              <td>推薦的 GGUF 組合約 45 GB（較小的一套約 35 GB，配合<a href="settings.html#text-encoder">輕量文字編碼器</a>可低至約 22 GB）；官方模型（FL2VA）約 144.1 GB。需要先安裝（<a href="choose-model.html">該選哪個模型</a>）。</td>
+            </tr>
+            <tr>
+              <th scope="row">AI 模型（參考圖像、影片、音訊）</th>
+              <td>MiniMax H3 Ref2VA：GGUF 版本另需約 11–21 GB，官方模型另需約 144.1 GB（合計約 288.1 GB）。需要時再新增。</td>
+            </tr>
+            <tr>
+              <th scope="row">AI 模型（靜幀圖像，從 v0.10.0 起）</th>
+              <td>MiniMax H3 Image：約 22 GB（請先安裝影片模型；它使用影片模型的文字編碼器或輕量文字編碼器）。P-H3-Image：約 29 GB，配合影片模型使用時約 10 GB。需要時新增一個。</td>
+            </tr>
+            <tr>
+              <th scope="row">其他空間</th>
+              <td>每個 int8 快取約 19.3 GB（在 M5 級 Mac 上使用時），以及生成的影片、參考檔案的副本和工作空間。</td>
+            </tr>
+          </tbody>
+          <caption>截至 2026 年 11 月 29 日，版本 0.13.0。模型大小為 Hugging Face 檔案列表的合計值。</caption>
+        </table>
+      </div>
+      <div class="warn" id="model-license">
+        <p><strong>請注意模型的許可協議。</strong>生成影片所用的模型 MiniMax H3 遵循其自己一套頗為特殊的許可協議，即 MiniMax H3 Community License，與應用的 MIT 許可協議相互獨立。它與常見的開源許可不同：例如，它只在特定地區適用。下載和使用模型之前，請閱讀<a href="faq.html#license">許可協議的要點</a>和<a href="https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE">完整許可協議</a>。</p>
+      </div>
+      <p class="small">首次下載模型需要聯網；生成影片則在你的 Mac 上執行。詳情請參見<a href="getting-started.html#models">獲取模型</a>。</p>
+    </section>
+
+    <section class="section" id="flow" aria-labelledby="flow-title">
+      <h2 id="flow-title">大致流程</h2>
+      <ol class="flow">
+        <li>
+          <h3>安裝應用</h3>
+          <p>從 GitHub 的 releases 頁面下載 DMG，把 H3MacPi 拖入“應用程式”資料夾。</p>
+          <p class="small"><a href="getting-started.html#install">安裝</a></p>
+        </li>
+        <li>
+          <h3>獲取模型</h3>
+          <p>在首次啟動時出現的視窗中下載模型（推薦的 GGUF 組合約 45 GB）。根據網路情況，這可能需要數小時甚至更久。下載中斷後可以續傳。不確定該選哪個？請參見<a href="choose-model.html">該選哪個模型</a>。</p>
+          <p class="small"><a href="getting-started.html#models">獲取模型</a></p>
+        </li>
+        <li>
+          <h3>製作影片</h3>
+          <p>先做一段 5 秒的小影片，播放看看，然後儲存。</p>
+          <p class="small"><a href="getting-started.html#first-video">你的第一個影片</a></p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="section" id="performance" aria-labelledby="perf-title">
+      <h2 id="perf-title">需要多長時間</h2>
+      <p>在作者的 Mac 上測得。其他設定會同時改變耗時和結果。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">影片時長</th>
+              <th scope="col">速度“Standard”</th>
+              <th scope="col">速度“Fastest” + 注意力“Fast (int8)”</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">5 秒</th><td class="num">5 分 59 秒</td><td class="num">2 分 38 秒</td></tr>
+            <tr><th scope="row">10 秒</th><td class="num">15 分 56 秒</td><td class="num">5 分 39 秒</td></tr>
+            <tr><th scope="row">15 秒</th><td class="num">30 分 08 秒</td><td class="num">9 分 25 秒</td></tr>
+          </tbody>
+          <caption>M5，24 GB / 方形 512×512 / 從文字生成 / 20 步 / 計算模式“Fast (int8 cache)”/ 提示詞“A cat playing with a ball of yarn.”，種子 7 / 每種設定執行一次（2026 年 10 月 2–3 日測得）。時間從按下生成到檔案完成；不含模型下載。“Standard”和“Fastest”跳過的計算量不同，因此這裡比較的並非相同的輸出。</caption>
+        </table>
+      </div>
+      <p class="small">其他尺寸和速度設定見技術參考中的<a href="https://github.com/qg-hs/H3MacPi/blob/main/docs/TECHNICAL.md#measured-generation-times">實測生成時間</a>。</p>
+    </section>
+
+    <section class="section" id="download" aria-labelledby="dl-title">
+      <h2 id="dl-title">下載</h2>
+      <p>最新版本在 GitHub 的 releases 頁面。截至 2026 年 12 月 9 日，最新版本為 v1.0.0（2026 年 12 月 9 日釋出）。“下載最新版本”會直接下載它的 DMG（<code>H3MacPi-1.0.0.dmg</code>）。</p>
+      <div class="cta-row">
+        <a class="button button-primary" href="https://github.com/qg-hs/H3MacPi/releases/download/v1.0.0/H3MacPi-1.0.0.dmg">下載最新版本</a>
+        <a class="button button-secondary" href="getting-started.html#install">安裝</a>
+      </div>
+      <div class="note">
+        <p>如果想從 releases 頁面自行挑選，請在<a href="https://github.com/qg-hs/H3MacPi/releases/latest">最新發布頁面</a>的 <strong>Assets</strong> 下選擇 <strong>.dmg</strong> 檔案，例如 <code>H3MacPi-1.0.0.dmg</code>。“Source code (zip)”和“Source code (tar.gz)”是給開發者用的，一般安裝用不到。</p>
+      </div>
+      <p class="small">變更內容請參見各版本的釋出說明。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/issues">報告問題（Issues）</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/blob/main/README.zh-HK.md">README</a></li>
+        <li><a href="faq.html#license">許可協議</a></li>
+        <li><a href="../en/" hreflang="en" lang="en">English</a></li><li><a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
+      </ul>
+      <p>H3MacPi by qg-hs</p>
+      <p class="small muted">H3MacPi 是一款基於 Salvatore Sanfilippo（antirez）的 <a href="https://github.com/antirez/h3.c">h3.c</a>（MIT 許可協議）開發的 macOS 應用。影片使用 <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a> 生成，這是 MiniMax 的影片生成模型，遵循其自己的許可協議 MiniMax H3 Community License。</p>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js" defer></script>
+</body>
+</html>

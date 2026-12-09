@@ -20,9 +20,9 @@ cd ccv
 git checkout unstable
 # Tools here were built and validated against this exact commit:
 git checkout 6a611be1aab6470ae279115ae4eaf7e01bc87135
-git apply /path/to/h3c-app/tools/ccv_eval/ccv-sol-metal27-addrspace.patch
-git apply /path/to/h3c-app/tools/ccv_eval/ccv-na-int8-bf16-lse-store.patch
-git apply /path/to/h3c-app/tools/ccv_eval/ccv-na-attention-msl4-options.patch
+git apply /path/to/H3MacPi/tools/ccv_eval/ccv-sol-metal27-addrspace.patch
+git apply /path/to/H3MacPi/tools/ccv_eval/ccv-na-int8-bf16-lse-store.patch
+git apply /path/to/H3MacPi/tools/ccv_eval/ccv-na-attention-msl4-options.patch
 ```
 
 The third patch makes `NAInt8AttentionKernel`, `NAAttentionKernel` and
@@ -30,7 +30,7 @@ The third patch makes `NAInt8AttentionKernel`, `NAAttentionKernel` and
 compile their generated shaders with an explicit Metal 4.0 language
 version instead of `nil` options. With `nil`, the runtime's default
 language version follows the SDK version recorded in the host
-executable's `LC_BUILD_VERSION`; SwiftPM links `native/H3Spike` (and the
+executable's `LC_BUILD_VERSION`; SwiftPM links `native/H3MacPi` (and the
 app) with `sdk 13.0` for its macOS 13 deployment target, which predates
 `MetalPerformancePrimitives`, so the shader failed with `use of undeclared
 identifier 'mpp'` from Swift but not from `clang`-built tools (`sdk 27.0`).
@@ -73,7 +73,7 @@ MACOSX_DEPLOYMENT_TARGET=15.0 make libccv.a
 
 ## 2. Capture real Q/K/V and the real production output from this app
 
-Build `H3Spike` (`native/H3Spike`) against this repo's `libh3.a` as usual, then:
+Build `H3MacPiSpike` (`native/H3MacPi`) against this repo's `libh3.a` as usual, then:
 
 ```bash
 # Rebuild the attention cache first - a stale cache fingerprint only warns
@@ -88,7 +88,7 @@ H3SPIKE_SIZE=512 H3SPIKE_FRAMES=39 H3SPIKE_STEPS=4 H3SPIKE_SEED=7 \
 H3_DUMP_ATTENTION_QKV=/path/to/capture/block25 \
 H3_DUMP_ATTENTION_BLOCK=25 H3_DUMP_ATTENTION_STEP=2 \
 H3_DISABLE_HEAD_MAJOR_ATTENTION_OUTPUT=1 \
-./native/H3Spike/.build/release/H3Spike ~/models/MiniMax-H3 /tmp/out.mp4 "prompt text"
+./native/H3MacPi/.build/release/H3MacPiSpike ~/models/MiniMax-H3 /tmp/out.mp4 "prompt text"
 ```
 
 This writes `block25.{q,k,v,out}.bin` (contiguous FP16, `[1, rows, HEADS,
@@ -119,7 +119,7 @@ clang -o h3_real_attention_compare h3_real_attention_compare.o ../../lib/libccv.
 ./h3_real_attention_compare <T> 56 /path/to/capture/block25 470 0.08838834765
 # writes block25.{ccv_dense,ccv_sparse}.bin - <T> must match rows in block25.meta.txt
 
-clang -O2 -o compare_fp16 /path/to/h3c-app/tools/ccv_eval/compare_fp16.c -lm
+clang -O2 -o compare_fp16 /path/to/H3MacPi/tools/ccv_eval/compare_fp16.c -lm
 ./compare_fp16 block25.ccv_dense.bin  block25.out.bin   # dense int8 vs. real production output
 ./compare_fp16 block25.ccv_sparse.bin block25.out.bin   # Sol sparse vs. real production output
 ```
@@ -152,9 +152,9 @@ still the open item).
 
 ## Fast mode in the engine and app
 
-`h3_params.fast_attention = 1` (the app's "高速モード（試験的）" checkbox,
+`h3_params.fast_attention = 1` (the app's "Fast mode (experimental)" checkbox,
 `"fast_attention": true` in its HTTP API, `H3SPIKE_FAST_ATTENTION=1` in
-H3Spike / `h3_generate_cli`) selects the direct path for one generation;
+H3MacPiSpike / `h3_generate_cli`) selects the direct path for one generation;
 `h3_fast_attention_available()` says whether it can run.
 
 **Diagnostic override:** when `fast_attention` is 0, the environment

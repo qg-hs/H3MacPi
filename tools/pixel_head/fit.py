@@ -4,7 +4,7 @@ last step's video rows (tools/pixel_head/run.sh, batch.sh): the first thing a
 pixel head (DWD, arXiv 2611.22287) does, and a check, on real clips, of which
 pixels a token stands for (layout.py).
 
-  python3 tools/pixel_head/fit.py [folder]     default ~/H3cApp-models/pi-h3-prep
+  python3 tools/pixel_head/fit.py [folder]     default ~/H3MacPi-models/pi-h3-prep
 
 Fits ridge regressions from a token's 5376 values to its pixels (RGB in
 [-1, 1]) on the fit_NN clips and judges them on the held_NN clips, which have
@@ -129,7 +129,7 @@ def main():
     # Accelerate's matmul raises floating-point flags that mean nothing
     # (numpy 2.0 on Apple silicon); what is fitted is checked to be finite.
     np.seterr(divide="ignore", over="ignore", invalid="ignore")
-    folder = os.path.expanduser(sys.argv[1] if len(sys.argv) > 1 else "~/H3cApp-models/pi-h3-prep")
+    folder = os.path.expanduser(sys.argv[1] if len(sys.argv) > 1 else "~/H3MacPi-models/pi-h3-prep")
     fit = sorted(path[:-5] for path in glob.glob(folder + "/fit_*.json"))
     held = sorted(path[:-5] for path in glob.glob(folder + "/held_*.json"))
     assert len(fit) >= 5 and held, "run tools/pixel_head/batch.sh first"

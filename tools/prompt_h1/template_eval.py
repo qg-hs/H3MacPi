@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The helper app's image and translate-only instructions, measured with the
-native worker and a shared model (plans/PROMPT_PLAN.ja.md, A.12).
+native worker and a shared model (plans/PROMPT_PLAN.md, A.12).
 
     python3 tools/prompt_h1/template_eval.py --worker <h3_llm_worker> \
         --model-dir <Qwen3-VL-4B-Instruct> --version v2 [--tasks image,translate]
@@ -24,8 +24,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "prompt_l2"))
 from worker_run import Worker  # noqa: E402
 
-DEFAULT_OUT = os.path.expanduser("~/H3cApp-models/prompt-h1/templates")
-CJK = re.compile(r"[぀-ヿ㐀-鿿＀-￯]")
+DEFAULT_OUT = os.path.expanduser("~/H3MacPi-models/prompt-h1/templates")
+CJK = re.compile(r"[\u3040-\u30FF\u3400-\u9FFF\uFF00-\uFFEF]")
 QUOTED = re.compile(r"「([^」]+)」|“([^”]+)”|\"([^\"]+)\"")
 RATIOS = ["1:1", "5:4", "4:3", "3:2", "16:9", "21:9", "4:5", "3:4", "2:3", "9:16"]
 IMAGE_KEYS = ["expanded_caption", "aspect_ratio", "summary_ja"]
@@ -62,7 +62,7 @@ def parse(text, keys):
 
 
 def clean_quotes(text, quoted, target='"%s"'):
-    """The app's cleanup: the exact quoted text in single, curly or Japanese
+    """The app's cleanup: the exact quoted text in single, curly or corner
     quotes becomes straight double quotes (image) or 「」 (translation)."""
     for span in quoted:
         for left, right in (("'", "'"), ("‘", "’"), ("“", "”"), ("「", "」"), ('"', '"')):

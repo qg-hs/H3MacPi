@@ -1,6 +1,6 @@
 # Making and using RefMods (saved references)
 
-[English](REFMOD.md) | [日本語](REFMOD.ja.md)
+[English](REFMOD.md) | [简体中文](REFMOD.zh-Hans.md) | [繁體中文](REFMOD.zh-HK.md)
 
 A RefMod is a reference image, video or audio file encoded once and saved as a
 small file (`.safetensors`). A saved RefMod can go into any generation as a
@@ -9,8 +9,8 @@ it, so the prompt needs no number such as `<Picture 1>`.
 
 The format is that of the RefMods of the ComfyUI node pack
 [ComfyUI-MiniMaxH3Mod](https://github.com/Luisacaotica/ComfyUI-MiniMaxH3Mod).
-RefMods made in H3cApp load in ComfyUI, and RefMods made in ComfyUI (bundles of
-several included) work in H3cApp.
+RefMods made in H3MacPi load in ComfyUI, and RefMods made in ComfyUI (bundles of
+several included) work in H3MacPi.
 
 - [What a RefMod is](#what-a-refmod-is)
 - [What you need](#what-you-need)
@@ -64,7 +64,7 @@ into the generation together with the words of the prompt.
 4. In the sheet, set the name and press "**Create**".
 
 The RefMod is saved in the RefMod folder
-(`~/Library/Application Support/H3cApp/RefMods/`) and listed under "RefMod" in
+(`~/Library/Application Support/H3MacPi/RefMods/`) and listed under "RefMod" in
 Model Manager. With "Replace the original reference with the RefMod" on (the
 default), the RefMod takes the original file's row in the references, in the
 same place. Off, the original row stays and the RefMod is added at the end
@@ -86,13 +86,13 @@ when that generation finishes. "Stop" in the sheet stops it.
 
 ### About compressed RefMods
 
-Every RefMod H3cApp makes is Full. It saves the encoded contents as they are,
+Every RefMod H3MacPi makes is Full. It saves the encoded contents as they are,
 which match an ordinary reference encoded at the same size.
 
 ComfyUI-MiniMaxH3Mod also has "Compressed", which averages the contents into a
 small grid. That has fewer reference tokens, but detail and motion are lost. A
 compressed RefMod made from a character design sheet kept only rough colours,
-and someone else was drawn. So H3cApp no longer offers to make compressed
+and someone else was drawn. So H3MacPi no longer offers to make compressed
 RefMods. Compressed RefMods made in ComfyUI or elsewhere still load and work,
 and the list shows them as "Compressed".
 
@@ -206,7 +206,7 @@ Manager, or put them in the RefMod folder.
   image, video or audio contents.
 - A file that is damaged or has the wrong shape (an image with two frames, for
   example) shows the reason in the list and can't be used in a generation.
-- H3cApp makes single files of format 4. It does not make bundles.
+- H3MacPi makes single files of format 4. It does not make bundles.
 
 Published RefMods come with their own publisher's license and notes; check them
 before use. With a RefMod based on a real person, mind how their likeness and
@@ -255,7 +255,7 @@ input: other accounts on the Mac can read a command line with `ps`.
   `reference_paths` of `POST /api/generate`.
 
 ```bash
-TOKEN_FILE="$HOME/Library/Application Support/H3cApp/api-token"
+TOKEN_FILE="$HOME/Library/Application Support/H3MacPi/api-token"
 printf 'Authorization: Bearer %s\n' "$(cat "$TOKEN_FILE")" |
 curl -X POST http://127.0.0.1:8420/api/refmods/extract \
   -H @- -H "Content-Type: application/json" \
@@ -263,12 +263,12 @@ curl -X POST http://127.0.0.1:8420/api/refmods/extract \
 ```
 
 ```bash
-TOKEN_FILE="$HOME/Library/Application Support/H3cApp/api-token"
+TOKEN_FILE="$HOME/Library/Application Support/H3MacPi/api-token"
 printf 'Authorization: Bearer %s\n' "$(cat "$TOKEN_FILE")" |
 curl -X POST http://127.0.0.1:8420/api/generate \
   -H @- -H "Content-Type: application/json" \
   -d '{"prompt": "a cat walks through a garden",
-       "reference_paths": [{"path": "/Users/me/Library/Application Support/H3cApp/RefMods/cat.safetensors", "strength": 0.8}]}'
+       "reference_paths": [{"path": "/Users/me/Library/Application Support/H3MacPi/RefMods/cat.safetensors", "strength": 0.8}]}'
 ```
 
 `strength` is above 0 and at most 1, and `member` is a bundle member's number
@@ -283,7 +283,7 @@ an ordinary reference's would go and shows Qwen nothing. The strength blur
 follows the upstream definition and was checked against PyTorch. See "RefMods: saved reference latents" in the
 [technical reference](TECHNICAL.md) for the details.
 
-These ComfyUI-MiniMaxH3Mod features are not in H3cApp: `copies` (stacking the
+These ComfyUI-MiniMaxH3Mod features are not in H3MacPi: `copies` (stacking the
 same RefMod several times), retention presets, curves that change the strength
 step by step, the experimental path that turns a RefMod back into an image to
 show Qwen, stacking videos, merging or masking several sources into one RefMod,
@@ -293,7 +293,7 @@ and making bundles.
 
 The RefMod format and arithmetic follow ComfyUI-MiniMaxH3Mod (MIT License, by
 Luisa), but none of its code is included
-([THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)). A RefMod made in H3cApp is
+([THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)). A RefMod made in H3MacPi is
 encoded by the VAE of the MiniMax H3 model (MiniMax H3 Community License). The
 rights to the images, videos and audio it was made from stay with their owners.
 Which conditions apply when you share or use a RefMod is your judgement, based

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""L1 of plans/PROMPT_PLAN.ja.md: h3_llm against the transformers reference
+"""L1 of plans/PROMPT_PLAN.md: h3_llm against the transformers reference
 (reference.py), case by case.
 
-    PY=~/H3cApp-models/ph3-venv/bin/python
+    PY=~/H3MacPi-models/ph3-venv/bin/python
     $PY tools/prompt_l1/compare_native.py --model-dir <folder> \
-        --reference ~/H3cApp-models/prompt-l1/reference/qwen3vl-4b-mps-bfloat16 \
-        --h3-llm ~/H3cApp-models/prompt-l1/build/bin/h3_llm
+        --reference ~/H3MacPi-models/prompt-l1/reference/qwen3vl-4b-mps-bfloat16 \
+        --h3-llm ~/H3MacPi-models/prompt-l1/build/bin/h3_llm
 
 For each case:
 - chat IDs: h3_llm's own chat form and tokenizer against transformers'

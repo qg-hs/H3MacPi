@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>拼接生成示例（拼接 15 秒） — H3MacPi</title>
+  <meta name="description" content="H3MacPi 的“拼接生成”將 3 段約 7 秒的影片自動拼接成 15 秒帶音訊影片的示例。場景是一隻貓在窗邊眺望庭院。">
+  <link rel="canonical" href="https://qg-hs.github.io/H3MacPi/zh-HK/joined-example.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/">
+  <link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/">
+  <link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <meta property="og:type" content="video.other">
+  <meta property="og:locale" content="zh_HK">
+  <meta property="og:site_name" content="H3MacPi">
+  <meta property="og:title" content="拼接生成示例（拼接 15 秒） — H3MacPi">
+  <meta property="og:description" content="將 3 段約 7 秒的影片自動拼接成 15 秒的帶音訊影片。在這臺 Mac 中生成。">
+  <meta property="og:url" content="https://qg-hs.github.io/H3MacPi/zh-HK/joined-example.html">
+  <meta property="og:image" content="https://qg-hs.github.io/H3MacPi/assets/images/og-joined-15s.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:video" content="https://qg-hs.github.io/H3MacPi/assets/video/joined-15s.mp4">
+  <meta property="og:video:type" content="video/mp4">
+  <meta property="og:video:width" content="672">
+  <meta property="og:video:height" content="384">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3MacPi</a>
+      <nav class="site-nav" aria-label="站點內">
+        <ul>
+          <li><a href="./#examples">生成示例</a></li>
+          <li><a href="./#requirements">系統要求</a></li>
+          <li><a href="getting-started.html">入門</a></li>
+          <li><a href="guide.html">使用指南</a></li>
+          <li><a href="image.html">圖像</a></li>
+          <li><a href="gguf.html">GGUF</a></li>
+          <li><a href="faq.html">故障排查</a></li>
+          <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <h1>拼接生成示例（拼接 15 秒）</h1>
+      <p class="lead">這是用 H3MacPi 的“拼接生成”（v0.5.0 新增）依次生成約 7 秒影片的後續，並自動合併為一段 15 秒影片的示例。含音訊。按播放按鈕會播放聲音（不會自動播放）。</p>
+    </div>
+
+    <section class="section section-narrow" aria-label="示例">
+      <figure class="example">
+        <div class="media" style="aspect-ratio: 7 / 4">
+          <video controls playsinline preload="metadata" width="672" height="384" poster="assets/video/joined-15s-poster.jpg" aria-label="示例：一隻坐在木製窗邊的橘貓一邊眺望庭院一邊慢慢轉動頭部（橫向、15 秒）">
+            <source src="../assets/video/joined-15s.mp4" type="video/mp4">
+            <a href="../assets/video/joined-15s.mp4">開啟影片檔案</a>
+          </video>
+        </div>
+        <figcaption>
+          <p class="spec">橫向、中（672×384）、拼接 15 秒（拼接 3 段，每段約 7 秒）、15.1 秒、含音訊</p>
+          <p class="small muted">從文字生成／20 步／速度“Standard”／種子 11。生成時間 24 分 37 秒（M5、24GB，3 段合計）。聲音較小。</p>
+          <p class="prompt">A fluffy orange cat sits on a wooden windowsill, watching the garden outside. The cat slowly turns its head and gently moves its ears. Soft afternoon sunlight, a calm atmosphere, a fixed camera, realistic video. Quiet outdoor ambience and birds chirping. No speech, no subtitles.</p>
+        </figcaption>
+      </figure>
+      <p>使用方法請參見“<a href="guide.html#chain">製作長影片（拼接生成）</a>”。即使提示詞相同，也不一定會生成相同的影像。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/issues">報告問題（Issues）</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/blob/main/README.zh-HK.md">README</a></li>
+        <li><a href="faq.html#license">許可</a></li>
+      <li><a href="../zh-Hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../en/" hreflang="en" lang="en">English</a></li>
+      </ul>
+      <p>H3MacPi by qg-hs</p>
+      <p class="small muted">H3MacPi 是一款 macOS 應用，基於 Salvatore Sanfilippo（antirez）的 <a href="https://github.com/antirez/h3.c">h3.c</a>（MIT License）。影片使用 MiniMax 的影片生成模型 <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a> 生成。該模型適用 MiniMax H3 自己的許可（MiniMax H3 Community License）。</p>
+    </div>
+  </footer>
+</body>
+</html>

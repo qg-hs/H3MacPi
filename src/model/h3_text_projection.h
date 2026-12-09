@@ -11,7 +11,7 @@
  *   ClipProj (NicoLab28/ClipProj-MiniMax-H3): one hidden state of a small
  *   Qwen3-VL, `tap` in the metadata, a matrix and the measured first row.
  *
- *   h3capp_text_ridge_v1 (tools/qwen35_phase0/fit.py): the same formula
+ *   h3macpi_text_ridge_v1 (tools/qwen35_phase0/fit.py): the same formula
  *   over one or more hidden states (`layers`, a JSON list), `depth` the
  *   small model's layer count, so that a layer of `depth` is the output
  *   after the final norm; `tags` says how H3's <d> and </d> are fed
@@ -20,7 +20,7 @@
  *   Plato's Key (Alissonerdx/TE-PK-Minimax-H3, platos_key_v3_streaming_
  *   ridge): R, donor_mean, target_mean and a scale, the hidden state named
  *   by donor_layer (negative from the end; -1 after the final norm) of a
- *   model of donor_num_layers layers; optionally sink_out and h3capp_tags.
+ *   model of donor_num_layers layers; optionally sink_out and h3macpi_tags.
  *
  *   The H3 projection of Qwen3.5 (Alissonerdx/Qwen3.5-9B-Minimax-H3): one
  *   hidden state (`tap`), the matrix and a residual network beside it

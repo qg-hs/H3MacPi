@@ -1,175 +1,363 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/</loc>
-    <lastmod>2026-12-05</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/"/>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-Hans/choose-model.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/choose-model.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/choose-model.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/choose-model.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/choose-model.html"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/getting-started.html</loc>
-    <lastmod>2026-12-05</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/getting-started.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/getting-started.html"/>
+    <loc>https://qg-hs.github.io/H3MacPi/en/choose-model.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/choose-model.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/choose-model.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/choose-model.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/choose-model.html"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/guide.html</loc>
-    <lastmod>2026-11-30</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/guide.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/guide.html"/>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-HK/choose-model.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/choose-model.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/choose-model.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/choose-model.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/choose-model.html"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/faq.html</loc>
-    <lastmod>2026-11-29</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/faq.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/faq.html"/>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-Hans/faq.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/faq.html"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/en/</loc>
-    <lastmod>2026-12-05</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/"/>
+    <loc>https://qg-hs.github.io/H3MacPi/en/faq.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/faq.html"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/en/getting-started.html</loc>
-    <lastmod>2026-12-05</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/getting-started.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/getting-started.html"/>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-HK/faq.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/faq.html"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/en/guide.html</loc>
-    <lastmod>2026-11-29</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/guide.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/guide.html"/>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-Hans/getting-started.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/getting-started.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/getting-started.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/getting-started.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/getting-started.html"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/en/faq.html</loc>
-    <lastmod>2026-11-29</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/faq.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/faq.html"/>
+    <loc>https://qg-hs.github.io/H3MacPi/en/getting-started.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/getting-started.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/getting-started.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/getting-started.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/getting-started.html"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/settings.html</loc>
-    <lastmod>2026-11-30</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/settings.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/settings.html"/>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-HK/getting-started.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/getting-started.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/getting-started.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/getting-started.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/getting-started.html"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/en/settings.html</loc>
-    <lastmod>2026-11-30</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/settings.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/settings.html"/>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-Hans/gguf.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/gguf.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/gguf.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/gguf.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/gguf.html"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/gguf.html</loc>
-    <lastmod>2026-11-29</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/gguf.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/gguf.html"/>
+    <loc>https://qg-hs.github.io/H3MacPi/en/gguf.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/gguf.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/gguf.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/gguf.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/gguf.html"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/en/gguf.html</loc>
-    <lastmod>2026-11-29</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/gguf.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/gguf.html"/>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-HK/gguf.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/gguf.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/gguf.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/gguf.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/gguf.html"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/upscale.html</loc>
-    <lastmod>2026-11-29</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/upscale.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/upscale.html"/>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-Hans/guide.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/guide.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/guide.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/guide.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/guide.html"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/en/upscale.html</loc>
-    <lastmod>2026-11-29</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/upscale.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/upscale.html"/>
+    <loc>https://qg-hs.github.io/H3MacPi/en/guide.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/guide.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/guide.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/guide.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/guide.html"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/refmod.html</loc>
-    <lastmod>2026-11-26</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/refmod.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/refmod.html"/>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-HK/guide.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/guide.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/guide.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/guide.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/guide.html"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/en/refmod.html</loc>
-    <lastmod>2026-11-26</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/refmod.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/refmod.html"/>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-Hans/hyperflow.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/hyperflow.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/hyperflow.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/hyperflow.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/hyperflow.html"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/image.html</loc>
-    <lastmod>2026-11-29</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/image.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/image.html"/>
+    <loc>https://qg-hs.github.io/H3MacPi/en/hyperflow.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/hyperflow.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/hyperflow.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/hyperflow.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/hyperflow.html"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/en/image.html</loc>
-    <lastmod>2026-11-29</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/image.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/image.html"/>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-HK/hyperflow.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/hyperflow.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/hyperflow.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/hyperflow.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/hyperflow.html"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/image-compare.html</loc>
-    <lastmod>2026-11-29</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/image-compare.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/image-compare.html"/>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-Hans/image-compare.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/image-compare.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/image-compare.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/image-compare.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/image-compare.html"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/en/image-compare.html</loc>
-    <lastmod>2026-11-29</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/image-compare.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/image-compare.html"/>
+    <loc>https://qg-hs.github.io/H3MacPi/en/image-compare.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/image-compare.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/image-compare.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/image-compare.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/image-compare.html"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/updates.html</loc>
-    <lastmod>2026-12-05</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/updates.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/updates.html"/>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-HK/image-compare.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/image-compare.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/image-compare.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/image-compare.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/image-compare.html"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/en/updates.html</loc>
-    <lastmod>2026-12-05</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/updates.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/updates.html"/>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-Hans/image.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/image.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/image.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/image.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/image.html"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/joined-example.html</loc>
-    <lastmod>2026-10-17</lastmod>
+    <loc>https://qg-hs.github.io/H3MacPi/en/image.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/image.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/image.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/image.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/image.html"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/pi-h3.html</loc>
-    <lastmod>2026-12-05</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/pi-h3.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/pi-h3.html"/>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-HK/image.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/image.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/image.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/image.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/image.html"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/en/pi-h3.html</loc>
-    <lastmod>2026-12-05</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/pi-h3.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/pi-h3.html"/>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-Hans/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/hyperflow.html</loc>
-    <lastmod>2026-11-29</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/hyperflow.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/hyperflow.html"/>
+    <loc>https://qg-hs.github.io/H3MacPi/en/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/en/hyperflow.html</loc>
-    <lastmod>2026-11-29</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/hyperflow.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/hyperflow.html"/>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-HK/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/choose-model.html</loc>
-    <lastmod>2026-11-29</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/choose-model.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/choose-model.html"/>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-Hans/joined-example.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/joined-example.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/joined-example.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/joined-example.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/joined-example.html"/>
   </url>
   <url>
-    <loc>https://junzokamahara.github.io/H3cApp/en/choose-model.html</loc>
-    <lastmod>2026-11-29</lastmod>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/choose-model.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/choose-model.html"/>
+    <loc>https://qg-hs.github.io/H3MacPi/en/joined-example.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/joined-example.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/joined-example.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/joined-example.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/joined-example.html"/>
+  </url>
+  <url>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-HK/joined-example.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/joined-example.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/joined-example.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/joined-example.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/joined-example.html"/>
+  </url>
+  <url>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-Hans/pi-h3.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/pi-h3.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/pi-h3.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/pi-h3.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/pi-h3.html"/>
+  </url>
+  <url>
+    <loc>https://qg-hs.github.io/H3MacPi/en/pi-h3.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/pi-h3.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/pi-h3.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/pi-h3.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/pi-h3.html"/>
+  </url>
+  <url>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-HK/pi-h3.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/pi-h3.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/pi-h3.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/pi-h3.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/pi-h3.html"/>
+  </url>
+  <url>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-Hans/refmod.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/refmod.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/refmod.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/refmod.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/refmod.html"/>
+  </url>
+  <url>
+    <loc>https://qg-hs.github.io/H3MacPi/en/refmod.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/refmod.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/refmod.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/refmod.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/refmod.html"/>
+  </url>
+  <url>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-HK/refmod.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/refmod.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/refmod.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/refmod.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/refmod.html"/>
+  </url>
+  <url>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-Hans/settings.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/settings.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/settings.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/settings.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/settings.html"/>
+  </url>
+  <url>
+    <loc>https://qg-hs.github.io/H3MacPi/en/settings.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/settings.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/settings.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/settings.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/settings.html"/>
+  </url>
+  <url>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-HK/settings.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/settings.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/settings.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/settings.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/settings.html"/>
+  </url>
+  <url>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-Hans/updates.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/updates.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/updates.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/updates.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/updates.html"/>
+  </url>
+  <url>
+    <loc>https://qg-hs.github.io/H3MacPi/en/updates.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/updates.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/updates.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/updates.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/updates.html"/>
+  </url>
+  <url>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-HK/updates.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/updates.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/updates.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/updates.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/updates.html"/>
+  </url>
+  <url>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-Hans/upscale.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/upscale.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/upscale.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/upscale.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/upscale.html"/>
+  </url>
+  <url>
+    <loc>https://qg-hs.github.io/H3MacPi/en/upscale.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/upscale.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/upscale.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/upscale.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/upscale.html"/>
+  </url>
+  <url>
+    <loc>https://qg-hs.github.io/H3MacPi/zh-HK/upscale.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/upscale.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/upscale.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/upscale.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/upscale.html"/>
   </url>
 </urlset>

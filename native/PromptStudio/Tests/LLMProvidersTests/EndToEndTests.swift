@@ -4,7 +4,7 @@ import LLMProviders
 import StudioCore
 
 /// H2 end to end on this Mac: the shared 4B writes, the worker stops, and
-/// H3cApp v0.13.1 (running, API on) generates an image and a video with the
+/// H3MacPi v0.13.1 (running, API on) generates an image and a video with the
 /// standard and the 4B text encoder, in a project of the test's own.
 /// H3_LIVE_H3=1 with H3_LLM_WORKER and H3_LLM_MODEL; H3_LIVE_PROJECT_DIR
 /// for the project's folder; H3_SAMPLE_STORE to keep the items.
@@ -16,18 +16,18 @@ final class EndToEndTests: XCTestCase {
             throw XCTSkip("H3_LIVE_H3, H3_LLM_WORKER and H3_LLM_MODEL are not set")
         }
         let projectDirectory = URL(fileURLWithPath: environment["H3_LIVE_PROJECT_DIR"]
-                                   ?? NSHomeDirectory() + "/H3cApp-models/prompt-h2/project")
+                                   ?? NSHomeDirectory() + "/H3MacPi-models/prompt-h2/project")
         // Write.
         let worker = WorkerProvider(workerURL: URL(fileURLWithPath: binary),
                                     modelDirectory: URL(fileURLWithPath: modelPath), revision: nil)
         var sampling = Sampling.qwenDefault
         sampling.seed = 5
         var video = PromptItem(kind: .video, mode: .t2va, seconds: 3,
-                               original: "古い喫茶店の看板に「珈琲 月光」と書かれている。ドアが開いて店主が出てくる",
+                               original: "老咖啡店的招牌上写着「咖啡 月光」。门开了，店主走出来",
                                level: .standard)
-        video.title = "喫茶店（H2）"
-        var image = PromptItem(kind: .image, original: "雨の夜の交差点で赤い傘をさした女性。看板に「深夜食堂」", level: .standard)
-        image.title = "雨の交差点（H2）"
+        video.title = "咖啡店（H2）"
+        var image = PromptItem(kind: .image, original: "雨夜的十字路口，一位撑着红伞的女性。招牌上写着「深夜食堂」", level: .standard)
+        image.title = "雨中的十字路口（H2）"
         for index in [0, 1] {
             var item = index == 0 ? video : image
             let candidate = await Enhancer.candidate(for: item, provider: worker, sampling: sampling)
@@ -44,7 +44,7 @@ final class EndToEndTests: XCTestCase {
         let coordinator = GenerationCoordinator(api: H3API())
         let path = try await coordinator.openProject(directory: projectDirectory, name: "H3 Prompt Studio test")
         let h3 = try await coordinator.environment()
-        print("H3cApp: video model \(h3.videoModel?.name ?? "-") (\(h3.videoModel?.family ?? "-"), 32B \(h3.videoModel?.hasStandardEncoder ?? false)), image model \(h3.imageModel?.name ?? "-"), ready \(h3.readyEncoders.map(\.rawValue).sorted())")
+        print("H3MacPi: video model \(h3.videoModel?.name ?? "-") (\(h3.videoModel?.family ?? "-"), 32B \(h3.videoModel?.hasStandardEncoder ?? false)), image model \(h3.imageModel?.name ?? "-"), ready \(h3.readyEncoders.map(\.rawValue).sorted())")
         let profile = GenerationProfile(sizeProfile: "custom-672x384", imageSize: "768x768", steps: 8,
                                         seed: 20261201, reuse: 2)
         for encoder in [TargetEncoder.standard, .qwen3vl4b] {
@@ -70,7 +70,7 @@ final class EndToEndTests: XCTestCase {
     }
 }
 
-/// H3 end to end: the 4B plans three clips, H3cApp makes the cut's first
+/// H3 end to end: the 4B plans three clips, H3MacPi makes the cut's first
 /// frame as an image, then the chain with the standard encoder, then the
 /// clips one by one with the 4B encoder. H3_LIVE_H3=1 and H3_LIVE_CLIPS=1
 /// with H3_LLM_WORKER and H3_LLM_MODEL.
@@ -82,9 +82,9 @@ final class ClipEndToEndTests: XCTestCase {
             throw XCTSkip("H3_LIVE_H3, H3_LIVE_CLIPS, H3_LLM_WORKER and H3_LLM_MODEL are not set")
         }
         let projectDirectory = URL(fileURLWithPath: environment["H3_LIVE_PROJECT_DIR"]
-                                   ?? NSHomeDirectory() + "/H3cApp-models/prompt-h2/project")
-        var project = ClipProject(title: "森から廃墟へ（H3）",
-                                  story: "豹頭の戦士が霧の森で目を覚まし、ゆっくり立ち上がる。そのまま森の奥へ歩き出す。場面が変わり、古い石の廃墟の入口に戦士が立つ。",
+                                   ?? NSHomeDirectory() + "/H3MacPi-models/prompt-h2/project")
+        var project = ClipProject(title: "从森林到废墟（H3）",
+                                  story: "豹头战士在雾中的森林里醒来，缓缓站起，然后向森林深处走去。场景一变，战士站在古老石造废墟的入口。",
                                   targetSeconds: 13)
         let worker = WorkerProvider(workerURL: URL(fileURLWithPath: binary),
                                     modelDirectory: URL(fileURLWithPath: modelPath), revision: nil)
@@ -112,7 +112,7 @@ final class ClipEndToEndTests: XCTestCase {
                                         seed: 20261201, reuse: 2)
         project.profile = profile
 
-        // The cut's first frame, made by H3cApp's image model from that clip's prompt.
+        // The cut's first frame, made by H3MacPi's image model from that clip's prompt.
         for index in project.clips.indices where index > 0 && project.clips[index].connection == .cut {
             var still = PromptItem(kind: .image, original: "", level: .original, targetEncoder: .standard)
             still.accepted = AcceptedPrompt(text: project.sentPrompt(for: project.clips[index]), fromCandidate: nil)

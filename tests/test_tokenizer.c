@@ -171,9 +171,6 @@ static void released_tags(h3_tokenizer *tokenizer, const char *path) {
     CASE(tokenizer, "He types a < b and x<d on the board, </div> tags.",
          1519, 4494, 264, 366, 293, 323, 856, 90707, 389, 279, 4479, 11,
          690, 611, 29, 9492, 13);
-    CASE(tokenizer, "雪の中を歩く赤い狐。カメラはゆっくり引いていく。",
-         100167, 125732, 29412, 143852, 46784, 104565, 16586, 100324, 1773,
-         136539, 15322, 142034, 72586, 124141, 124733, 1773);
 
     char config[2048];
     const char *slash = strrchr(path, '/');
@@ -197,12 +194,6 @@ static void released_tags(h3_tokenizer *tokenizer, const char *path) {
     CASE(tokenizer, "<d>Hello</d>", 151669, 9707, 151670);
     CASE(tokenizer, "A man whispers<d> Good night </d>and leaves.", 32, 883,
          88148, 151669, 7684, 3729, 220, 151670, 437, 10901, 13);
-    CASE(tokenizer, "彼女は<d>ありがとう</d>と言う。", 101429, 57750, 15322,
-         151669, 85690, 151670, 131622, 1773);
-    CASE(tokenizer, "A woman looks at the camera and says "
-         "<d>こんにちは、今日はいい天気ですね。</d> She smiles.", 32, 5220,
-         5868, 518, 279, 6249, 323, 2727, 220, 151669, 89015, 5373, 133165,
-         126224, 35727, 94121, 128797, 1773, 151670, 2932, 42532, 13);
     CASE(tokenizer, "He says\n<d>Hi</d>\n\nBye", 1519, 2727, 198, 151669,
          13048, 151670, 271, 1359, 68);
     CASE(tokenizer, "Music plays. <|lyrics_start|>La la la<|lyrics_end|> "

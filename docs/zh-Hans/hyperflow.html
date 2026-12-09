@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-Hans" data-alt-href="../hyperflow.html">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HyperFlow H3 Flash（少步数模型）— H3MacPi</title>
+  <meta name="description" content="HyperFlow H3 Flash 是 MiniMax H3 的衍生模型，可在 4、6 或 8 步内生成，H3MacPi 现已实验性支持：与 Turbo LoRA、DMAD 和常规 20 步的并排片段、耗时、使用方法及其限制。">
+  <link rel="canonical" href="https://qg-hs.github.io/H3MacPi/zh-Hans/hyperflow.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/">
+  <link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/">
+  <link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="zh_HK">
+  <meta property="og:site_name" content="H3MacPi">
+  <meta property="og:title" content="HyperFlow H3 Flash（少步数模型）— H3MacPi">
+  <meta property="og:description" content="一个能在 4、6 或 8 步内生成视频和声音的 MiniMax H3 衍生模型，与 Turbo、DMAD 和 20 步的对比。">
+  <meta property="og:url" content="https://qg-hs.github.io/H3MacPi/zh-Hans/hyperflow.html">
+  <meta property="og:image" content="https://qg-hs.github.io/H3MacPi/assets/images/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3MacPi</a>
+      <nav class="site-nav" aria-label="站内">
+        <ul>
+          <li><a href="./#examples">生成示例</a></li>
+          <li><a href="./#requirements">运行要求</a></li>
+          <li><a href="getting-started.html">入门</a></li>
+          <li><a href="guide.html">使用指南</a></li>
+          <li><a href="image.html">图像</a></li>
+          <li><a href="gguf.html" aria-current="page">GGUF</a></li>
+          <li><a href="faq.html">故障排查</a></li>
+          <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+          <li class="lang-switch"><a href="../en/" hreflang="en" lang="en">English</a> <a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <h1>HyperFlow H3 Flash（少步数模型）</h1>
+      <p class="lead">HyperFlow H3 Flash 是 Video Rebirth 基于 MiniMax H3 的衍生模型：模型的视频部分（DiT）经过蒸馏和压缩，可在 4、6 或 8 步内完成。H3MacPi 现已<strong>实验性</strong>支持其 GGUF 文件。使用相同的提示词和种子，你可以将其与 Turbo LoRA、DMAD 和常规 20 步生成进行<a href="#compare">对比</a>。</p>
+      <nav class="toc" aria-label="本页内容">
+        <p>本页内容</p>
+        <ol>
+          <li><a href="#compare">对比结果</a></li>
+          <li><a href="#numbers">时间与评分</a></li>
+          <li><a href="#sound">带声音观看</a></li>
+          <li><a href="#what">模型是什么</a></li>
+          <li><a href="#choose">HyperFlow 还是 Turbo</a></li>
+          <li><a href="#use">使用方法</a></li>
+          <li><a href="#limits">它不能做什么</a></li>
+          <li><a href="#method">我们如何对比</a></li>
+          <li><a href="#license">权重与许可</a></li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="section compare-section" id="compare" aria-labelledby="compare-title">
+      <h2 id="compare-title">对比结果</h2>
+      <p><strong>本页所有视频和声音均由 AI 生成</strong>（在 H3MacPi 中使用 MiniMax H3 及其衍生模型 HyperFlow H3 Flash）。三个提示词，各用六种方法生成一次（672x384，5 秒，种子 42）。为左右两侧各选择一个片段和一种方法，然后用“<span class="ui">静止画面</span>”（第 60 帧）查看细节，用“<span class="ui">视频</span>”查看动态。页面打开时左侧为 Turbo LoRA（4 步），右侧为 HyperFlow（6 步）。</p>
+      <noscript><p>此对比需要 JavaScript。</p></noscript>
+      <div id="compare-panel" data-base="../assets/hyperflow/" hidden>
+        <div class="compare-choices">
+          <label>片段
+            <select id="compare-clip">
+              <option value="cat" data-note="猫：观察毛发和毛线。Turbo 最清晰，对比度最强，但亮度闪烁也最明显。HyperFlow 在 4 步和 6 步时毛发略柔和，6 步时结尾附近爪子和毛线会模糊在一起。8 步时条纹与 Turbo 差不多清晰。DMAD 整体看起来发灰。">猫（毛线与毛发）</option>
+              <option value="guitar" data-note="吉他：观察窗户、演奏者和吉他。HyperFlow 在 4、6、8 步都能保持演奏者和吉他完好。6 步和 8 步的构图非常相似；只有 4 步变成了坐着演奏者的特写。常规 20 步整体偏暗。">吉他（黄昏的广场）</option>
+              <option value="talk" data-note="说话：观察面部、头发和衣领。没有任何方法使面部崩坏。HyperFlow 在 4、6、8 步给出几乎相同的人物和构图，因此改变步数对观感影响很小。">说话的人（在走廊里）</option>
+            </select>
+          </label>
+          <label>左侧
+            <select id="compare-left">
+              <option value="r20">常规，20 步</option>
+              <option value="t4" selected>Turbo LoRA，4 步</option>
+              <option value="d4">DMAD LoRA，4 步</option>
+              <option value="hf4">HyperFlow，4 步</option>
+              <option value="hf6">HyperFlow，6 步</option>
+              <option value="hf8">HyperFlow，8 步</option>
+            </select>
+          </label>
+          <label>右侧
+            <select id="compare-right">
+              <option value="r20">常规，20 步</option>
+              <option value="t4">Turbo LoRA，4 步</option>
+              <option value="d4">DMAD LoRA，4 步</option>
+              <option value="hf4">HyperFlow，4 步</option>
+              <option value="hf6" selected>HyperFlow，6 步</option>
+              <option value="hf8">HyperFlow，8 步</option>
+            </select>
+          </label>
+        </div>
+        <div class="compare-buttons">
+          <button type="button" data-mode="still" aria-pressed="true">静止画面</button>
+          <button type="button" data-mode="video" aria-pressed="false">视频</button>
+          <span class="compare-video-controls" id="compare-video-controls" hidden>
+            <button type="button" id="compare-play">暂停</button>
+            <button type="button" data-speed="1" aria-pressed="true">正常速度</button>
+            <button type="button" data-speed="0.25" aria-pressed="false">四分之一速度</button>
+          </span>
+        </div>
+        <div class="compare-panes">
+          <figure data-pane="left"><img src="../assets/hyperflow/cat/t4.jpg" width="672" height="384" alt=""><video width="672" height="384" muted playsinline preload="auto" hidden></video><figcaption></figcaption></figure>
+          <figure data-pane="right"><img src="../assets/hyperflow/cat/hf6.jpg" width="672" height="384" alt=""><video width="672" height="384" muted playsinline preload="auto" hidden></video><figcaption></figcaption></figure>
+        </div>
+        <p class="compare-note" id="compare-note" aria-live="polite"></p>
+      </div>
+      <p>不同方法即使种子相同也会给出不同场景。要比较的不是同一位置的同一细节，而是每种方法产生的画面有多干净。选择“<span class="ui">四分之一速度</span>”更容易看出毛发或背景是否抖动。</p>
+      <details>
+        <summary>使用的提示词</summary>
+        <ul>
+          <li><strong>猫</strong>：A small orange cat plays with a ball of yarn on a wooden floor in soft afternoon light. Static camera, gentle movement. Soft room ambience, no speech, no music.</li>
+          <li><strong>吉他</strong>：A street musician plays an acoustic guitar in a quiet stone plaza at dusk, warm lights in the windows behind him. Slow push-in camera. Gentle guitar melody, distant footsteps, no speech.</li>
+          <li><strong>说话的人</strong>：A young woman with short black hair, wearing a navy blazer, stands in a bright university hallway and speaks directly to the camera with a friendly smile, saying: "Welcome to our campus. Let me show you around." Medium close-up, static camera. Clear voice, quiet indoor ambience, no music.</li>
+        </ul>
+      </details>
+      <p class="small muted">每个片段都是在 H3MacPi 中仅凭文本由 AI 生成的（2026-11-09，M5，24 GB）。视频为本页重新压缩过，因此细颗粒感比实际输出更少。</p>
+    </section>
+
+    <section class="section section-narrow" id="numbers" aria-labelledby="numbers-title">
+      <h2 id="numbers-title">时间与评分</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">方法</th><th scope="col">时间</th><th scope="col">MUSIQ</th><th scope="col">CLIPScore</th><th scope="col">Flicker</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">常规，20 步</th><td>10 分 45 秒</td><td class="num">64.6</td><td class="num">0.914</td><td class="num">0.82</td></tr>
+            <tr><th scope="row">Turbo LoRA，4 步</th><td>3 分 02 秒</td><td class="num">68.1</td><td class="num">0.858</td><td class="num">1.97</td></tr>
+            <tr><th scope="row">DMAD LoRA，4 步</th><td>3 分 02 秒</td><td class="num">64.3</td><td class="num">0.831</td><td class="num">1.40</td></tr>
+            <tr><th scope="row">HyperFlow，4 步</th><td>2 分 50 秒</td><td class="num">65.9</td><td class="num">0.866</td><td class="num">0.96</td></tr>
+            <tr><th scope="row">HyperFlow，6 步</th><td>3 分 36 秒</td><td class="num">67.5</td><td class="num">0.877</td><td class="num">1.13</td></tr>
+            <tr><th scope="row">HyperFlow，8 步</th><td>4 分 24 秒</td><td class="num">68.7</td><td class="num">0.853</td><td class="num">1.22</td></tr>
+          </tbody>
+          <caption>三个提示词的平均值（672x384，5 秒，M5，24 GB，在应用内实测）。MUSIQ 估计画面质量（越高越好）。CLIPScore 衡量视频与提示词的匹配程度。Flicker 是相邻帧之间的平均亮度变化（0-255）；越低越稳定。</caption>
+        </table>
+      </div>
+      <ul>
+        <li><strong>质量</strong>：HyperFlow 在 6 步和 8 步时与 4 步的 Turbo 大致相当：MUSIQ 相差约 1 分，提示词匹配略好，闪烁约为一半。</li>
+        <li><strong>时间</strong>：在 M5 上，HyperFlow 4 步的耗时与 Turbo 大致相同，6 步约为 1.2 倍，8 步约为 1.45 倍。在 M5 上并不更快。</li>
+        <li><strong>内存</strong>：在 M5（24 GB）上以常驻（int8）方式运行时，峰值为 17-18 GiB。使用 SSD streaming 时峰值为 8.5 GiB，每步读取 7.8 GiB，而常规 GGUF（Q4_K）为 10.1 GiB。</li>
+      </ul>
+      <p class="small muted">提示词之间的差异大于方法之间的差异；这些评分是基于各三个片段的大致参考。各六个片段的平均值（为 Turbo、DMAD 和 6 步 HyperFlow 增加种子 314）显示出相同的趋势。</p>
+    </section>
+
+    <section class="section" id="sound" aria-labelledby="sound-title">
+      <h2 id="sound-title">带声音观看</h2>
+      <p>与常规 MiniMax H3 一样，HyperFlow 会同时生成视频及其声音。以下是 AI 生成的 HyperFlow 6 步结果原样输出，带声音（按播放；不会自动播放）。</p>
+      <div class="examples examples-wide">
+        <figure class="example">
+          <div class="media">
+            <video controls playsinline preload="none" width="672" height="384" poster="../assets/hyperflow/cat/hf6.jpg" aria-label="HyperFlow，6 步：一只猫在木地板上玩毛线球">
+              <source src="../assets/hyperflow/cat/hf6-sound.mp4" type="video/mp4">
+              <a href="../assets/hyperflow/cat/hf6-sound.mp4">打开视频文件</a>
+            </video>
+          </div>
+          <figcaption>
+            <p class="spec">猫，HyperFlow 6 步</p>
+            <p class="small muted">672x384，5 秒，种子 42。生成耗时 3 分 53 秒（M5，24 GB）</p>
+          </figcaption>
+        </figure>
+        <figure class="example">
+          <div class="media">
+            <video controls playsinline preload="none" width="672" height="384" poster="../assets/hyperflow/guitar/hf6.jpg" aria-label="HyperFlow，6 步：黄昏广场上的吉他手">
+              <source src="../assets/hyperflow/guitar/hf6-sound.mp4" type="video/mp4">
+              <a href="../assets/hyperflow/guitar/hf6-sound.mp4">打开视频文件</a>
+            </video>
+          </div>
+          <figcaption>
+            <p class="spec">吉他，HyperFlow 6 步</p>
+            <p class="small muted">672x384，5 秒，种子 42。生成耗时 3 分 26 秒（M5，24 GB）</p>
+          </figcaption>
+        </figure>
+        <figure class="example">
+          <div class="media">
+            <video controls playsinline preload="none" width="672" height="384" poster="../assets/hyperflow/talk/hf6.jpg" aria-label="HyperFlow，6 步：一位女士在走廊里对镜头说话">
+              <source src="../assets/hyperflow/talk/hf6-sound.mp4" type="video/mp4">
+              <a href="../assets/hyperflow/talk/hf6-sound.mp4">打开视频文件</a>
+            </video>
+          </div>
+          <figcaption>
+            <p class="spec">说话，HyperFlow 6 步</p>
+            <p class="small muted">672x384，5 秒，种子 42。生成耗时 3 分 31 秒（M5，24 GB）</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section section-narrow" id="what" aria-labelledby="what-title">
+      <h2 id="what-title">模型是什么</h2>
+      <ul>
+        <li><strong>为少步数重建的视频部分</strong>：MiniMax H3 的视频部分（DiT）经过蒸馏，可在少数几步内完成。它不使用 CFG（不与负面提示词做对比），而是使用模型自带的 4、6、8 步时间表生成。</li>
+        <li><strong>更小的权重</strong>：FL2VA（从文本，或从首帧和末帧图像生成）有 13.7B 参数（47 个块，其中 18 个使用低秩分解线性层），Ref2VA 为 13.9B（49 个块）。在 GGUF Q4_K_M 下，FL2VA DiT 为 9.05 GB。</li>
+        <li><strong>其他部分相同</strong>：文本编码器以及视频和音频 VAE 都来自 MiniMax H3 本身。</li>
+        <li><strong>与 Turbo LoRA 的区别</strong>：Turbo LoRA 是常规模型的附加项；HyperFlow 则替换模型本身。因此为常规模型设计的功能（如 LoRA）无法与 HyperFlow 一起使用（<a href="#limits">它不能做什么</a>）。</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="choose" aria-labelledby="choose-title">
+      <h2 id="choose-title">HyperFlow 还是 Turbo</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">你想要</th><th scope="col">选择</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">最快、最清晰的画面</th><td>Turbo LoRA，4 步（或 HyperFlow，4 步）</td></tr>
+            <tr><th scope="row">步数少且闪烁更少</th><td>HyperFlow，6 步</td></tr>
+            <tr><th scope="row">步数少且细节达到 Turbo 水平</th><td>HyperFlow，8 步</td></tr>
+            <tr><th scope="row">组合多个 LoRA</th><td>常规模型（外加 Turbo LoRA）</td></tr>
+            <tr><th scope="row">在 M1-M4 上减少 SSD 读取</th><td>HyperFlow（每步读取量约为 80%）</td></tr>
+            <tr><th scope="row">最忠实的结果，不计耗时</th><td>常规，20 步</td></tr>
+          </tbody>
+          <caption>目标与选择。哪一种适合你取决于场景。</caption>
+        </table>
+      </div>
+      <p>使用 HyperFlow 时，相同的种子往往在不同步数下保持相似的构图（上面的“说话的人”片段中几乎相同）。你可以在 4 步时寻找满意的效果，再用 8 步重做你喜欢的种子。有时，比如吉他，4 步会给出不同的场景。</p>
+    </section>
+
+    <section class="section section-narrow" id="use" aria-labelledby="use-title">
+      <h2 id="use-title">使用方法</h2>
+      <div class="note"><p><strong>从 v0.8.0 起可用（实验性）。</strong></p></div>
+      <ol class="steps">
+        <li><strong>准备好一个常规 MiniMax H3 模型。</strong>HyperFlow 的文本编码器和 VAE 会从已导入的 MiniMax H3 模型克隆（<a href="gguf.html">使用 GGUF</a>）。</li>
+        <li><strong>导入 HyperFlow GGUF。</strong>在下载向导中，将 DiT（FL2VA）的来源设为 <code>VideoRebirthAI/hyperflow-h3-flash</code>，并从 <code>fl2va_gguf/</code> 中选择文件（已测试的是 Q4_K_M），或用“<span class="ui">导入 GGUF…</span>”导入你已有的文件。H3MacPi 会根据文件内容识别 HyperFlow，并在模型详情（ⓘ）中显示。</li>
+        <li><strong>切换到 HyperFlow 模型并生成。</strong>选择 4、6 或 8 步（默认 6 步）。不适用的设置（如速度预设和 LoRA）会在高级设置中标记为未使用（性能标签页会在其位置显示说明，“附加模型”标签页会将其列表置灰）。切回常规模型会恢复你的设置。</li>
+      </ol>
+      <p>从 v0.8.1 起，为 ComfyUI 制作的 int8 文件（<code>fl2va_int8_convrot_comfyui/</code> 和 <code>ref2va_int8_convrot_comfyui/</code> 中的 <code>.safetensors</code>，每个约 16 GB）也可以用相同方式导入。GGUF 仍是标准选择。在 24 GB 的 M5 上，时间和内存与 Q4_K_M GGUF 大致相同，相同种子生成的画面在细节上有所不同；哪个更好未作评判。</p>
+      <p>应用的 API（<code>POST /api/generate</code>）用法相同。使用 HyperFlow 模型时，<code>steps</code> 只接受 4、6 和 8，不适用的设置会返回 <code>400</code> 并附原因。</p>
+    </section>
+
+    <section class="section section-narrow" id="limits" aria-labelledby="limits-title">
+      <h2 id="limits-title">它不能做什么</h2>
+      <ul>
+        <li><strong>支持是实验性的。</strong>默认模型仍是常规 MiniMax H3。</li>
+        <li><strong>不可用</strong>：4、6、8 以外的步数、速度预设、去噪器复用、层数、附加模型（LoRA）、re-noise 和 Open-H3 重新生成。不会构建 int8 缓存。已勾选的 LoRA 会保持勾选，并在切回常规模型时再次使用；选中 HyperFlow 时，提示词下方的一行和模型管理器的“LoRA”标签页会说明它们未被使用（从 v0.12.2 起）。</li>
+        <li><strong>计算模式</strong>：在至少 24 GB 的 M5 上，选择“<span class="ui">快速（int8 缓存）</span>”时以常驻（int8）方式运行（峰值 17-18 GiB）。其他 Mac 使用 SSD streaming。</li>
+        <li><strong>已检查的内容</strong>：使用 FL2VA Q4_K_M 从文本生成，以及使用 Ref2VA Q4_K_M 从参考图像、参考视频和参考音频生成（每种参考各一个片段，常驻和 SSD streaming 两种方式）。M1-M4 的行为是通过在 M5 上关闭其较新的 GPU 特性进行模拟来检查的（三个 Ref2VA 片段）。从首帧和末帧图像生成，以及在真实的 M1-M4 Mac 上运行，尚未检查。</li>
+        <li><strong>记录</strong>：视频的记录（<code>.json</code>）包含 <code>modelFamily: "hyperflow"</code>，其 XMP AISystemUsed 显示“HyperFlow H3 Flash (MiniMax H3 derivative)”。</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="method" aria-labelledby="method-title">
+      <h2 id="method-title">我们如何对比</h2>
+      <ul>
+        <li>所有六种方法都通过 H3MacPi 的 API 生成，使用相同的提示词、相同的种子（42）和相同的尺寸（672x384，5 秒）。Turbo LoRA 为 v1.2；DMAD LoRA 使用其每 LoRA 自动采样器（re-noise）；常规模型为 GGUF（Q4_K）并使用 int8 缓存运行。</li>
+        <li>质量估计（MUSIQ）和提示词匹配（CLIPScore）是每隔 8 帧取样的平均值。Flicker 在所有帧上测量。</li>
+        <li>除评分外，还以原始尺寸目视检查了每个片段的四帧（首帧、40、80、末帧）。声音未用耳朵比较。</li>
+        <li>常规模型的运行与一次大文件复制重叠，因此其时间可能多了几秒。</li>
+        <li>与参考实现（CUDA 上的 ComfyUI）逐块比较，引擎的最终输出在常驻（int8）时相差 3-8%，使用 SSD streaming（BF16）时相差 2-5%。</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="license" aria-labelledby="license-title">
+      <h2 id="license-title">权重与许可</h2>
+      <ul>
+        <li>Video Rebirth 在 <a href="https://huggingface.co/VideoRebirthAI/hyperflow-h3-flash">Hugging Face</a> 上发布 HyperFlow H3 Flash 的权重。它们是 MiniMax H3 的模型衍生品，遵循 MiniMax H3 Community License。它不是 MiniMax 的官方模型（Powered by MiniMax H3）。</li>
+        <li>许可文本与 MiniMax H3 完全相同，没有附加条款，因此常规 MiniMax H3 的条件原样适用。简而言之：许可地域（欧盟、英国、韩国和美国被排除）、可接受使用政策禁止的用途、发布时将生成的视频披露为 AI 生成、不得用于改进其他 AI 模型，以及商业条款（收入超过阈值需事先授权，并在用户界面中显示“MiniMax H3”）。</li>
+        <li>H3MacPi 不包含权重。下载前请检查来源的许可和声明。特定用途是否被允许由你自行判断。</li>
+        <li>H3MacPi 的 HyperFlow 支持是独立编写的，依据是已发布的模型说明以及作为工具运行的参考实现的输出。</li>
+      </ul>
+      <p>另见<a href="gguf.html#license">GGUF 许可说明</a>和<a href="faq.html#license">许可</a>。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/issues">报告问题（Issues）</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/blob/main/README.md">README</a></li>
+        <li><a href="faq.html#license">许可</a></li>
+        <li><a href="../en/" hreflang="en" lang="en">English</a></li><li><a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
+      </ul>
+      <p>H3MacPi by qg-hs</p>
+      <p class="small muted">H3MacPi 是一款 macOS 应用，基于 Salvatore Sanfilippo（antirez）的 <a href="https://github.com/antirez/h3.c">h3.c</a>（MIT 许可）。视频由 MiniMax 的视频生成模型 <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a> 生成，该模型遵循其自身的许可，即 MiniMax H3 Community License。</p>
+    </div>
+  </footer>
+  <script src="../assets/js/compare.js" defer></script>
+  <script src="../assets/js/main.js" defer></script>
+</body>
+</html>

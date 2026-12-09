@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Converts Real-ESRGAN SRVGGNetCompact checkpoints (.pth) to the F16
-safetensors H3cApp bundles (RealESRGANScaler in VideoUpscale.swift).
+safetensors H3MacPi bundles (RealESRGANScaler in VideoUpscale.swift).
 
 No PyTorch needed: a .pth is a zip of a pickle plus raw tensor storages,
 and the pickle is read with an unpickler that only builds tensors and

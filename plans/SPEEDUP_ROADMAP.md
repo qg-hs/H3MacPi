@@ -1,4 +1,4 @@
-# h3c-app / h3.c speedup roadmap
+# H3MacPi / h3.c speedup roadmap
 
 Backlog of T2V/Ref2V speedup work, agreed 2026-09-27, with the analysis and
 measurements behind each item. This is a working engineering log, not
@@ -72,7 +72,7 @@ item has had by far the most investigation. Summary of each round below.
 Gating check the roadmap itself calls for, before writing the kernel: a
 standalone tool linking `libh3.a`'s public `h3_gpu.h`, timing
 `h3_gpu_sdpa_bf16` against the four block linears (qkv/out/fc1/fc2) in
-isolation at real sequence lengths read off actual H3Spike runs
+isolation at real sequence lengths read off actual H3MacPiSpike runs
 (`H3_DEBUG_ROWS` temporarily added to `h3_dit.c`, then reverted). Critically,
 comparing SDPA against int8-quantized linears (`h3_gpu_linear_int8_bf16`,
 matching the real M5 default fast path — `dit->int8_qkv`/`int8_mlp`/
@@ -576,7 +576,7 @@ SDPA output) surfaced two real bugs, both now fixed:
    sign of a layout bug rather than a genuine quality problem.
 2. **The attention-cache used for capture had a stale weight fingerprint**
    (`h3: warning: attention cache ... model fingerprint does not match
-   the loaded checkpoint`) - H3Spike auto-points at
+   the loaded checkpoint`) - H3MacPiSpike auto-points at
    `~/models/cache/dit_int8_v2.cache` by default, and it was quietly out
    of sync with the currently-loaded checkpoint. The warning doesn't
    block generation (it's non-fatal), so this could have kept silently
@@ -662,7 +662,7 @@ behavior are unaffected):
   (`h3_gpu_ccv_attention_dispatch_count()`) to positively confirm the
   backend ran for every block, rather than trusting that it did.
 - `tools/ccv_eval/h3_generate_cli.c` (new): a plain-C equivalent of
-  `native/H3Spike`'s generation driver — see "A real, still-unexplained
+  `native/H3MacPi`'s generation driver — see "A real, still-unexplained
   Swift-runtime/ccv incompatibility" below for why this exists.
 
 **Build design note**: `h3_gpu_ccv_attention.o` is deliberately kept out of
@@ -687,25 +687,25 @@ recorded in the executable decided whether compiling without explicit
 options succeeded; stating the required Metal Shading Language 4.0 in the
 compile options fixed it for the normal Swift build. Details: ccv compiles its generated shaders with `nil` options, so the
 runtime picks the default language version from the SDK version recorded
-in the executable's `LC_BUILD_VERSION`. SwiftPM links H3Spike with
+in the executable's `LC_BUILD_VERSION`. SwiftPM links H3MacPiSpike with
 `minos 13.0 / sdk 13.0`; the `clang`-built tools record `sdk 27.0`. The
 shader needs Metal 4.0 (`MetalPerformancePrimitives`), hence `use of
 undeclared identifier 'mpp'` only from Swift. Confirmed both ways: a plain
 C binary linked with `-Wl,-platform_version,macos,13.0,13.0` fails the
-same way, and H3Spike linked with SDK 27.0 recorded succeeds. Fixed in
+same way, and H3MacPiSpike linked with SDK 27.0 recorded succeeds. Fixed in
 ccv by `tools/ccv_eval/ccv-na-attention-msl4-options.patch` (explicit
 Metal 4.0 in `NAInt8AttentionKernel`/`NAAttentionKernel`, the same thing
-`h3_gpu.m` already does for h3's shaders); with it, H3Spike as normally
+`h3_gpu.m` already does for h3's shaders); with it, H3MacPiSpike as normally
 built (sdk 13.0) runs the direct path. The earlier notes below are kept as
 history — the "not Swift/XPC as such" caution turned out to be right.
 
 **(History) An unexplained shader-compile failure that reproduces only from
-H3Spike — root cause not identified, do not over-attribute it.** The
+H3MacPiSpike — root cause not identified, do not over-attribute it.** The
 exact same `ccv_nnc_mfa_encode_attention` call, with the exact same shape
 and params validated above, fails deterministically with a garbled-
 looking Metal shader compile error (`use of undeclared identifier 'mpp'`,
 or `redefinition of 'dynamic_extent'` depending on the run) whenever it is
-called from `native/H3Spike` (a Swift/SwiftPM executable) — including in
+called from `native/H3MacPi` (a Swift/SwiftPM executable) — including in
 the most minimal possible reproduction (a fresh `h3_gpu`, no model
 loaded, called immediately after `h3_gpu_create()`, via a diagnostic
 entry point, `h3_debug_ccv_warmup()` in `h3.c`/`h3.h`, exercised from
@@ -753,7 +753,7 @@ XPC or the Swift runtime specifically.
 Given the significant time already spent isolating this, it was set aside
 as a real, reproducible, but **causally unexplained** finding, recorded
 here as exactly that. **Workaround**: `tools/ccv_eval/h3_generate_cli.c`,
-a plain-C drop-in replacement for `H3Spike`'s generation driver using the
+a plain-C drop-in replacement for `H3MacPiSpike`'s generation driver using the
 same public `h3.h` API, sidesteps it completely and was used for
 everything below. Its results are not weakened by this open question:
 they come from the plain-C path where the encode call is known to run
@@ -1541,7 +1541,7 @@ prompt stop here.
 
 **Next** (toward an opt-in "fast mode (experimental)" on M5, telling the
 user that the same seed gives a different video than standard mode):
-(1) minimal direct run from H3Spike / the Swift app — kernel build and
+(1) minimal direct run from H3MacPiSpike / the Swift app — kernel build and
 dispatch first, then a short clip; re-reproduce the earlier Swift-only
 problem on the current direct path if it is still there; (2) two short
 generations back to back in the same app process — post-DiT release,
@@ -1558,7 +1558,7 @@ real use.
   predates `MetalPerformancePrimitives`. Fixed by
   `tools/ccv_eval/ccv-na-attention-msl4-options.patch` (explicit Metal
   4.0 in ccv's two attention kernels). Not Swift- or XPC-specific.
-- *Minimal run*: `H3_CCV_WARMUP_DIAG=1` passes from H3Spike as normally
+- *Minimal run*: `H3_CCV_WARMUP_DIAG=1` passes from H3MacPiSpike as normally
   built. *Short clip from Swift* (direct, seed 7, 20 steps): decoded video
   md5-identical to the CLI's direct output.
 - *Back to back in one process* (`H3SPIKE_REPEAT=2`, new): uncached (the
@@ -1569,7 +1569,7 @@ real use.
   Peak footprint 13.4 GiB uncached, 18.7 GiB cached (conditioning and VAE
   decoder retained).
 - *Unrelated to ccv, found on the way*: without a per-run
-  `autoreleasepool`, H3Spike's top-level loop kept run 1's Metal objects
+  `autoreleasepool`, H3MacPiSpike's top-level loop kept run 1's Metal objects
   alive — device allocation 14.4 → 26.2 GiB at run 2 (footprint unchanged,
   consistent with the mmap-backed no-copy weight buffers). With
   `autoreleasepool` per run it stays at 14.4 GiB. H3Engine calls
@@ -1619,7 +1619,7 @@ writing):
   `H3GenerationParams.fastAttention`; `H3Engine.fastAttentionAvailable`;
   an `NSLog` line per generation with the requested/actual path and the
   device allocation after the pool drains.
-- H3cApp: "高速モード（試験的）" checkbox under the speed picker, shown only
+- H3MacPi: "Fast mode (experimental)" checkbox under the speed picker, shown only
   when available, off by default, separate from the speed presets (none of
   them turns it on), with a note that the same seed gives a different video
   and that combinations with the speed presets are unverified. The value is
@@ -1649,14 +1649,14 @@ writing):
   `tools/ccv_eval/README.md`).
 - UI checked on screen (window-only captures; a capture-only build moved
   the speed section to the top of the form, since the real one sits below
-  the fold under 詳細設定 and scroll events could not be sent): checkbox
+  the fold under Advanced Settings and scroll events could not be sent): checkbox
   visible with its full note wrapped, off initially; during a run (fast
-  mode on via the API, speed preset left at 標準) the "next generation"
-  note and the draft summary's 高速モード（試験的） show, and the log
+  mode on via the API, speed preset left at Standard) the "next generation"
+  note and the draft summary's Fast mode (experimental) show, and the log
   reports 150/150 direct calls, 0.002 GiB after. Speed-preset independence
   is by construction (nothing in `speedMode` touches `fastAttention`), not
   by clicking. **Scope of this UI check**: the controls' rendering only —
-  reaching them in the real layout (open 詳細設定, scroll) and switching
+  reaching them in the real layout (open Advanced Settings, scroll) and switching
   presets by hand are not yet checked; do that on the next manual use of a
   normal build.
 - Call count vs steps: the API asked for 2 steps, but the app clamps
@@ -1669,18 +1669,18 @@ writing):
 **Fast mode combined with the other speed-ups** (short, 20 steps, seed
 7, CLI): the engine and app do not forbid any combination, and both tried
 ran through the direct path end to end — reuse 2 (the app's new default)
-550/550 direct calls (11 model evaluations × 50 blocks), and the 最速
+550/550 direct calls (11 model evaluations × 50 blocks), and the Fastest
 preset (45 layers, core reuse 4, token reduction) 270/270 (6 core
 evaluations × 45 blocks; token reduction's shorter row count still took
 the direct path). All four clips coherent, no breakage seen; composition
 of each fast clip close to its standard counterpart. DiT time at this
-short length: 103.5 / 105.0 s (reuse 2) and 35.4 / 36.9 s (最速) —
+short length: 103.5 / 105.0 s (reuse 2) and 35.4 / 36.9 s (Fastest) —
 no gain, as expected when the other settings already cut the attention
 work; gains for long clips in combination are not measured.
 
 **App defaults changed**: denoise reuse now defaults to 2 (also the HTTP
 API's default); compute mode was already int8 attention cache on
-tensor-capable GPUs and SSD streaming otherwise. Selecting the 高速/最速
+tensor-capable GPUs and SSD streaming otherwise. Selecting the Fast/Fastest
 preset puts reuse back to 1, so the presets keep their core reuse (which
 the engine won't combine with reuse > 1) and their measured 2.8x/3.2x
 figures; reuse can still be raised by hand afterwards. Restoring a past
@@ -1706,7 +1706,7 @@ flatness:
 | core reuse 4 + token reduction | like standard, -53 dB |
 | denoiser reuse 2 only | like standard, -44 dB |
 | core reuse 4 + fast attention | like standard, -52 dB |
-| 高速 / 最速 presets (45 layers) | broken pattern, -33 / -27 dB; with fast attention the same pattern 6–8 dB louder |
+| Fast / Fastest presets (45 layers) | broken pattern, -33 / -27 dB; with fast attention the same pattern 6–8 dB louder |
 
 So, under these conditions (5 s, seed 7, this prompt), the reduction to
 45 layers alone reproduced the problem — the gate-ranked removal of 5
@@ -1718,9 +1718,9 @@ over all modalities (video and audio), so it is not video-only; but a
 small average gate does not prove a block is unneeded for audio. What can
 be said: gate-based ranking may not capture the effect on audio of
 dropping blocks.
-Fix in the app: the presets keep all 50 blocks; 高速 = core reuse 4
+Fix in the app: the presets keep all 50 blocks; Fast = core reuse 4
 (DiT-phase time 204 s vs 557 s standard, ~2.7x — DiT only, not the whole
-generation), 最速 = + token reduction (189 s, ~2.9x DiT). Also measured
+generation), Fastest = + token reduction (189 s, ~2.9x DiT). Also measured
 there: core reuse 4 + fast attention took 244 s DiT, ~20% slower than
 core reuse alone — so preset and fast-mode gains are not to be multiplied
 and stay independent choices. "Same as standard" audio here only means no
@@ -1736,12 +1736,12 @@ loudly three times, while a gentle acoustic guitar melody plays in the
 background.", 5 s, seed 7, via the HTTP API). H3Engine now logs the
 parameters actually handed to the engine:
 standard → `dit_layers 50, denoise_reuse 1, core_reuse 1,
-token_reduction 0`; 最速 (no "reuse" in the request) →
+token_reduction 0`; Fastest (no "reuse" in the request) →
 `dit_layers 50, denoise_reuse 1, core_reuse 4, token_reduction 1` — the
 preset reset reuse to 1 and kept 50 layers. Whole-generation time 599 s
 vs 167 s. Spectrograms: both have broadband bark-like transients with
 tonal (harmonic) lines between them and no broadband-noise/tonal-band
-pattern; 4 barks in standard, 5 in 最速 (neither exactly the 3 asked);
+pattern; 4 barks in standard, 5 in Fastest (neither exactly the 3 asked);
 RMS -10.2 / -10.7 dB, ~2.8–2.9% clipped samples in both (the loud
 barks; clipping also occurs on the standard path). The user confirmed by
 ear that the fixed audio is fine, and that prompt input works in the
@@ -1751,25 +1751,25 @@ a speed-up over the app's default standard setting (reuse 2).
 Denoiser reuse 2 stays the app default as the user's explicit choice.
 
 **Layer count as its own setting; presets don't overwrite reuse**
-(2026-10-01): 詳細設定 gains 使用する層数 (35–50, default 50, red warning
+(2026-10-01): Advanced Settings gains Layer count (35–50, default 50, red warning
 below 50 that 45 layers broke the audio); it applies independently of the
-speed presets, which no longer touch it. Selecting 高速/最速 no longer
+speed presets, which no longer touch it. Selecting Fast/Fastest no longer
 rewrites the stored reuse: the engine gets `effectiveDenoiseReuse` (1
-under a preset, the stored value under 標準), the reuse picker is
-disabled with a note while a preset is active, and going back to 標準
+under a preset, the stored value under Standard), the reuse picker is
+disabled with a note while a preset is active, and going back to Standard
 uses the stored value (default 2) again. History records the form value,
 the effective reuse and the layer count; timing calibration also keys on
 a non-50 layer count; the HTTP API takes `"dit_layers"` (400 outside
 35–50) and stores `"reuse"` as given. Checked in the packaged .app via
-the API (logged engine params): 最速 → layers 50, reuse 1, core reuse 2
-(10 steps), token reduction 1; 標準 without reuse → layers 50, reuse 2;
+the API (logged engine params): Fastest → layers 50, reuse 1, core reuse 2
+(10 steps), token reduction 1; Standard without reuse → layers 50, reuse 2;
 `dit_layers 45` → 45; `dit_layers 30` → 400. Not click-tested.
 
 | app setting | layers | effective reuse | core reuse | token reduction |
 |---|---:|---:|---:|---|
-| 標準 (default) | 50 | 2 | 1 | no |
-| 高速 | 50 | 1 | 4 (steps/5, max 4) | no |
-| 最速 | 50 | 1 | 4 (steps/5, max 4) | yes |
+| Standard (default) | 50 | 2 | 1 | no |
+| Fast | 50 | 1 | 4 (steps/5, max 4) | no |
+| Fastest | 50 | 1 | 4 (steps/5, max 4) | yes |
 
 **API rejects out-of-range values instead of clamping** (2026-10-02,
 aeb3502; steps in 28043d5): POST /api/generate used to clamp or rewrite
@@ -1832,7 +1832,7 @@ from request to finished file, fast mode off / on:
   near the broken-audio levels (-24 to -33 dB); not listened to.
 
 Videos, results.csv/json and a contact sheet:
-`~/Movies/H3cApp-grid/2026-10-02/` (not in the repo).
+`~/Movies/H3MacPi-grid/2026-10-02/` (not in the repo).
 
 **Same request and seed gave different videos - Fixed / verified under
 supported application conditions**
@@ -1941,7 +1941,7 @@ id now `20c5298b23bef972` = the current fingerprint); the id was not
 patched by hand.
 
 Re-check after that, clean build of `de4d6a5` (shader SHA-256
-`3329182726ff...e234`, the app bundle's copy identical; H3cApp
+`3329182726ff...e234`, the app bundle's copy identical; H3MacPi
 `26999aa176a9...8c86`; h3_repro_check `0e1bffd40a8c...998a`; ccv-mfa
 `6a611be` with the three `tools/ccv_eval` patches), with
 `H3_ATTENTION_CACHE_STRICT=1` and `H3_PROFILE=1`: no fingerprint warning;
@@ -2005,7 +2005,7 @@ steps on the short clip — detail, the foreground net, temporal flicker,
 pattern stability, limb shapes, prompt adherence, judged on video, not
 PSNR; (4) if clean, 15s at 20 steps (existing A / ccv_dense 20-step videos
 are valid references with the same model, sampler and settings). Before
-app adoption, direct must also be run from H3Spike/the Swift app: the
+app adoption, direct must also be run from H3MacPiSpike/the Swift app: the
 earlier Swift-runtime/ccv problem is a separate, unexplained issue.
 *All done (2026-10-04):* the direct path shipped as the app's opt-in fast
 mode and runs from the Swift app (see "Opt-in fast mode in the app" and the
@@ -2076,7 +2076,7 @@ schedules. Not started. Medium effort.
 conditioning state across `h3_generate` calls that share the same prepared
 key (model, resolution, etc.) — `ctx->cache_enabled` defaults to 0 and is
 never set to 1 anywhere in
-`native/H3Spike/Sources/H3Engine/H3Engine.swift` or the rest of the app, so
+`native/H3MacPi/Sources/H3Engine/H3Engine.swift` or the rest of the app, so
 this already-built reuse path is completely unused today.
 
 Would speed up the interactive workflow (tweak prompt/seed, generate again
@@ -2089,7 +2089,7 @@ deciding the eviction policy.
 
 **Status: partly adopted 2026-10-04 - conditioning only.** `h3_cache_set_
 targets(ctx, H3_CACHE_*)` now enables the three retained parts separately
-(`h3_cache_set_enabled(ctx, 1)` = all three, as before); H3cApp's engine
+(`h3_cache_set_enabled(ctx, 1)` = all three, as before); H3MacPi's engine
 turns on `H3_CACHE_CONDITIONING` only. Each part keeps one entry and is
 dropped when the next request's key differs.
 
@@ -2151,7 +2151,7 @@ seed) and `H3_CACHE_ADALN` (the unpruned AdaLN schedule as host BF16: 111 /
 conditions are present - not the prompt, seed or LoRA, since `adaln_proj`
 is not LoRA-patched). Both are uploaded into each new DiT's own GPU
 context; layer pruning runs on the uploaded copy. Noise, condition
-augmentation and all step state are still made per run. H3cApp keeps the
+augmentation and all step state are still made per run. H3MacPi keeps the
 refiner output always (with the conditioning) and the AdaLN schedule only
 from the first to the last item of a batch.
 
@@ -2176,14 +2176,14 @@ request, `count` 3): 404.2 / 384.2 / 385.5 s per item.
 
 ## 8. Custom sizes - done in 0.4.1 (X2 VAE not adopted)
 
-Shipped in v0.4.1: presets per shape at 小/中/大, each optionally upscaled
+Shipped in v0.4.1: presets per shape at Small/Medium/Large, each optionally upscaled
 2x on the host, and a custom finished size in the advanced settings with a
 time estimate. The X2 VAE was evaluated and dropped. Measurements and the
 decisions behind both follow.
 
 ### What shipped
 
-| shape | 小 | 中 | 大 |
+| shape | Small | Medium | Large |
 |---|---|---|---|
 | square | 256 | 512 | 768 |
 | landscape | 448x256 | 672x384 | 960x544 |
@@ -2210,7 +2210,7 @@ decisions behind both follow.
   `h3.c` applies only at 256x256 was tried at 448x256 and 256x448
   (temporary `H3_EXP_ROPE_SCALE`, not committed; T2V, 39 frames, 20 steps,
   seed 7; cat, night market, snowy mountains; 2026-10-07,
-  `~/Movies/H3cApp-grid/2026-10-07-small/`). Neither setting broke a
+  `~/Movies/H3MacPi-grid/2026-10-07-small/`). Neither setting broke a
   frame, but 0.5 framed every scene wider - smaller subjects, more distant
   detail, the woman in the market seen from behind at the edge instead of
   walking toward the camera - which suits a tiny canvas worse. Two frames
@@ -2257,7 +2257,7 @@ Swap stayed at 1100 MiB through all of them (minimum free memory 32%), so
 length, the decode about linearly. The earlier "768x768 15 s swaps
 heavily" figure (Stage 7) came from an older build in the ccv evaluation
 and overstated the risk here. Mid frames of all three videos looked
-normal (one frame each checked; `~/Movies/H3cApp-grid/2026-10-05-960x544/`).
+normal (one frame each checked; `~/Movies/H3MacPi-grid/2026-10-05-960x544/`).
 `h3_repro_check` gained `width`/`height` keys and `H3_REPRO_KEEP_DIR`
 (keep each run's video) for these runs.
 
@@ -2288,5 +2288,5 @@ could register it.
 ## Methodology note
 
 Every approximate technique needs a fixed-seed quality comparison first:
-the H3Spike CLI's `H3SPIKE_DUMP=<path>` writes raw RGB24 frames for PSNR
+the H3MacPiSpike CLI's `H3SPIKE_DUMP=<path>` writes raw RGB24 frames for PSNR
 checks.

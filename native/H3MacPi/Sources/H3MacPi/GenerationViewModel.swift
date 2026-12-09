@@ -1,0 +1,2018 @@
+import AppKit
+import AVFoundation
+import Combine
+import Foundation
+import H3Engine
+
+let secondsRange = 1 ... 15
+// From 2: the engine takes 2 and up, and a pi-H3 2-step adapter samples in 2.
+let stepsRange = 2 ... 40
+// h3.c rejects anything outside [1, 3] ("denoise reuse must be in [1, 3]");
+// gui/server.py's looser 1-6 check just let the engine reject 4+ later.
+let reuseRange = 1 ... 3
+// The real, existing engine defaults (H3GenerationParams / H3_DEFAULT_STEPS)
+// - used only to detect whether "Advanced Settings" has been changed from them, not
+// as a claim that these are the only valid values.
+private let defaultSteps = 20
+// 2 = the validated fast path (h3.h), as the old web GUI defaulted to; 1 is
+// the close-reference path. Also the HTTP API's default when "reuse" is
+// omitted.
+let defaultReuse = 2
+// h3.h: H3_MIN_DIT_LAYERS ... H3_DEFAULT_DIT_LAYERS. Fewer than 50 drops the
+// lowest-gate DiT blocks; 45 was found to break the audio (2026-10-01).
+let ditLayersRange = 35 ... 50
+let defaultDitLayers = 50
+let defaultSizeProfile: SizeProfile = .square
+
+extension Comparable {
+    func clamped(to range: ClosedRange<Self>) -> Self {
+        min(max(self, range.lowerBound), range.upperBound)
+    }
+}
+
+// Mirrors DEFAULT_ATTENTION_CACHE / REF2VA_ATTENTION_CACHE in gui/server.py,
+// but under this user's Application Support instead of a dev checkout path -
+// these 19GB caches can't be bundled into a distributable .app, and a path
+// under a specific developer's home directory would never resolve on any
+// other machine. Each registered model gets its own cache subdirectory (see
+// GenerationViewModel.attentionCacheDirectory(for:)) now that ModelLibrary
+// allows more than one - validationMessage below just reports a cache
+// missing until one is built with build_attention_cache, in-app, or dropped
+// in by hand.
+// Not private: ModelLibrary.swift (same module, different file) also needs
+// this base path to build the default download destination it suggests to
+// brand-new installs - see defaultH3ModelDownloadPath there.
+let h3MacPiSupportDirectory: String = {
+    let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.path
+        ?? (NSHomeDirectory() + "/Library/Application Support")
+    return base + "/H3MacPi"
+}()
+
+// Paired with legacyDefaultH3ModelPath (ModelLibrary.swift) - moved
+// alongside it, from h3MacPiSupportDirectory + "/cache" to ~/models/cache, so
+// this dev's ~36GB of caches live next to the model instead of in
+// ~/Library.
+private let legacyCacheDirectory = NSHomeDirectory() + "/models/cache"
+
+/// Where a model's int8 caches and AdaLN curves live (see
+/// GenerationViewModel.attentionCacheDirectory(for:)).
+func modelCacheDirectory(path: String, id: UUID) -> String {
+    if path == legacyDefaultH3ModelPath, FileManager.default.fileExists(atPath: legacyCacheDirectory) {
+        return legacyCacheDirectory
+    }
+    return h3MacPiSupportDirectory + "/cache/" + id.uuidString
+}
+
+enum EngineState: Equatable {
+    case loading
+    case ready
+    case failed(String)
+}
+
+@MainActor
+final class GenerationViewModel: ObservableObject {
+    // MARK: Engine readiness (separate from job state and results - design
+    // spec invariant: "the engine readiness state, the generation job state, and the last result are kept separately")
+    @Published private(set) var engineState: EngineState = .loading
+    @Published private(set) var deviceLine: String = String(localized: "Preparing the model…")
+    @Published private(set) var modelDirectory: String = ""
+    let library = ModelLibrary()
+    /// This window's Tutorials (Tutorial.swift).
+    let tutorial = TutorialController()
+
+    // MARK: Draft - editable settings, never overwritten by a running job or
+    // a past result (design spec invariant #1).
+    // Starts empty: the composer shows a suggestion in grey that Tab turns
+    // into real text.
+    @Published var prompt: String = ""
+    @Published var creationMethod: CreationMethod = .text
+    @Published var imageInputMode: ImageInputMode = .firstLastFrame
+    @Published var sizeProfile: SizeProfile = defaultSizeProfile
+    @Published var seconds: Int = 5
+    @Published var steps: Int = defaultSteps
+    // The user's reuse setting. A speed preset runs with reuse 1 instead
+    // (effectiveDenoiseReuse) without overwriting this, so going back to
+    // Standard uses it again.
+    @Published var denoiseReuse: Int = defaultReuse
+    @Published var ditLayers: Int = defaultDitLayers
+    @Published var ditLayerOrder: DitLayerOrder = .hyperflow
+    // See ComputeMode: cache, resident and SSD streaming are mutually
+    // exclusive; LoRA works with all three.
+    @Published var computeMode: ComputeMode = .attentionCache
+    // The int8 path (and so the cache) needs the Metal 4 hardware tensor
+    // units first shipped in M5 - h3_gpu.m enables tensor ops based on the
+    // device's actual supportsFamily: capability (H3DeviceInfo.hasTensorHardware),
+    // not its marketing name. Set from the real device in loadModel().
+    @Published private(set) var supportsInt8Cache = true
+    var defaultComputeMode: ComputeMode { supportsInt8Cache ? .attentionCache : .ssdStreaming }
+    /// What the active model's transformer is (set in loadModel()).
+    /// HyperFlow H3 Flash samples only in 4, 6 or 8 steps with its own
+    /// schedule and takes no LoRA, speed preset, re-noise, denoiser reuse,
+    /// layer count or attention cache - the form keeps its settings but
+    /// sends HyperFlow-safe ones (effective* below) and shows why.
+    @Published private(set) var modelFamily: H3ModelFamily = .h3
+    var isHyperFlow: Bool { modelFamily == .hyperflow }
+    /// The step choices for the active model, for the Advanced Settings picker.
+    var availableSteps: [Int] { fixedSteps ?? Array(stepsRange) }
+    /// The step counts the active model samples in, when it only takes some
+    /// (the engine's table, H3ModelFamily.stepChoices).
+    var fixedSteps: [Int]? { modelFamily.stepChoices.isEmpty ? nil : modelFamily.stepChoices }
+    /// Steps sent to the engine: HyperFlow's nearest allowed count.
+    var effectiveSteps: Int {
+        guard let choices = fixedSteps else { return steps.clamped(to: stepsRange) }
+        return choices.min { abs($0 - steps) < abs($1 - steps) } ?? modelFamily.defaultSteps
+    }
+    /// HyperFlow has no int8 attention cache: the cache choice runs it
+    /// resident (int8, about 17 GiB measured at 672x384 5 s on M5) where
+    /// the Mac has at least 24 GB, else streamed from the SSD (about 9 GiB).
+    var effectiveComputeMode: ComputeMode {
+        guard !modelFamily.can(.attentionCache), computeMode == .attentionCache else { return computeMode }
+        let physicalGiB = Double(ProcessInfo.processInfo.physicalMemory) / 1_073_741_824
+        return supportsInt8Cache && physicalGiB >= 23.5 ? .resident : .ssdStreaming
+    }
+    /// Steps the user had before a HyperFlow model moved them to 6, restored
+    /// when a plain H3 model is loaded again.
+    private var stepsBeforeHyperFlow: Int?
+    @Published var speedMode: SpeedMode = .quality
+    /// General Settings > Generation (curve-form AdaLN, Progress Preview), shared with every
+    /// other window.
+    let preferences = AppPreferences.shared
+    /// The latest preview picture of the running generation and its step.
+    @Published private(set) var denoisePreviewImage: CGImage?
+    @Published private(set) var denoisePreviewStep: Int = 0
+    @Published private(set) var denoisePreviewSteps: Int = 0
+    private let denoisePreviewRenderer = DenoisePreviewRenderer()
+    private let imageDenoisePreviewRenderer = ImageDenoisePreviewRenderer()
+
+    /// A still image's Progress Preview (ImageDenoisePreview.swift).
+    func showImageLatentPreview(_ preview: H3LatentPreview, isPH3: Bool) {
+        imageDenoisePreviewRenderer.render(preview, isPH3: isPH3) { [weak self] image in
+            guard let self, self.isGeneratingImage, let image else { return }
+            self.denoisePreviewImage = image
+            self.denoisePreviewStep = preview.step
+            self.denoisePreviewSteps = preview.steps
+        }
+    }
+    /// On, and the decoder is there.
+    var denoisePreviewActive: Bool { preferences.showDenoisePreview && DenoisePreviewWeights.isPresent }
+    /// A pi-H3 adapter among the LoRAs that are on, told from its file's
+    /// header (read in the background: nil until that is in). The engine
+    /// evaluates each of its 2 or 4 steps whole - no core reuse, token
+    /// reduction (which breaks the pixel head's picture) or denoiser reuse.
+    /// The form keeps its own settings, sends none of these, says so and
+    /// records what ran; a step count the adapter has no schedule for is
+    /// refused up front (PiH3Rules).
+    var piH3Adapter: LoRAEntry? {
+        guard modelFamily.can(.lora) else { return nil }
+        return library.enabledLoRAs.first { entry in
+            guard let info = try? library.loraInfo(for: entry)?.get() else { return false }
+            return info.piH3 != .none
+        }
+    }
+    var usesPiH3: Bool { piH3Adapter != nil }
+    /// The adapter's pixel head makes the frames (no video VAE decode).
+    var usesPixelHead: Bool {
+        guard let adapter = piH3Adapter, let info = try? library.loraInfo(for: adapter)?.get() else { return false }
+        return info.piH3 == .pixels
+    }
+    /// Whether the speed presets and the denoiser reuse apply to the next
+    /// generation: not for HyperFlow, and not with a pi-H3 adapter.
+    var stepReuseApplies: Bool { modelFamily.can(.stepReuse) && !usesPiH3 }
+    /// Reuse actually sent to the engine: the Fast/Fastest presets rely on core
+    /// reuse, which the engine won't combine with denoiser reuse, and were
+    /// measured at reuse 1 - so they run at 1 whatever denoiseReuse holds.
+    /// The re-noise step rule evaluates every step, so it runs at 1 too.
+    var effectiveDenoiseReuse: Int {
+        guard stepReuseApplies else { return 1 }
+        return speedMode == .quality && !samplingSettings.renoise ? denoiseReuse.clamped(to: reuseRange) : 1
+    }
+
+    struct SamplingSettings: Equatable {
+        var renoise = false
+        /// 0 = the engine's default audio shift (3).
+        var audioShift: Float = 0
+    }
+
+    /// The step rule and audio shift for the next generation: what the
+    /// enabled LoRAs ask for - each entry's own setting in Model Management, else
+    /// what its file's metadata declares (DMAD records "re-noise step rule"
+    /// and "audio shift 2") - else the engine's Euler rule and default
+    /// shift. Re-noise wins if any enabled LoRA asks for it; the first
+    /// audio shift in stack order wins. An API request can override either
+    /// for one generation (A/B tests).
+    var samplingSettings: SamplingSettings {
+        var settings = SamplingSettings()
+        // HyperFlow: its own Euler schedule, audio shift fixed at 3.
+        guard modelFamily.can(.renoise) else { return settings }
+        for entry in library.enabledLoRAs {
+            let wanted = library.sampling(for: entry)
+            if wanted.renoise { settings.renoise = true }
+            if settings.audioShift == 0, let shift = wanted.audioShift { settings.audioShift = shift }
+        }
+        if let override = samplingOverride {
+            if let renoise = override.renoise { settings.renoise = renoise }
+            if let shift = override.audioShift { settings.audioShift = shift }
+        }
+        return settings
+    }
+
+    /// Set by POST /api/generate's "sampler"/"audio_shift" and cleared once
+    /// that generation's request is built; nil fields keep the LoRA's choice.
+    struct SamplingOverride {
+        var renoise: Bool?
+        var audioShift: Float?
+    }
+    var samplingOverride: SamplingOverride?
+    // Opt-in fast mode (experimental): ccv's int8 attention, M5 only. Off by
+    // default, offered only where the engine reports it can run, and kept
+    // separate from speedMode - no speed preset turns it on.
+    @Published var fastAttention = false
+    // Opt-in Sol-Attn (experimental): ccv's int8 block-sparse attention,
+    // same machines as fastAttention and never together with it - the
+    // form's Attention Computation (attentionMethod) sets one or neither.
+    @Published var solAttention = false
+    @Published var solStrength = SolStrength.moderate
+    /// Advanced Settings' Text Encoder: H3's own, or a light one (text to
+    /// video only; TextEncoderSetup.swift).
+    @Published var textEncoder = TextEncoderChoice.standard
+    // The Advanced Settings dialog, opened from the composer's button.
+    @Published var showingAdvancedSettings = false
+    /// A sheet POST /api/window/show puts up over this window, or takes
+    /// down (none) - for a script that photographs the window for the
+    /// documentation or a check. ContentView, which owns the sheets, sets
+    /// showPanel; the string is Model Management's section ("loras", ...).
+    enum WindowPanel: String {
+        case none
+        case advancedSettings = "advanced_settings"
+        case modelManager = "model_manager"
+        /// Prepare Text Encoder for the choice named by "section".
+        case textEncoderSetup = "text_encoder_setup"
+        /// Download Model (the download wizard).
+        case modelDownload = "model_download"
+    }
+    /// The Prepare Text Encoder sheet over the window (POST
+    /// /api/window/show; Advanced Settings opens its own).
+    @Published var textEncoderSetupShown: TextEncoderChoice?
+    var showPanel: (WindowPanel, String?) -> Void = { _, _ in }
+    // Settings presets live in PresetStore (shared by all windows); this
+    // window's active one, and one waiting for a name in the save dialog.
+    @Published var activePresetID: UUID?
+    @Published var presetPendingName: SettingsPreset?
+    let fastAttentionAvailable = H3Engine.fastAttentionAvailable
+
+    struct SpeedSettings {
+        var ditLayers: Int32 = 50
+        var ditLayerOrder: Int32 = 0
+        var coreReuse: Int32 = 1
+        var tokenReduction = false
+    }
+
+    /// The engine options behind speedMode for the current draft. The
+    /// presets keep all 50 DiT blocks: dropping to 45 (the earlier preset,
+    /// judged on video only) turned the audio into loud broadband noise with
+    /// tonal bands - on 2026-10-01 (5 s, seed 7) 45 layers alone reproduced
+    /// it, while core reuse, token reduction and denoiser reuse 2 didn't add
+    /// such noise. DiT-phase time there (512x512, 124 frames, 20 steps, not
+    /// the whole generation): 557 s standard, 204 s with core reuse 4 (Fast,
+    /// ~2.7x), 189 s adding token reduction (Fastest, ~2.9x).
+    /// Stacking the engine's most aggressive values (40 layers, core reuse
+    /// 6, token reduction, int8 row FC2) visibly smeared the subject.
+    ///
+    /// Core reuse refreshes the transformer core only every N steps, so it's
+    /// scaled to the step count (a 4-step Turbo run has nothing to reuse
+    /// across) and dropped when the separate whole-velocity reuse is on -
+    /// the engine rejects combining the two.
+    var speedSettings: SpeedSettings {
+        var settings = SpeedSettings()
+        guard modelFamily.can(.stepReuse) else { return settings } // all blocks, every step
+        // The layer count is its own advanced setting, not part of a preset.
+        settings.ditLayers = Int32(ditLayers.clamped(to: ditLayersRange))
+        settings.ditLayerOrder = ditLayerOrder.engineValue
+        guard speedMode != .quality, !usesPiH3 else { return settings }
+        settings.coreReuse = Int32(max(1, min(4, steps.clamped(to: stepsRange) / 5)))
+        settings.tokenReduction = speedMode == .fastest
+        return settings
+    }
+    // Whether the seed is pinned is its own state, not "seedText is
+    // non-empty": the field must survive being cleared while typing.
+    @Published var seedFixed = false {
+        didSet {
+            // Switching to Fixed starts from the seed actually used last
+            // (also when that one was random), not from 0.
+            if seedFixed && !oldValue, let last = Self.lastUsedSeed {
+                seedText = String(last)
+            }
+        }
+    }
+    @Published var seedText: String = GenerationViewModel.lastUsedSeed.map(String.init) ?? "" {
+        didSet {
+            let digitsOnly = seedText.filter(\.isNumber)
+            if digitsOnly != seedText { seedText = digitsOnly }
+        }
+    }
+    /// The seed the last generation actually ran with, kept across launches.
+    static var lastUsedSeed: UInt64? {
+        get {
+ (UserDefaults.standard.object(forKey: "H3MacPi.lastUsedSeed") as? String)
+                .flatMap { UInt64($0) }
+        }
+        set {
+            UserDefaults.standard.set(newValue.map(String.init), forKey: "H3MacPi.lastUsedSeed")
+        }
+    }
+    // Not cleared on mode switches - design spec section 6: "mode switches do not
+    // discard the image... switching back to From Image restores it." generate() below decides
+    // which of these actually reach the engine based on the *current* mode.
+    @Published var firstFramePath: String?
+    @Published var lastFramePath: String?
+    @Published var referenceImages: [H3ReferenceInput] = []
+    /// A RefMod bundle just picked: the form asks which members to add
+    /// (RefModMemberPickerSheet), then appends one row per member.
+    @Published var pendingRefModBundle: RefModBundleChoice?
+    /// A RefMod being made (extractRefMod): shown in the sheet and GET
+    /// /api/status.
+    @Published private(set) var refModExtraction: RefModExtractionState?
+    /// Lip sync (h3_params.forced_audio_path): this file's audio, from
+    /// forcedAudioOffset seconds on, is the video's soundtrack, and only the
+    /// picture is generated - to match it. Works with every creation method.
+    @Published var forcedAudioPath: String?
+    @Published var forcedAudioOffset: Double = 0
+    /// Continue This Video (Continuation.swift): the project video the next
+    /// generation carries on from.
+    @Published var continuation: ContinuationSource?
+    @Published var isExportingJoined = false
+    /// Joined generation (ChainGeneration.swift): a length of 15-90 s made by
+    /// joining clips of chainClipLength.
+    @Published var chained = false
+    @Published var chainClipLength: ChainClipLength = defaultChainClipLength
+    /// What each clip of a chain adds to the prompt (chainClipPrompt).
+    @Published var clipPrompts: [String] = []
+    /// Whether each clip of a chain uses the reference images (missing:
+    /// yes) - off for a scene the people don't appear in.
+    @Published var clipReferences: [Bool] = []
+    /// Custom Clips (CustomClips.swift): while chainCustom, a chained
+    /// length is made of customClips.
+    @Published var chainCustom = false
+    @Published var customClips: [ChainClipSpec] = []
+    /// The pointer is over the floating composer: the preview's pinch and
+    /// scroll-wheel zoom leave it alone (ContentView, ResultPlayerView).
+    var isPointerOverComposer = false
+    /// Continue a Video File is converting a video (ExternalContinuation).
+    @Published var isImportingVideo = false
+    var importingVideoName = ""
+    /// Make an Enlarged Video 2× is enlarging a project video (VideoUpscale).
+    @Published var isUpscalingVideo = false
+    /// The enlargement running is of a project image (an upscale), not a
+    /// video: the banner says so. isUpscalingVideo is set as well, so
+    /// everything that waits for an enlargement waits for this one too.
+    @Published var upscalingIsImage = false
+    /// Upscale…: the image whose sheet is open.
+    @Published var pendingImageUpscale: ProjectImage?
+    var upscalingVideoName = ""
+    var upscalingFactor = UpscaleFactor.two
+    /// The share of frames enlarged so far (the banner), and its Stop.
+    @Published var upscaleProgress = 0.0
+    let upscaleCancel = UpscaleCancel()
+    /// Enlarge Video File 2×…: a chosen file waiting for its upscaler.
+    @Published var pendingUpscale: PendingUpscale?
+    /// Continuations of enlarged copies made in this run, to enlarge once
+    /// it ends (enlargeContinuations).
+    var pendingEnlargements: [PendingEnlargement] = []
+    /// A chosen video waiting for its size to be picked (ImportVideoSheet).
+    @Published var pendingVideoImport: PendingVideoImport?
+    /// The form before Custom Clips' editor opened (its Cancel).
+    var clipEditSnapshot: ClipEditSnapshot?
+    /// The joined generation running now: kept past a cancel, so the clips made so
+    /// far are still joined.
+    var chainRun: ChainRun?
+    /// True while a joined generation's clips are being joined after its last
+    /// clip (finishChain): the API's job is not done until then.
+    @Published var isJoiningChain = false
+    /// The API's jobs (GenerationViewModel+APIJobs.swift): their record,
+    /// and the watch on the one running now.
+    let apiJobs = APIJobStore()
+    /// The GPU lock shared with H3 Prompt Studio's local LLM (GPULease.swift).
+    let gpuLease = GPULease()
+    var gpuLeaseWatch: AnyCancellable?
+    var apiJobWatch: AnyCancellable?
+    var apiJobFinish: Task<Void, Never>?
+    /// Continue Generation on a video outside any project: continue it once
+    /// Save as Project has moved it into the new project.
+    var continueAfterSavingAsProject = false
+
+    /// The LoRA stack is chosen from ModelLibrary's registered library
+    /// (entries switched on there or in the form) and applies in every
+    /// compute mode.
+    var effectiveLoRAs: [ResolvedLoRA] {
+        guard modelFamily.can(.lora) else { return [] }
+        return library.enabledLoRAs.map { ResolvedLoRA(name: $0.name, path: $0.path, strength: $0.strength) }
+    }
+
+    /// Where the active model's attention cache files live. Isolated per
+    /// registered model (by id) so switching models never risks streaming
+    /// one model's cache against another's weights. The one exception: the
+    /// very first model this app ever used didn't have this isolation and
+    /// already has real ~19 GiB caches built at the flat legacy path -
+    /// reuse that path for exactly that entry so upgrading doesn't demand
+    /// rebuilding them.
+    private func attentionCacheDirectory(for model: H3ModelEntry) -> String {
+        modelCacheDirectory(path: model.path, id: model.id)
+    }
+
+    /// The int8 cache this job would use - which one depends on whether it
+    /// runs the Ref2VA (reference image) transformer, and on the active
+    /// model's own cache directory.
+    var currentAttentionCachePath: String {
+        attentionCachePath(usesReferences: creationMethod == .image && imageInputMode == .referenceImage)
+    }
+
+    func attentionCachePath(usesReferences: Bool) -> String {
+        guard let model = library.activeModel else { return "" }
+        let directory = attentionCacheDirectory(for: model)
+        return directory + (usesReferences ? "/dit_int8_v2_ref2va.cache" : "/dit_int8_v2.cache")
+    }
+
+    /// The transformer directory currentAttentionCachePath would be built
+    /// from - same reference-mode check, matching build_attention_cache's
+    /// own FL2VA/Ref2VA convention (h3_dit.c's detect_model_kind()).
+    var currentTransformerDirectory: String {
+        let usesReferences = creationMethod == .image && imageInputMode == .referenceImage
+        return modelDirectory + (usesReferences ? "/Ref2VA/transformer" : "/FL2VA/transformer")
+    }
+
+    var attentionCacheMissing: Bool {
+        !FileManager.default.fileExists(atPath: currentAttentionCachePath)
+    }
+
+    /// What a generation started now would actually request.
+    var useFastAttention: Bool { fastAttention && !solAttention && fastAttentionAvailable }
+    var useSolAttention: Bool { solAttention && fastAttentionAvailable }
+
+    /// Attention Computation in Advanced Settings: one choice over fastAttention/solAttention.
+    var attentionMethod: AttentionMethod {
+        get { solAttention ? .sol : fastAttention ? .fast : .standard }
+        set {
+            fastAttention = newValue == .fast
+            solAttention = newValue == .sol
+        }
+    }
+
+    var hasAdvancedChanges: Bool {
+        hasBasicSettingsChanges || hasSpeedSettingsChanges || hasLoRASettingsChanges
+    }
+
+    /// Advanced Settings' Basic tab: size (shown there), steps, seed, clip length.
+    var hasBasicSettingsChanges: Bool {
+        sizeProfile != defaultSizeProfile || steps != defaultSteps || seedFixed
+            || chainClipLength != defaultChainClipLength || textEncoder != .standard
+    }
+
+    /// Advanced Settings' Speed tab.
+    var hasSpeedSettingsChanges: Bool {
+        denoiseReuse != defaultReuse || ditLayers != defaultDitLayers || ditLayerOrder != .hyperflow
+            || computeMode != defaultComputeMode || speedMode != .quality || fastAttention
+            || solAttention
+    }
+
+    /// Advanced Settings' Additional Models tab.
+    var hasLoRASettingsChanges: Bool { !library.enabledLoRAs.isEmpty }
+
+    /// Max-resolution + long duration + SSD streaming measured as
+    /// impractically slow on a 24GB M5 Mac: the run pushed past physical
+    /// memory into swap (SSD streaming's own disk reads then compete with
+    /// OS paging on the same disk), and a single denoise step never
+    /// finished in over two and a half hours at 1344x768/15s. Smaller
+    /// canvases (e.g. 512x512-class) complete in the expected few minutes
+    /// with no swapping, so this only warns at the largest profiles with a
+    /// double-digit duration - not a precise model, just a conservative
+    /// flag for the one combination actually observed to be this bad, now
+    /// covering every size above the 512x512 DiT canvas or with an output
+    /// as large as 1344x768.
+    var isHeavySsdStreamingConfig: Bool {
+        guard computeMode == .ssdStreaming else { return false }
+        let isLarge = sizeProfile.ditPixels > 512 * 512 || sizeProfile.outputPixels >= 1344 * 768
+        return isLarge && seconds >= 10
+    }
+
+    /// The whole generation as the progress estimator would predict it
+    /// before starting, from this Mac's past runs (TimingCalibration).
+    var draftEstimatedSeconds: Double? {
+        if isChained { return chainEstimatedSeconds }
+        return draftEstimatedSeconds(for: sizeProfile)
+    }
+
+    /// draftEstimatedSeconds at another size, for the custom size sheet
+    /// before it is applied: one generation at the current length (nil for
+    /// a joined generation at another size), with the current memory plan's cost
+    /// ratio, which was worked out for the current size.
+    func draftEstimatedSeconds(for sizeProfile: SizeProfile) -> Double? {
+        if sizeProfile == self.sizeProfile && isChained { return chainEstimatedSeconds }
+        if isChained { return nil }
+        let frames = Int(h3AlignedFrameCount(seconds: Double(seconds.clamped(to: secondsRange))))
+        let calibration = TimingCalibration.load(for: effectiveComputeMode, speed: stepReuseApplies ? speedMode : .quality,
+                                                 fastAttention: useFastAttention,
+                                                 solTau: useSolAttention ? solStrength.tau : nil,
+                                                 ditLayers: modelFamily.can(.layerSkip) ? ditLayers.clamped(to: ditLayersRange) : defaultDitLayers,
+                                                 family: modelFamily, pixelHead: usesPixelHead)
+        let shape = progressShape(sizeProfile: sizeProfile, frames: frames,
+                                  steps: effectiveSteps, reuse: effectiveDenoiseReuse,
+                                  plan: currentGenerationPlan)
+        let now = Date()
+        return ProgressEstimator(shape: shape, calibration: calibration, start: now)
+            .snapshot(now: now).remaining
+    }
+
+    /// "Estimate about 25 min" for the summary under the prompt: how long the current
+    /// settings should take on this Mac, once there is a prompt to run: for
+    /// a joined generation, all its clips (their number after it); for a batch of
+    /// several, one video's with "×3 videos" after it. A joined generation makes one
+    /// video whatever Video Count holds (its menu is off then).
+    var draftEstimateText: String? {
+        guard generationKind == .video, !promptIsEmpty, !isGenerating, let seconds = draftEstimatedSeconds else { return nil }
+        let minutes = max(Int((seconds / 60).rounded(.up)), 1)
+        let hours = minutes / 60, rest = minutes % 60
+        var text = minutes < 60 ? String(localized: "about \(minutes) min")
+            : rest == 0 ? String(localized: "about \(hours) h")
+            : String(localized: "about \(hours) h \(rest) min")
+        if isChained {
+            text += String(localized: " (\(currentChainPlan.count) clips)")
+        } else if batchCount > 1 {
+            text += String(localized: " × \(batchCount) videos")
+        }
+        return text
+    }
+
+    /// Estimates past this are flagged in Advanced Settings.
+    static let longGenerationSeconds = 60.0 * 60
+
+    /// `plan`: a reference job's plan, whose DiT cost ratio scales the
+    /// denoise units (its rows join every step's attention) and whose
+    /// reference video adds its encode time to setup.
+    func progressShape(sizeProfile: SizeProfile, frames: Int, steps: Int, reuse: Int,
+                       plan: H3GenerationPlan? = nil) -> ProgressEstimator.Shape {
+        // Both use the canvas the DiT runs at: an upscaled size is also
+        // decoded at that canvas, and the 2x upscale per chunk (vImage) adds
+        // ~0.1 s for a 5 s clip, so output pixels would overstate it 4x.
+        ProgressEstimator.Shape(
+            steps: steps,
+            reuse: reuse,
+            totalFrames: frames,
+            ditUnits: Double(frames) * Double(sizeProfile.ditPixels) * (plan?.ditCostRatio ?? 1),
+            decodeUnits: Double(frames) * Double(sizeProfile.ditPixels),
+            extraSetup: (plan?.referencePixelFrames ?? 0) * Self.referenceEncodeSecondsPerPixelFrame)
+    }
+
+    /// Resident mode holds every DiT block in memory at once (h3_dit.c's
+    /// load_block() path, no streaming) - on a tensor-capable GPU that's
+    /// int8-quantized (comparable to the ~18 GiB attention-cache file, just
+    /// not written to disk); on any other GPU it stays the full ~37 GiB
+    /// BF16 checkpoint. Both are on top of the text encoder and VAEs this
+    /// process already holds - a rough, unmeasured threshold (unlike
+    /// isHeavySsdStreamingConfig's benchmarked one) just to steer a
+    /// memory-constrained Mac back to attentionCache/ssdStreaming instead.
+    var isLowMemoryForResident: Bool {
+        guard computeMode == .resident else { return false }
+        let physicalGiB = Double(ProcessInfo.processInfo.physicalMemory) / 1_073_741_824
+        // HyperFlow's blocks are smaller: about 17 GiB in all measured
+        // resident int8 on a 24 GB M5 (2026-11-09); ~27 GB of BF16 weights
+        // elsewhere.
+        if isHyperFlow { return physicalGiB < (supportsInt8Cache ? 23.5 : 48.0) }
+        return physicalGiB < (supportsInt8Cache ? 32.0 : 64.0)
+    }
+
+    // MARK: Generation plan (h3_plan_generation): what the references add,
+    // worked out before generating so a request that cannot run is caught
+    // in the form rather than after minutes of encoding - or by the Mac
+    // running out of memory.
+
+    @Published private(set) var generationPlan: H3GenerationPlan?
+    private var generationPlanInputs: String?
+
+    /// Everything the plan depends on, as CreationFormView's .task(id:);
+    /// nil when there is nothing to plan: no references, or a joined generation
+    /// (its clips have their own lengths - the engine still checks each).
+    var generationPlanKey: String? {
+        guard let engine, creationMethod == .image, imageInputMode == .referenceImage,
+              !referenceImages.isEmpty, !isChained else { return nil }
+        let params = planParams()
+        let references = params.references.map {
+            "\($0.kind)|\($0.path)|\($0.audioPath ?? "")|\($0.includeEmbeddedAudio)|\($0.strength)|\($0.member)"
+        }
+        // The engine too: another model has its own tokenizer.
+        return (["\(ObjectIdentifier(engine).hashValue)", prompt, "\(params.width)x\(params.height)", "\(params.renderWidth)x\(params.renderHeight)",
+                 "\(params.frames)", "\(params.ssdStreaming)", params.attentionCachePath ?? "",
+                 params.continueLatentPath ?? "",
+                 "\(params.continueFrames)"] + references).joined(separator: "\n")
+    }
+
+    /// The plan while it still describes the form, else nil.
+    var currentGenerationPlan: H3GenerationPlan? {
+        guard let key = generationPlanKey, key == generationPlanInputs else { return nil }
+        return generationPlan
+    }
+
+    /// The part of makeRequest's params the plan reads.
+    private func planParams() -> H3GenerationParams {
+        let dimensions = sizeProfile.dimensions
+        let requestedSeconds = seconds.clamped(to: currentSecondsRange)
+        var params = H3GenerationParams()
+        params.width = dimensions.width
+        params.height = dimensions.height
+        params.renderWidth = dimensions.renderWidth
+        params.renderHeight = dimensions.renderHeight
+        params.frames = h3AlignedFrameCount(seconds: Double(min(requestedSeconds, secondsRange.upperBound)))
+        params.steps = Int32(effectiveSteps)
+        params.references = referenceImages
+        params.ssdStreaming = effectiveComputeMode == .ssdStreaming
+        params.attentionCachePath = effectiveComputeMode == .attentionCache ? currentAttentionCachePath : nil
+        params.continueLatentPath = continuation?.latentURL.path
+        params.continueFrames = Int32(clamping: continuation?.frames ?? continuationFrames)
+        return params
+    }
+
+    /// Plans the form's current settings off the main thread (the engine
+    /// reads the references' headers and loads its tokenizer, ~0.2 s).
+    /// Waits a moment first, so typing a prompt does not plan every key.
+    func refreshGenerationPlan() async {
+        guard let key = generationPlanKey, let engine else { return }
+        if key == generationPlanInputs { return }
+        try? await Task.sleep(nanoseconds: 300_000_000)
+        if Task.isCancelled { return }
+        let params = planParams()
+        let prompt = self.prompt
+        let plan = await Task.detached(priority: .userInitiated) {
+            engine.plan(prompt: prompt, params: params)
+        }.value
+        if Task.isCancelled || generationPlanKey != key { return }
+        generationPlan = plan
+        generationPlanInputs = key
+    }
+
+    /// The reference video's VAE encode, measured on a 24 GB M5 at 14 µs
+    /// per pixel-frame (243 frames at 1120x640 took 41 minutes): the part
+    /// of a reference job's setup that earlier runs without one don't
+    /// predict.
+    static let referenceEncodeSecondsPerPixelFrame = 14.2e-6
+
+    // MARK: Attention cache build - separate from generation job state,
+    // same invariant as engine/job/result: none of these overwrite each
+    // other. Triggered from the "int8 cache not found" message
+    // above instead of just telling the user to go run a CLI tool.
+    @Published private(set) var isBuildingCache = false
+    @Published private(set) var cacheBuildProgress: Double?
+    @Published var cacheBuildError: String?
+    private var cacheBuildTask: Task<Void, Never>?
+
+    func buildMissingAttentionCache() {
+        guard let engine, !isBuildingCache, let model = library.activeModel else { return }
+        isBuildingCache = true
+        cacheBuildProgress = nil
+        cacheBuildError = nil
+        try? FileManager.default.createDirectory(
+            atPath: attentionCacheDirectory(for: model), withIntermediateDirectories: true)
+        let transformerDirectory = currentTransformerDirectory
+        let outputPath = currentAttentionCachePath
+        cacheBuildTask = Task {
+            do {
+                for try await progress in engine.buildAttentionCache(
+                    transformerDirectory: transformerDirectory, outputPath: outputPath) {
+                    self.cacheBuildProgress = Double(progress.completedBlocks) /
+                        Double(max(progress.totalBlocks, 1))
+                }
+            } catch is CancellationError {
+                // user-initiated - no error text needed
+            } catch {
+                if case H3EngineError.cancelled = error {
+                    // user-initiated - no error text needed
+                } else {
+                    self.cacheBuildError = String(localized: "Couldn't build the cache. (Details: \(error.localizedDescription))")
+                }
+            }
+            self.isBuildingCache = false
+            self.cacheBuildProgress = nil
+        }
+    }
+
+    func cancelCacheBuild() {
+        engine?.cancelCurrentCacheBuild()
+        cacheBuildTask?.cancel()
+    }
+
+    // MARK: Job state
+    @Published private(set) var isGenerating = false
+    @Published private(set) var isCancelling = false
+    @Published var phase: String = ""
+    @Published var errorMessage: String?
+
+    // MARK: Timing / progress - all derived by ProgressEstimator from the
+    // engine's real phase events plus previously measured timings.
+    @Published private(set) var elapsedSeconds: Double = 0
+    @Published private(set) var estimatedRemainingSeconds: Double?
+    @Published private(set) var estimatedFinishDate: Date?
+    @Published private(set) var progressBarFraction: Double?
+    @Published private(set) var stageTitle: String = ""
+    @Published private(set) var stageDetail: String = ""
+
+    private var estimator: ProgressEstimator?
+    private var elapsedTimerTask: Task<Void, Never>?
+
+    // MARK: Result - immutable once set, independent of the live draft.
+    // Set from Projects.swift too (showing a saved project video).
+    @Published var resultURL: URL? {
+        // The preview shows one thing: a video takes the image's place.
+        didSet { if resultURL != nil { displayedImage = nil } }
+    }
+    @Published var resultAspectRatio: CGFloat = 1
+    @Published var lastResult: ResolvedResult?
+
+    // MARK: Still images (see GenerationViewModel+Images.swift)
+    /// What the composer makes. The video form keeps its state while images
+    /// are being made, and the other way round.
+    @Published var generationKind: GenerationKind = .video
+    @Published var imagePrompt: String = ""
+    /// Editing: the pictures the image prompt calls <Picture 1>, ... (file
+    /// paths, in order). Empty: an image from the prompt alone.
+    @Published var imageEditReferences: [String] = []
+    @Published var imageSizeProfile: ImageSizeProfile = .default
+    @Published var imageSeedFixed = false
+    @Published var imageSeedText: String = ""
+    /// Image Count: images per press of generate.
+    @Published var imageCount: Int = 1
+    /// The image side's text encoder (MiniMax H3 Image only): the shared
+    /// Qwen3-VL-32B, or a light one as the video side offers.
+    @Published var imageTextEncoder = TextEncoderChoice.standard
+    @Published var projectImages: [ProjectImage] = []
+    /// The project image in the preview (instead of a video).
+    @Published var displayedImage: ProjectImage?
+    /// Image files are being brought into the project (importImages).
+    @Published var isImportingImages = false
+    /// The generation that is running makes images (isGenerating is set too).
+    @Published private(set) var isGeneratingImage = false
+    /// The image engine: made when the first image is asked for, and again
+    /// when another image model is chosen. Apart from `engine` (the video one).
+    var imageEngine: H3ImageEngine?
+    var imageGenerationTask: Task<Void, Never>?
+    /// Stops the images still to come when one is cancelled.
+    var imageBatchStopped = false
+    /// One request's own answer to "use the frames' latents" (the API's
+    /// "frame_latents"), over the preference; nil: the preference.
+    var frameLatentsOverride: Bool?
+    /// The same for one image edit asked through the API: whether a
+    /// reference's own latent is used ("reference_latents") and the size
+    /// limit of the references ("reference_short_edge"). Taken, and
+    /// cleared, when the generation starts.
+    var imageReferenceLatentsOverride: Bool?
+    var imageReferenceShortEdgeOverride: Int?
+    /// What the image form's edit will take (H3ImageEngine.plan), and the
+    /// form it was worked out for (imagePlanKey).
+    @Published var imagePlan: H3GenerationPlan?
+    var imagePlanInputs: String?
+    private var imageStartedAt: Date?
+
+    // MARK: Project (see Projects.swift) - nil: results are temp files.
+    @Published var project: OpenProject?
+    @Published var projectVideos: [ProjectVideo] = []
+    /// Video Count: videos per press of generate. Several need a project to keep
+    /// them in; without one, generating asks for it (BatchProjectSheet).
+    @Published var batchCount: Int = 1
+    @Published var batchProgress: BatchProgress?
+    @Published private(set) var batchTiming: BatchTiming?
+    @Published var projectMessage: String? {
+        didSet { projectMessageFile = nil }
+    }
+    /// A file the message is about (an enlarged video, in the project or
+    /// a file), for the alert's Show in Finder. Set after projectMessage.
+    @Published var projectMessageFile: URL?
+    // The new-project dialog and the video list, opened from the toolbar
+    // menu and from the menu bar's Project menu.
+    @Published var showingNewProject = false
+    @Published var showingProjectVideos = false
+    /// Asked for when generating several videos with no project open.
+    @Published var showingBatchProject = false
+    /// Save as Project (no project open, or an Untitled Project): the
+    /// form, and the temp video in the preview or the untitled project's
+    /// videos.
+    @Published var showingSaveAsProject = false
+    /// Saving an Untitled Project under a name, or moving a video to another
+    /// project: its files are on their way, so nothing else writes them.
+    @Published var isMovingProjectFiles = false
+    /// The record of a video finished with no project open (its `video` is
+    /// the temp file's name), so saving as a project can keep it.
+    var temporaryResultRecord: ProjectVideoRecord?
+    var projectAutosave: AnyCancellable?
+    var lastSavedProjectFile: ProjectFile?
+    /// Outside references being copied into the project (startReferenceImport).
+    var referenceImportTask: Task<Void, Never>?
+    /// "project path\nfile path" of copies that failed (e.g. a source in a
+    /// folder the app was denied): not retried automatically, since every
+    /// autosave would otherwise retry and re-raise the error once a second.
+    var failedReferenceImports: Set<String> = []
+    /// Input paths that a file on disk put into the form (project.json, a
+    /// video's record, a storyboard) rather than the user picking them, and
+    /// the folder each was named for. Such a file can be anyone's, so one of
+    /// these is copied into a project only from inside that folder
+    /// (ProjectFiles.isInside); picking the file again makes it the user's.
+    var fileNamedInputs: [String: URL] = [:]
+    private var batchState: BatchState?
+
+    private(set) var engine: H3Engine?
+    private var generationTask: Task<Void, Never>?
+
+    // MARK: Local automation API (see GenerationViewModel+API.swift) -
+    // replaces the old Python gui/server.py entirely: while this app runs,
+    // the same job/state a person drives through the form is also reachable
+    // over HTTP, with no separate process or dependency to install. One
+    // server for the app (APIHost); this is what it says about this window,
+    // set when a window shows this model (AppModels).
+    @Published var apiServerStatus: String = String(localized: "Starting…")
+
+    init() {
+        // Hold the GPU lock (shared) while anything here uses the GPU, so
+        // the helper's LLM worker does not start meanwhile (GPULease.swift).
+        gpuLeaseWatch = Publishers.CombineLatest4($isGenerating, $isJoiningChain, $isUpscalingVideo,
+                                                  $refModExtraction.map { $0 != nil })
+            .map { $0 || $1 || $2 || $3 }
+            .removeDuplicates()
+            .sink { [weak self] busy in
+                guard let self else { return }
+                if busy { self.gpuLease.holdShared() } else { self.gpuLease.release() }
+            }
+        // Sweep anything a previous run left behind (crash, force quit) -
+        // generated previews are meant to be throwaway unless the user
+        // explicitly exports, which copies them out.
+        Self.sweepStaleTempFiles()
+        NotificationCenter.default.addObserver(
+            forName: NSApplication.willTerminateNotification, object: nil, queue: .main
+) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.saveProjectIfChanged()
+                self?.deleteTemporaryPreview()
+                APIHost.shared.stop()
+            }
+        }
+        followTurboLoRASteps()
+        loadWhenFirstModelArrives()
+    }
+
+    private var turboStepsSubscription: AnyCancellable?
+    private var firstModelSubscription: AnyCancellable?
+
+    /// With no model loaded (none was registered), the first one to appear
+    /// - added in this window, another window, the import wizard or the
+    /// API - is loaded right away, so the window does not keep saying that
+    /// no model is registered while the list shows one in use.
+    private func loadWhenFirstModelArrives() {
+        firstModelSubscription = library.$activeModelID
+            .combineLatest(library.$models)
+            .dropFirst() // launch loads the model itself
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _, _ in
+                guard let self, self.modelDirectory.isEmpty, !self.isGenerating,
+                      self.library.activeModel != nil else { return }
+                self.loadModel()
+            }
+    }
+
+    /// A distilled Turbo LoRA only works at the step count it was trained
+    /// for, and base-model quality collapses at that count once the LoRA is
+    /// gone - so the draft's steps follow the stack: enabling one with
+    /// recommendedSteps adopts them (the first such entry in list order
+    /// wins), and disabling it restores the default if the user hadn't
+    /// changed them. Also runs at launch, since steps aren't persisted but
+    /// the stack is.
+    private func followTurboLoRASteps() {
+        turboStepsSubscription = library.$loras
+            .map { loras -> Int? in
+                loras.first { $0.enabled && $0.recommendedSteps != nil }?.recommendedSteps
+            }
+            .removeDuplicates()
+            .scan((previous: Int?.none, current: Int?.none)) { ($0.current, $1) }
+            .sink { [weak self] change in
+                guard let self, self.modelFamily.can(.lora) else { return }
+                if let steps = change.current {
+                    self.steps = steps
+                } else if let previous = change.previous, self.steps == previous {
+                    self.steps = defaultSteps
+                }
+            }
+    }
+
+    private static func sweepStaleTempFiles() {
+        let directory = NSTemporaryDirectory()
+        guard let names = try? FileManager.default.contentsOfDirectory(atPath: directory) else { return }
+        // (H3MacPi_ is the name before v0.6.)
+        for name in names where (name.hasPrefix("H3MacPi_") || name.hasPrefix("H3MacPi_")) && name.hasSuffix(".mp4") {
+            try? FileManager.default.removeItem(atPath: directory + name)
+        }
+    }
+
+    /// Deletes the shown result if it is a temp file; a video saved in a
+    /// project stays until the user deletes it.
+    func deleteTemporaryPreview() {
+        if let resultURL, isTemporaryResult(resultURL) {
+            try? FileManager.default.removeItem(at: resultURL)
+            try? FileManager.default.removeItem(at: ProjectFiles.latentURL(for: resultURL))
+        }
+    }
+
+    /// Reloads the engine against the active model - called at launch and
+    /// whenever ModelManagerView changes which registered model is active.
+    func loadModel() {
+        guard let active = library.activeModel else {
+            engine = nil // lets go of the removed model's files
+            modelDirectory = ""
+            deviceLine = String(localized: "No model is registered")
+            engineState = .failed(String(localized: "Add a MiniMax-H3 folder in the Model Manager."))
+            return
+        }
+        let modelDir = active.path
+        modelDirectory = modelDir
+        engineState = .loading
+        deviceLine = String(localized: "Preparing the model…")
+        do {
+            let engine = try H3Engine(modelDirectory: modelDir)
+            self.engine = engine
+            adoptModelFamily(H3ModelFamily.detect(modelDirectory: modelDir))
+            if let device = engine.device {
+                deviceLine = "\(device.name) · \(device.architecture)"
+                supportsInt8Cache = device.hasTensorHardware
+                if !supportsInt8Cache { computeMode = .ssdStreaming }
+            } else {
+                deviceLine = String(localized: "The model loaded, but GPU information couldn't be read")
+            }
+            engineState = .ready
+        } catch {
+            deviceLine = String(localized: "Couldn't load the model")
+            engineState = .failed(error.localizedDescription)
+        }
+    }
+
+    /// Moves the draft's steps onto the new model's choices: a HyperFlow
+    /// model starts at its default 6 (remembering the previous count), and a
+    /// plain model gets that count back if the steps were not changed since.
+    private func adoptModelFamily(_ family: H3ModelFamily) {
+        let previous = modelFamily
+        modelFamily = family
+        guard family != previous else { return }
+        if !family.stepChoices.isEmpty {
+            if !family.stepChoices.contains(steps) {
+                stepsBeforeHyperFlow = steps
+                steps = family.defaultSteps
+            }
+        } else if !previous.stepChoices.isEmpty {
+            if let before = stepsBeforeHyperFlow, steps == previous.defaultSteps {
+                steps = before
+            }
+            stepsBeforeHyperFlow = nil
+        }
+    }
+
+    /// Switches ModelLibrary's active model (when `id` is non-nil) and
+    /// reloads the engine against it - always reloads even if `id` is
+    /// already active, since a caller may have just changed that same
+    /// entry's path (e.g. ModelDownloadWizardView finishing a download into
+    /// it). `id` is nil when ModelManagerView just removed the active model
+    /// and needs a reload to reflect whatever (possibly nothing) is active
+    /// now. Callers that want to skip a redundant reload for an unchanged
+    /// selection (a plain row tap) should check that themselves first.
+    func switchModel(to id: UUID?) {
+        if let id {
+            library.selectModel(id: id)
+        }
+        loadModel()
+    }
+
+    // MARK: Image pickers
+
+    func pickFirstFrame() {
+        if let path = chooseFile(allowedContentTypes: imageTypes) {
+            noteInputsChosen([path])
+            firstFramePath = path
+        }
+    }
+
+    func pickLastFrame() {
+        if let path = chooseFile(allowedContentTypes: imageTypes) {
+            noteInputsChosen([path])
+            lastFramePath = path
+        }
+    }
+
+    func pickForcedAudio() {
+        if let path = chooseFile(allowedContentTypes: forcedAudioTypes) {
+            noteInputsChosen([path])
+            if path != forcedAudioPath { forcedAudioOffset = 0 }
+            forcedAudioPath = path
+        }
+    }
+
+    func addReferenceImages() {
+        for path in chooseFiles(allowedContentTypes: referenceMediaTypes) {
+            addReference(path: path)
+        }
+    }
+
+    /// Adds one picked file: a RefMod bundle asks which members to use
+    /// (pendingRefModBundle), anything else becomes one row.
+    func addReference(path: String) {
+        noteInputsChosen([path])
+        let kind = referenceKind(forPath: path)
+        if kind == .refmod, let info = try? H3RefModInfo.inspect(path: path), info.isBundle {
+            pendingRefModBundle = RefModBundleChoice(path: path, info: info)
+            return
+        }
+        referenceImages.append(H3ReferenceInput(kind: kind, path: path))
+    }
+
+    func removeReferenceImages(at offsets: IndexSet) {
+        referenceImages.remove(atOffsets: offsets)
+    }
+
+    func setReferenceStrength(id: UUID, _ strength: Float) {
+        guard let index = referenceImages.firstIndex(where: { $0.id == id }) else { return }
+        referenceImages[index].strength = min(max(strength, 0.05), 1)
+    }
+
+    // MARK: RefMod extraction (RefModSheets.swift, POST /api/refmods/extract)
+
+    struct RefModExtractionState: Equatable {
+        var name: String
+        var kind: H3RefModKind
+        var phase = ""
+        var completed = 0
+        var total = 1
+        /// A stack: the image being encoded (1-based) and how many there
+        /// are, kept while the encoder reports its own progress.
+        var image = 0
+        var images = 0
+    }
+
+    /// Makes a RefMod file with the engine (after any generation in
+    /// flight), registers it in the library and returns its path. One at a
+    /// time per window.
+    func extractRefMod(_ request: H3RefModExtractRequest) async throws -> String {
+        guard let engine else {
+            throw H3EngineError.refModExtractFailed(String(localized: "The engine is not ready"))
+        }
+        guard refModExtraction == nil else {
+            throw H3EngineError.refModExtractFailed(String(localized: "Another RefMod is being made"))
+        }
+        if let busy = GPULease.heldElsewhereMessage() { throw H3EngineError.refModExtractFailed(busy) }
+        refModExtraction = RefModExtractionState(name: request.name, kind: request.kind)
+        defer { refModExtraction = nil }
+        for try await event in engine.extractRefMod(request) {
+            if case .progress(let phase, let completed, let total) = event {
+                refModExtraction?.phase = phase
+                refModExtraction?.completed = completed
+                refModExtraction?.total = total
+                if phase == "refmod stack" {
+                    refModExtraction?.image = min(completed + 1, total)
+                    refModExtraction?.images = total
+                }
+            }
+        }
+        library.forgetRefModInfo(path: request.outputPath)
+        library.addRefMod(path: request.outputPath, name: request.name.isEmpty ? nil : request.name)
+        return request.outputPath
+    }
+
+    func cancelRefModExtraction() {
+        engine?.cancelCurrentRefModExtract()
+    }
+
+    func moveReferenceImages(from source: IndexSet, to destination: Int) {
+        referenceImages.move(fromOffsets: source, toOffset: destination)
+    }
+
+    /// Reset to Default: the default preset's settings (length and joined generation
+    /// stay), or the app's own defaults when no preset is the default.
+    func resetAdvancedSettings() {
+        if let preset = PresetStore.shared.defaultPreset {
+            let (keptSeconds, keptChained) = (seconds, chained)
+            applyPreset(preset)
+            chained = keptChained
+            seconds = keptSeconds.clamped(to: currentSecondsRange)
+            return
+        }
+        sizeProfile = defaultSizeProfile
+        steps = defaultSteps
+        denoiseReuse = defaultReuse
+        ditLayers = defaultDitLayers
+        ditLayerOrder = .hyperflow
+        computeMode = defaultComputeMode
+        speedMode = .quality
+        fastAttention = false
+        solAttention = false
+        solStrength = .moderate
+        textEncoder = .standard
+        seedFixed = false
+        chainClipLength = defaultChainClipLength
+        library.setEnabledLoRAs([])
+    }
+
+    // MARK: Validation (UI-07: block generation with a locatable reason
+    // instead of a generic disabled button)
+
+    /// Of the prompt the composer shows: the video's or the image's.
+    var promptIsEmpty: Bool {
+ (generationKind == .image ? imagePrompt : prompt)
+            .trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// The seed field's own error, shown next to it in Advanced Settings whatever
+    /// else is wrong with the form.
+    var seedValidationMessage: String? {
+        guard seedFixed && UInt64(seedText) == nil else { return nil }
+        return seedText.isEmpty ? String(localized: "Enter a seed")
+                                : String(localized: "The seed must be an integer from 0 to 18446744073709551615")
+    }
+
+    var validationMessage: String? {
+        // Images have their own model and engine: nothing below applies.
+        if generationKind == .image { return imageValidationMessage }
+        guard case .ready = engineState else { return nil } // covered by engine status instead
+        if !isGenerating, let busy = GPULease.heldElsewhereMessage() { return busy }
+        // The form is set to continue the video only once it is in.
+        if isImportingVideo {
+            return String(localized: "Bringing in the video. Once it's in, you can continue it")
+        }
+        if isUpscalingVideo {
+            return upscalingIsImage ? String(localized: "An image is being enlarged. Generate when it is done.")
+                                    : String(localized: "A video is being enlarged. Generate once it's done")
+        }
+        if promptIsEmpty {
+            return String(localized: "Enter a prompt")
+        }
+        if let seedValidationMessage { return seedValidationMessage }
+        if !sizeProfile.isWithinCustomLimit {
+            return String(localized: "The custom size is generated above the \(SizeProfile.customMaxPixels)-pixel limit. Make it smaller with Size > Custom…, or use the 2x upscale")
+        }
+        if creationMethod == .image {
+            switch imageInputMode {
+            case .firstLastFrame:
+                if firstFramePath == nil { return String(localized: "Choose the first image") }
+            case .referenceImage:
+                if referenceImages.isEmpty { return String(localized: "Choose reference images, videos or audio") }
+                // h3.c rejects this combination outright ("reference audio
+                // requires an image or video reference") - an audio file
+                // can season a visual reference but can't carry a
+                // generation on its own.
+                let hasVisualReference = referenceImages.contains { $0.kind == .image || $0.kind == .video || $0.kind == .refmod }
+                if !hasVisualReference {
+                    return String(localized: "Audio alone can't be a reference. Add an image or video reference too")
+                }
+            }
+        }
+        if let continuationValidationMessage { return continuationValidationMessage }
+        if let textEncoderValidationMessage { return textEncoderValidationMessage }
+        if let plan = currentGenerationPlan, plan.verdict == .tooLarge {
+            return plan.textTokens > plan.textTokenLimit
+                ? String(localized: "Too many references to generate. Use a shorter reference video or fewer references")
+                : String(localized: "Too large for this Mac's memory. Use a shorter reference video, or a smaller size or duration")
+        }
+        if let customClipsValidationMessage { return customClipsValidationMessage }
+        if let forcedAudioPath, !FileManager.default.fileExists(atPath: forcedAudioPath) {
+            return String(localized: "The audio file to match can't be found: \(URL(fileURLWithPath: forcedAudioPath).lastPathComponent)")
+        }
+        for lora in library.enabledLoRAs where modelFamily.can(.lora) {
+            if !FileManager.default.fileExists(atPath: lora.path) {
+                return String(localized: "The file for the add-on model “\(lora.name)” wasn't found. Check it in the Model Manager")
+            }
+            if case .failure? = library.loraInfo(for: lora) {
+                return String(localized: "The add-on model “\(lora.name)” can't be loaded for MiniMax-H3. Check it in the Model Manager")
+            }
+        }
+        if let adapter = piH3Adapter,
+           let problem = PiH3Rules.problem(adapterName: adapter.name, steps: effectiveSteps,
+                                           adapterSteps: adapter.recommendedSteps) {
+            return problem
+        }
+        if effectiveComputeMode == .attentionCache {
+            if !supportsInt8Cache {
+                return String(localized: "This GPU can't use the int8 cache. Choose SSD streaming under “Compute mode” in the advanced settings")
+            }
+            if attentionCacheMissing {
+                return String(localized: "The int8 cache wasn't found. Build it under “Compute mode” in the advanced settings, or switch to SSD streaming")
+            }
+        }
+        return nil
+    }
+
+    var canGenerate: Bool {
+        if generationKind == .image { return canGenerateImage }
+        return engineState == .ready && !isGenerating && !isBuildingCache && !isImportingVideo
+            && !isMovingProjectFiles && validationMessage == nil
+    }
+
+    // MARK: Summary text shown above the primary button, and in "View Settings"
+
+    var draftSummaryText: String {
+        if generationKind == .image { return imageDraftSummaryText }
+        var parts = [sizeProfile.label, durationLabel]
+        if textEncoder != .standard { parts.append(textEncoder.label) }
+        if usesCustomClips {
+            let total = String(format: "%.1f", customClipsTotalSeconds)
+            parts.append(String(localized: "\(customClips.count) clips joined (\(total) s in all)"))
+        } else if isChained {
+            parts.append(String(localized: "\(currentChainPlan.count) clips joined (\(chainClipLength.label) each)"))
+        }
+        if hasAdvancedChanges && isHyperFlow {
+            // What HyperFlow runs: its own steps and compute mode, without
+            // the speed, reuse, layer or LoRA settings (the form keeps them
+            // for a plain H3 model). LoRAs left on are said to be unused,
+            // not named as if they applied.
+            parts.append("Steps \(effectiveSteps)")
+            if effectiveComputeMode != defaultComputeMode { parts.append(effectiveComputeMode.summaryLabel) }
+            if fastAttention && !solAttention { parts.append(AttentionMethod.fast.label) }
+            if solAttention { parts.append(AttentionMethod.sol.label) }
+            if seedFixed { parts.append(String(localized: "Fixed seed")) }
+            if !library.enabledLoRAs.isEmpty {
+                parts.append(String(localized: "No add-on models (LoRA) with HyperFlow"))
+            }
+        } else if hasAdvancedChanges {
+            // Clamped like the engine params, so this shows what will run.
+            parts.append("Steps \(steps.clamped(to: stepsRange))")
+            // A pi-H3 adapter runs every step whole, whatever speed and
+            // reuse the form holds.
+            if usesPiH3 {
+                if defaultReuse != 1 { parts.append("reuse 1") }
+            } else if speedMode == .quality && denoiseReuse != defaultReuse {
+                parts.append("reuse \(denoiseReuse)")
+            }
+            if ditLayers != defaultDitLayers {
+                parts.append(ditLayerOrder == .hyperflow ? String(localized: "Layers \(ditLayers)")
+                                                         : String(localized: "Layers \(ditLayers) (\(ditLayerOrder.label))"))
+            }
+            if computeMode != defaultComputeMode { parts.append(computeMode.summaryLabel) }
+            if speedMode != .quality && !usesPiH3 { parts.append(speedMode.summaryLabel) }
+            if fastAttention && !solAttention { parts.append(AttentionMethod.fast.label) }
+            if solAttention { parts.append(AttentionMethod.sol.label) }
+            if seedFixed { parts.append(String(localized: "Fixed seed")) }
+            let loras = library.enabledLoRAs
+            if !loras.isEmpty {
+                let names = loras.map(\.name).joined(separator: " + ")
+                parts.append(String(localized: "Add-on models: \(names)"))
+            }
+        }
+        return parts.joined(separator: summarySeparator)
+    }
+
+    // MARK: Generation
+
+    /// Everything one generation needs, captured from the form once: a
+    /// batch reuses it for every video, changing only the seed, so editing
+    /// the form mid-batch doesn't change the rest of the batch.
+    struct GenerationRequest {
+        var params: H3GenerationParams
+        /// The model family that runs it (from the draft it records).
+        var family: H3ModelFamily { H3ModelFamily(rawValue: draft.modelFamily ?? "") ?? .h3 }
+        /// A pi-H3 adapter's pixel head makes the frames (its own timing history).
+        var pixelHead = false
+        var prompt: String
+        var creationMethod: CreationMethod
+        var imageInputMode: ImageInputMode?
+        var sizeProfile: SizeProfile
+        var requestedSeconds: Int
+        var requestedFrames: Int
+        var steps: Int
+        var denoiseReuse: Int
+        var effectiveDenoiseReuse: Int
+        var ditLayers: Int
+        var ditLayerOrder: DitLayerOrder
+        var computeMode: ComputeMode
+        var speedMode: SpeedMode
+        var loras: [ResolvedLoRA]
+        var sampling: SamplingSettings
+        var referenceNames: [String]
+        var deviceLine: String
+        var shape: ProgressEstimator.Shape
+        /// Where the videos go: the project open when the batch started.
+        var projectURL: URL?
+        /// The form for the video records (paths relative to the project).
+        var draft: ProjectDraft
+        /// Where in the project the video goes (a joined generation's clip folder),
+        /// nil for the project's own folder.
+        var storeFolder: URL? = nil
+        /// How late the video's sound will run (ProjectVideoRecord.soundLateness).
+        var soundLateness: Double = 0
+        /// Continuing an enlarged copy: how to enlarge the new clip after.
+        var enlargeAfter: ContinuationSource.Enlargement? = nil
+    }
+
+    private struct BatchState {
+        var total: Int
+        /// The fixed seed of the first video, or nil for a random one. The
+        /// videos after the first always get a new random seed, so a pinned
+        /// seed (e.g. from Reset Settings) doesn't repeat or crowd one region.
+        var firstSeed: UInt64?
+        var request: GenerationRequest
+        let startedAt = Date()
+        /// Each video's estimate before the batch started (nil: no timings
+        /// on this Mac yet), and how long the finished ones really took.
+        var planned: [Double]?
+        var actual: [Double] = []
+    }
+
+    /// Starts generating. With a project open, `count` videos (default: the
+    /// form's Video Count) are made one after another with the same request and
+    /// different seeds; without one, a single video.
+    func generate(count: Int? = nil) {
+        guard engine != nil, canGenerate else { return }
+        // A project first gets copies of the references and the form saved,
+        // so the request points at files inside it. Copying runs in the
+        // background; wait for it rather than block the window.
+        saveProjectIfChanged()
+        // The enabled LoRAs' headers are read in the background (see
+        // ModelLibrary.loraInfo); Auto sampling and the file check need them.
+        let pendingLoRAs = library.enabledLoRAs.filter { library.isLoRAInfoPending($0) }
+        let copying = referenceImportTask
+        if copying != nil || !pendingLoRAs.isEmpty {
+            isGenerating = true
+            isCancelling = false
+            phase = copying != nil ? String(localized: "Copying references into the project")
+                                   : String(localized: "Checking the add-on model files")
+            Task {
+                await copying?.value
+                await self.library.loadLoRAInfo(for: pendingLoRAs)
+                let cancelled = self.isCancelling
+                self.isGenerating = false
+                self.isCancelling = false
+                self.phase = ""
+                if cancelled { self.samplingOverride = nil } else { self.startGenerating(count: count) }
+            }
+            return
+        }
+        startGenerating(count: count)
+    }
+
+    private func startGenerating(count: Int?) {
+        guard engine != nil, canGenerate else { return }
+        saveProjectIfChanged(importingReferences: false)
+        var total = project == nil ? 1 : (count ?? batchCount).clamped(to: batchCountRange)
+        let request = makeRequest()
+        chainRun = nil
+        if isChained, let project {
+            let run = ChainRun(plans: chainClipPlans(), projectURL: project.url,
+                               fixedSeed: seedFixed ? UInt64(seedText) : nil, request: request)
+            chainRun = run
+            total = run.plan.count
+        }
+        var planned: [Double]?
+        if let chain = chainRun {
+            planned = chainClipEstimates(plan: chain.plan)
+        } else if total > 1 {
+            let now = Date()
+            let calibration = TimingCalibration.load(for: request.computeMode, speed: request.speedMode,
+                                                     fastAttention: request.params.fastAttention,
+                                                     solTau: request.params.solTau,
+                                                     ditLayers: request.ditLayers, family: request.family,
+                  pixelHead: request.pixelHead)
+            planned = ProgressEstimator(shape: request.shape, calibration: calibration, start: now)
+                .snapshot(now: now).remaining.map { Array(repeating: $0, count: total) }
+        }
+        batchState = BatchState(total: total, firstSeed: seedFixed ? UInt64(seedText) : nil,
+                                request: request, planned: planned)
+        samplingOverride = nil
+        // Items after the first reuse the AdaLN schedule (released below
+        // when the batch ends).
+        if total > 1 { engine?.setBatchReuse(true) }
+        runBatchItem(index: 1)
+    }
+
+    private func makeRequest() -> GenerationRequest {
+        let dimensions = sizeProfile.dimensions
+        let requestedSeconds = seconds.clamped(to: currentSecondsRange)
+        // A chain's clips set their own frame counts (chainClipRequest).
+        let requestedFrames = Int(h3AlignedFrameCount(seconds: Double(min(requestedSeconds, secondsRange.upperBound))))
+
+        // Design spec invariant #4: only the image state matching the
+        // *current* mode reaches the engine - the rest stays in the draft,
+        // untouched, for if the user switches back.
+        let effectiveFirstFrame = (creationMethod == .image && imageInputMode == .firstLastFrame) ? firstFramePath : nil
+        let effectiveLastFrame = (creationMethod == .image && imageInputMode == .firstLastFrame) ? lastFramePath : nil
+        let effectiveReferences = (creationMethod == .image && imageInputMode == .referenceImage) ? referenceImages : []
+
+        var params = H3GenerationParams()
+        params.width = dimensions.width
+        params.height = dimensions.height
+        params.renderWidth = dimensions.renderWidth
+        params.renderHeight = dimensions.renderHeight
+        params.frames = Int32(requestedFrames)
+        params.steps = Int32(effectiveSteps)
+        params.denoiseReuse = Int32(effectiveDenoiseReuse)
+        params.firstFrame = effectiveFirstFrame
+        params.lastFrame = effectiveLastFrame
+        if frameLatentsOverride ?? preferences.useImageLatents {
+            let canvas = sizeProfile.canvas
+            params.firstFrameLatent = effectiveFirstFrame.flatMap {
+                ProjectFiles.frameLatent(forImage: $0, canvasWidth: canvas.width, canvasHeight: canvas.height)
+            }
+            params.lastFrameLatent = effectiveLastFrame.flatMap {
+                ProjectFiles.frameLatent(forImage: $0, canvasWidth: canvas.width, canvasHeight: canvas.height)
+            }
+        }
+        params.references = effectiveReferences
+        let computeMode = effectiveComputeMode
+        params.ssdStreaming = computeMode == .ssdStreaming
+        params.attentionCachePath = computeMode == .attentionCache ? currentAttentionCachePath : nil
+        // HyperFlow's AdaLN is its own two-time projection (no curve file).
+        params.adalnCurveDirectory = preferences.useAdaLNCurve && modelFamily.can(.adalnCurve)
+            ? library.activeModel.map { attentionCacheDirectory(for: $0) } : nil
+        let loras = effectiveLoRAs
+        params.loras = loras.map { H3LoRAInput(path: $0.path, strength: $0.strength) }
+        let speed = speedSettings
+        params.ditLayers = speed.ditLayers
+        params.ditLayerOrder = speed.ditLayerOrder
+        params.coreReuse = speed.coreReuse
+        params.tokenReduction = speed.tokenReduction
+        // Decided here, once, for this generation: the value is copied into
+        // params, so later toggles in the form can't affect a running job.
+        params.fastAttention = useFastAttention
+        params.solTau = useSolAttention ? solStrength.tau : nil
+        params.videoHEVC = true
+        params.videoQuality = Float(VideoQuality.saved.value)
+        let sampling = samplingSettings
+        params.renoise = sampling.renoise
+        params.audioSigmaShift = sampling.audioShift
+        params.forcedAudioPath = forcedAudioPath
+        params.forcedAudioOffset = max(0, forcedAudioOffset)
+        params.continueLatentPath = continuation?.latentURL.path
+        params.continueFrames = Int32(clamping: continuation?.frames ?? continuationFrames)
+        textEncoder.apply(to: &params)
+        params.latentPreviewEvery = denoisePreviewActive
+            ? DenoisePreviewRenderer.interval(steps: Int(params.steps), reuse: effectiveDenoiseReuse) : 0
+
+        var lateness = 0.0
+        if let continuation {
+            let recordURL = continuation.videoURL.deletingPathExtension().appendingPathExtension("json")
+            let source = (try? Data(contentsOf: recordURL))
+                .flatMap { try? ProjectFiles.decoder.decode(ProjectVideoRecord.self, from: $0) }
+            lateness = continuationSoundLateness(source: source, latentURL: continuation.latentURL,
+                                                 forced: forcedAudioPath != nil, overlap: continuation.frames)
+        }
+
+        var draft = currentDraft()
+        // What actually ran: the form keeps the images of the Creation Method not in
+        // use, for switching back, but the record of a video names only the
+        // ones that shaped it.
+        draft.firstFrame = effectiveFirstFrame
+        draft.lastFrame = effectiveLastFrame
+        draft.references = effectiveReferences.map { ProjectDraft.Reference($0) }
+        if let projectURL = project?.url {
+            draft.firstFrame = draft.firstFrame.map { ProjectFiles.stored($0, in: projectURL) }
+            draft.lastFrame = draft.lastFrame.map { ProjectFiles.stored($0, in: projectURL) }
+            draft.forcedAudio = draft.forcedAudio.map { ProjectFiles.stored($0, in: projectURL) }
+            draft.continueFrom = draft.continueFrom.map { ProjectFiles.stored($0, in: projectURL) }
+            draft.references = draft.references.map { $0.mappingPath { ProjectFiles.stored($0, in: projectURL) } }
+            draft = draft.mappingClipPaths { ProjectFiles.stored($0, in: projectURL) }
+        }
+        draft.fastAttention = params.fastAttention
+        draft.solTau = params.solTau
+        draft.textEncoder = textEncoder == .standard ? nil : textEncoder.rawValue
+        if isHyperFlow {
+            // What actually ran: the form keeps its own values for when a
+            // plain H3 model is used again.
+            draft.modelFamily = H3ModelFamily.hyperflow.rawValue
+            draft.steps = effectiveSteps
+            draft.denoiseReuse = 1
+            draft.speedMode = SpeedMode.quality.rawValue
+            draft.ditLayers = defaultDitLayers
+            draft.ditLayerOrder = nil
+            draft.computeMode = computeMode.rawValue
+            draft.loras = []
+        }
+        if usesPiH3 {
+            // What actually ran: every step whole. The form keeps its own
+            // speed and reuse for when the adapter is off again.
+            draft.denoiseReuse = 1
+            draft.speedMode = SpeedMode.quality.rawValue
+        }
+        // Kept in the project for when the length is chained again, but not
+        // in the record of a video they didn't shape.
+        if !isChained {
+            draft.clipPrompts = nil
+            draft.clipReferences = nil
+            draft.chainCustom = nil
+            draft.customClips = nil
+        } else if usesCustomClips {
+            draft.clipPrompts = nil
+            draft.clipReferences = nil
+        } else {
+            draft.chainCustom = nil
+            draft.customClips = nil
+        }
+
+        return GenerationRequest(
+            params: params,
+            pixelHead: usesPixelHead,
+            prompt: prompt,
+            creationMethod: creationMethod,
+            imageInputMode: creationMethod == .image ? imageInputMode : nil,
+            sizeProfile: sizeProfile,
+            requestedSeconds: requestedSeconds,
+            requestedFrames: requestedFrames,
+            steps: effectiveSteps,
+            denoiseReuse: stepReuseApplies ? denoiseReuse.clamped(to: reuseRange) : 1,
+            effectiveDenoiseReuse: effectiveDenoiseReuse,
+            ditLayers: modelFamily.can(.layerSkip) ? ditLayers.clamped(to: ditLayersRange) : defaultDitLayers,
+            ditLayerOrder: modelFamily.can(.layerSkip) ? ditLayerOrder : .hyperflow,
+            computeMode: computeMode,
+            speedMode: stepReuseApplies ? speedMode : .quality,
+            loras: loras,
+            sampling: sampling,
+            referenceNames: referenceNames(draft),
+            deviceLine: deviceLine,
+            shape: progressShape(sizeProfile: sizeProfile, frames: requestedFrames,
+                                 steps: effectiveSteps, reuse: effectiveDenoiseReuse,
+                                 plan: currentGenerationPlan),
+            projectURL: project?.url,
+            draft: draft,
+            soundLateness: lateness,
+            enlargeAfter: continuation?.enlargement)
+    }
+
+    private func runBatchItem(index: Int) {
+        guard let engine, let batch = batchState else { return }
+        var request = batch.request
+        let fixedSeed = index == 1 ? batch.firstSeed : nil
+        var seed = fixedSeed ?? UInt64.random(in: UInt64.min ... UInt64.max)
+        var seedWasRandom = fixedSeed == nil
+        if let chain = chainRun {
+            // A chain's clips: the base seed and the next ones after it, so
+            // pinning the base seed makes the same chain again.
+            request = chainClipRequest(chain, index: index - 1)
+            seed = chain.baseSeed &+ UInt64(index - 1)
+            seedWasRandom = chain.seedWasRandom
+        }
+        batchProgress = batch.total > 1
+            ? BatchProgress(index: index, total: batch.total, chained: chainRun != nil) : nil
+
+        deleteTemporaryPreview()
+        isGenerating = true
+        isCancelling = false
+        errorMessage = nil
+        resultURL = nil
+        phase = ""
+        denoisePreviewImage = nil
+
+        let outputPath = NSTemporaryDirectory() + "H3MacPi_\(Int(Date().timeIntervalSince1970))_\(index).mp4"
+        estimator = ProgressEstimator(
+            shape: request.shape,
+            calibration: TimingCalibration.load(for: request.computeMode, speed: request.speedMode,
+                                                fastAttention: request.params.fastAttention,
+                                                solTau: request.params.solTau,
+                                                ditLayers: request.ditLayers, family: request.family,
+                  pixelHead: request.pixelHead),
+            start: Date())
+        publishTiming()
+        startElapsedTimer()
+
+        var params = request.params
+        params.seed = seed
+        // Every video keeps its latents next to it, so it can be continued.
+        let latentURL = ProjectFiles.latentURL(for: URL(fileURLWithPath: outputPath))
+        params.saveLatentPath = latentURL.path
+        let startedAt = Date()
+
+        generationTask = Task {
+            var succeeded = false
+            do {
+                for try await event in engine.generate(prompt: request.prompt, outputPath: outputPath, params: params) {
+                    switch event {
+                    case .progress(let phase, let completed, let total):
+                        self.phase = phase
+                        self.estimator?.handle(phase: phase, completed: completed, total: total, now: Date())
+                        self.publishTiming()
+                    case .frame:
+                        break
+                    case .preview:
+                        break
+                    case .latentPreview(let preview):
+                        self.denoisePreviewRenderer.render(preview) { [weak self] image in
+                            guard let self, self.isGenerating, let image else { return }
+                            self.denoisePreviewImage = image
+                            self.denoisePreviewStep = preview.step
+                            self.denoisePreviewSteps = preview.steps
+                        }
+                    case .finished(let result):
+                        self.finish(result, request: request, seedWasRandom: seedWasRandom, startedAt: startedAt)
+                        succeeded = true
+                    }
+                }
+            } catch is CancellationError {
+                self.phase = String(localized: "Generation canceled")
+            } catch {
+                if case H3EngineError.cancelled = error {
+                    self.phase = String(localized: "Generation canceled")
+                } else {
+                    self.errorMessage = Self.userFacingMessage(for: error)
+                }
+            }
+            if !succeeded { try? FileManager.default.removeItem(at: latentURL) }
+            if succeeded { self.batchState?.actual.append(Date().timeIntervalSince(startedAt)) }
+            self.isGenerating = false
+            self.isCancelling = false
+            self.denoisePreviewImage = nil
+            self.stopElapsedTimer()
+            // Next video of the batch, unless this one failed or the batch
+            // was cancelled.
+            if succeeded, index < batch.total, self.batchState != nil, self.engineState == .ready {
+                self.runBatchItem(index: index + 1)
+            } else {
+                if batch.total > 1 { engine.setBatchReuse(false) }
+                self.batchState = nil
+                self.batchProgress = nil
+                self.batchTiming = nil
+                // A joined generation joins what it made, also when stopped early.
+                if let chain = self.chainRun {
+                    self.chainRun = nil
+                    Task { await self.finishChain(chain) }
+                }
+                if !self.pendingEnlargements.isEmpty {
+                    let enlargements = self.pendingEnlargements
+                    self.pendingEnlargements = []
+                    Task { await self.enlargeContinuations(enlargements) }
+                }
+            }
+        }
+    }
+
+    private func finish(_ result: H3GenerationResult, request: GenerationRequest,
+                        seedWasRandom: Bool, startedAt: Date) {
+        Self.lastUsedSeed = result.seed
+        phase = String(localized: "Done")
+        estimator?.finishedCalibration(now: Date())
+            // Keyed by the path that actually ran, not the checkbox: a
+            // diagnostic H3_ATTENTION_BACKEND can route through ccv even
+            // with it off.
+            .save(for: request.computeMode, speed: request.speedMode,
+                  fastAttention: result.ccvAttentionCalls > 0 && request.params.solTau == nil,
+                  solTau: result.ccvAttentionCalls > 0 ? request.params.solTau : nil,
+                  ditLayers: request.ditLayers, family: request.family,
+                  pixelHead: request.pixelHead)
+        let completedAt = Date()
+        let generationSeconds = completedAt.timeIntervalSince(startedAt)
+        var url = URL(fileURLWithPath: result.outputPath)
+        var draft = request.draft
+        draft.seed = String(result.seed)
+        // Continuing an enlarged copy: the clip continues the original (its
+        // latents are the original's); its enlarged copy, made next,
+        // continues the enlarged one.
+        let enlargedPrevious = request.enlargeAfter == nil ? nil : draft.continueFrom
+        if let enlargement = request.enlargeAfter, let projectURL = request.projectURL {
+            draft.continueFrom = ProjectFiles.stored(enlargement.originalURL.path, in: projectURL)
+        }
+        let record = ProjectVideoRecord(
+            video: url.lastPathComponent, completedAt: completedAt, seed: String(result.seed),
+            seedWasRandom: seedWasRandom, generationSeconds: generationSeconds,
+            actualFrameCount: result.frames, fps: result.fps,
+            effectiveDenoiseReuse: request.effectiveDenoiseReuse,
+            ccvAttentionCalls: result.ccvAttentionCalls,
+            ccvAttentionDirectCalls: result.ccvAttentionDirectCalls,
+            deviceLine: request.deviceLine, appVersion: Self.appVersion, draft: draft,
+            sampler: request.sampling.renoise ? "renoise" : nil,
+            audioSigmaShift: request.sampling.audioShift > 0 ? Double(request.sampling.audioShift) : nil,
+            soundLateness: request.soundLateness,
+            latentSoundLateness: request.soundLateness,
+            sourceImage: request.params.firstFrame.flatMap(ProjectFiles.sourceImageID(forFrame:)))
+        GenerationMetadata.tag(url, record: record)
+        if let projectURL = request.projectURL {
+            if let stored = storeInProject(videoAt: url, projectURL: projectURL, record: record,
+                                           completedAt: completedAt, seed: result.seed,
+                                           folder: request.storeFolder) {
+                url = stored
+                if let enlargement = request.enlargeAfter {
+                    pendingEnlargements.append(.init(video: stored, previous: enlargedPrevious,
+                                                     enlargement: enlargement))
+                }
+                if request.storeFolder != nil, let chain = chainRun {
+                    var storedRecord = record
+                    storedRecord.video = stored.lastPathComponent
+                    chain.clips.append((stored, storedRecord))
+                }
+            }
+            temporaryResultRecord = nil
+        } else {
+            // Kept for Save as Project, which can take this video along.
+            temporaryResultRecord = record
+        }
+        let dimensions = request.sizeProfile.dimensions
+        resultURL = url
+        resultAspectRatio = CGFloat(dimensions.width) / CGFloat(dimensions.height)
+        lastResult = ResolvedResult(
+            prompt: request.prompt,
+            creationMethod: request.creationMethod,
+            imageInputMode: request.imageInputMode,
+            sizeProfile: request.sizeProfile,
+            requestedSeconds: request.requestedSeconds,
+            requestedFrames: request.requestedFrames,
+            actualFrameCount: result.frames,
+            fps: result.fps,
+            actualDurationSeconds: nil,
+            steps: request.steps,
+            denoiseReuse: request.denoiseReuse,
+            effectiveDenoiseReuse: request.effectiveDenoiseReuse,
+            ditLayers: request.ditLayers,
+            ditLayerOrder: request.ditLayerOrder,
+            computeMode: request.computeMode,
+            speedMode: request.speedMode,
+            fastAttention: request.params.fastAttention,
+            ccvAttentionCalls: result.ccvAttentionCalls,
+            ccvAttentionDirectCalls: result.ccvAttentionDirectCalls,
+            solTau: request.params.solTau,
+            seed: result.seed,
+            seedWasRandom: seedWasRandom,
+            loras: request.loras,
+            sampling: request.sampling,
+            references: request.referenceNames,
+            deviceLine: request.deviceLine,
+            completedAt: completedAt,
+            generationSeconds: generationSeconds,
+            forcedAudio: request.params.forcedAudioPath.map { URL(fileURLWithPath: $0).lastPathComponent },
+            forcedAudioOffset: request.params.forcedAudioOffset,
+            continuedFrom: request.draft.continueFrom.map { URL(fileURLWithPath: $0).lastPathComponent },
+            continueFrames: request.draft.continueFrames ?? continuationFrames,
+            modelFamily: request.draft.modelFamily,
+            textEncoder: request.draft.textEncoder)
+        loadActualDuration(for: url)
+    }
+
+    // The requested seconds and the actual media length do not always match (design spec chapter 7:
+    // “length mismatch”), so rather than estimating from the generated frame count/fps,
+    // read the actual written file with AVFoundation to check it.
+    func loadActualDuration(for url: URL) {
+        Task {
+            let asset = AVURLAsset(url: url)
+            if let duration = try? await asset.load(.duration) {
+                self.lastResult?.actualDurationSeconds = duration.seconds
+            }
+        }
+    }
+
+    static func userFacingMessage(for error: Error) -> String {
+        // Best-effort mapping of known engine failure text to the design
+        // spec's localized error copy (section 8) - anything unrecognized
+        // falls through to the generic message with the real detail kept
+        // alongside it rather than guessing at a specific cause.
+        let raw = error.localizedDescription
+        if raw.contains("out of memory") || raw.contains("insufficient memory") {
+            return String(localized: "There wasn't enough memory for these settings. Try a smaller size or a shorter length. (Details: \(raw))")
+        }
+        return String(localized: "Couldn't make the video. (Details: \(raw))")
+    }
+
+    func cancel() {
+        guard isGenerating else { return }
+        // Stops the rest of a batch too.
+        batchState = nil
+        isCancelling = true
+        if isGeneratingImage {
+            imageBatchStopped = true
+            imageEngine?.cancel()
+        } else {
+            engine?.cancelCurrentGeneration()
+        }
+    }
+
+    // MARK: Image generation state (GenerationViewModel+Images.swift runs it)
+
+    /// An image generation starts: the same "is generating" state a video
+    /// uses, so everything that waits for one waits for this too.
+    /// An edit waits for its pictures to be copied into the project: shown
+    /// as a generation that can be stopped, as a video's wait is.
+    func imageReferenceCopyBegan() {
+        isGenerating = true
+        isCancelling = false
+        phase = String(localized: "Copying references into the project")
+    }
+
+    /// Ends that wait; true when it was stopped meanwhile.
+    func imageReferenceCopyEnded() -> Bool {
+        let cancelled = isCancelling
+        isGenerating = false
+        isCancelling = false
+        phase = ""
+        return cancelled
+    }
+
+    /// The models generating an image now: also one whose window has
+    /// closed, until its generation has stopped (AppModels.isGeneratingImageAnywhere).
+    /// With each, the image model's name and the video model's text
+    /// encoder folder its engine reads (nil: the image model's own) - the
+    /// folder the job was started with, whatever is chosen or listed
+    /// since: what must not be deleted meanwhile (SharedTextEncoder.removalProblem).
+    static var imageGenerators: [ObjectIdentifier: (model: String, textEncoder: String?)] = [:]
+
+    /// `engine`: the one the job generates with (not needed again for the
+    /// later images of a batch).
+    func imageGenerationBegan(index: Int, total: Int, reading engine: H3ImageEngine? = nil) {
+        if engine != nil || Self.imageGenerators[ObjectIdentifier(self)] == nil {
+            Self.imageGenerators[ObjectIdentifier(self)] = (library.activeImageModel?.name ?? "", engine?.textEncoderDirectory)
+        }
+        isGenerating = true
+        isGeneratingImage = true
+        isCancelling = false
+        errorMessage = nil
+        denoisePreviewImage = nil
+        estimator = nil
+        batchProgress = total > 1 ? BatchProgress(index: index, total: total) : nil
+        batchTiming = nil
+        let started = Date()
+        imageStartedAt = started
+        elapsedSeconds = 0
+        estimatedRemainingSeconds = nil
+        estimatedFinishDate = nil
+        progressBarFraction = 0
+        stageTitle = String(localized: "Preparing")
+        stageDetail = ""
+        phase = ""
+        elapsedTimerTask?.cancel()
+        elapsedTimerTask = Task { [weak self] in
+            while let self, !Task.isCancelled {
+                self.elapsedSeconds = Date().timeIntervalSince(started)
+                try? await Task.sleep(nanoseconds: 200_000_000)
+            }
+        }
+    }
+
+    /// The engine's phases as the stage shows them. The share of the whole
+    /// each phase takes is from the 1024x1024 measurements on a 24 GB M5
+    /// (plans/IMAGE_PLAN.md, appendix H): from text 9 s, the steps 22 s,
+    /// decoding 3 s; an edit of one picture reads it for about 10 s more and
+    /// its steps take 57 s.
+    func imageGenerationProgress(phase: String, completed: Int, total: Int) {
+        self.phase = phase
+        let part = total > 0 ? Double(completed) / Double(total) : 0
+        // An edit reads its pictures before and after the prompt; a plain
+        // image has neither phase.
+        let editing = !imageEditReferences.isEmpty
+        // Where each phase begins, and where the last one ends.
+        let vision = 0.0
+        let text = editing ? 0.03 : 0.0
+        let reference = editing ? 0.17 : 0.26
+        let model = editing ? 0.27 : 0.26
+        let denoise = editing ? 0.28 : 0.29
+        let decode = editing ? 0.96 : 0.92
+        func within(_ begin: Double, _ end: Double) -> Double { begin + (end - begin) * part }
+        switch phase {
+        case "vision":
+            stageTitle = String(localized: "Reading the reference images")
+            stageDetail = ""
+            progressBarFraction = within(vision, text)
+        case "text encoder":
+            stageTitle = String(localized: "Reading the prompt")
+            stageDetail = ""
+            progressBarFraction = within(text, reference)
+        case "reference":
+            stageTitle = String(localized: "Encoding the reference images")
+            stageDetail = ""
+            progressBarFraction = within(reference, model)
+        case "image model":
+            stageTitle = String(localized: "Preparing the image model")
+            stageDetail = ""
+            progressBarFraction = within(model, denoise)
+        case "denoise":
+            stageTitle = String(localized: "Denoising")
+            stageDetail = String(localized: "Step \(min(completed + 1, total)) of \(total)")
+            progressBarFraction = within(denoise, decode)
+        default:
+            stageTitle = String(localized: "Decoding the image")
+            stageDetail = ""
+            progressBarFraction = within(decode, 1)
+        }
+        if let imageStartedAt { elapsedSeconds = Date().timeIntervalSince(imageStartedAt) }
+        // Once the steps are under way, the pace so far says what is left.
+        if let fraction = progressBarFraction, fraction > 0.4, fraction < 1 {
+            let remaining = elapsedSeconds * (1 - fraction) / fraction
+            estimatedRemainingSeconds = remaining
+            estimatedFinishDate = Date().addingTimeInterval(remaining)
+        }
+    }
+
+    func imageGenerationEnded() {
+        Self.imageGenerators[ObjectIdentifier(self)] = nil
+        isGenerating = false
+        isGeneratingImage = false
+        isCancelling = false
+        denoisePreviewImage = nil
+        batchProgress = nil
+        imageStartedAt = nil
+        stopElapsedTimer()
+    }
+
+    // MARK: Timing
+
+    private func startElapsedTimer() {
+        elapsedTimerTask?.cancel()
+        elapsedTimerTask = Task { [weak self] in
+            while let self, !Task.isCancelled {
+                self.publishTiming()
+                try? await Task.sleep(nanoseconds: 200_000_000)
+            }
+        }
+    }
+
+    private func stopElapsedTimer() {
+        elapsedTimerTask?.cancel()
+        elapsedTimerTask = nil
+    }
+
+    private func publishTiming() {
+        guard let estimator else { return }
+        let now = Date()
+        let snapshot = estimator.snapshot(now: now)
+        elapsedSeconds = snapshot.elapsed
+        estimatedRemainingSeconds = snapshot.remaining
+        estimatedFinishDate = snapshot.remaining.map { now.addingTimeInterval($0) }
+        progressBarFraction = snapshot.fraction
+        stageTitle = snapshot.stageTitle
+        stageDetail = snapshot.detail
+        batchTiming = batchTiming(current: snapshot, now: now)
+    }
+
+    /// The current video's remaining time plus the estimates of the ones
+    /// after it. Those estimates come from this Mac's earlier timings and
+    /// can be far off for a size it rarely makes, so they are scaled by the
+    /// pace actually seen: the finished videos, and the current one's own
+    /// projection once its steps have started.
+    private func batchTiming(current: ProgressEstimator.Snapshot, now: Date) -> BatchTiming? {
+        guard let batch = batchState, batch.total > 1, let progress = batchProgress else { return nil }
+        let elapsed = now.timeIntervalSince(batch.startedAt)
+        guard let planned = batch.planned, planned.count == batch.total,
+              let currentRemaining = current.remaining else {
+            return BatchTiming(elapsed: elapsed, remaining: nil, finishDate: nil, fraction: nil)
+        }
+        let index = min(progress.index - 1, planned.count - 1)
+        let done = min(batch.actual.count, index)
+        var seen = batch.actual[..<done].reduce(0, +)
+        var expected = planned[..<done].reduce(0, +)
+        if let stage = estimator?.stage, stage > .setup {
+            seen += current.elapsed + currentRemaining
+            expected += planned[index]
+        }
+        let ratio = seen > 0 && expected > 0 ? (seen / expected).clamped(to: 0.1 ... 10) : 1
+        let later = planned[(index + 1)...].reduce(0, +) * ratio
+        let remaining = currentRemaining + later
+        return BatchTiming(elapsed: elapsed, remaining: remaining,
+                           finishDate: now.addingTimeInterval(remaining),
+                           fraction: elapsed / max(elapsed + remaining, 1))
+    }
+
+    // MARK: Reuse
+
+    /// "Use These Settings": copies a past result's request back into the draft
+    /// without starting generation, restoring the original seed *policy*
+    /// (random stays random) rather than pinning the exact value.
+    func applyDraft(from result: ResolvedResult) {
+        prompt = result.prompt
+        creationMethod = result.creationMethod
+        if let imageInputMode = result.imageInputMode { self.imageInputMode = imageInputMode }
+        sizeProfile = result.sizeProfile
+        seconds = result.requestedSeconds
+        speedMode = result.speedMode
+        denoiseReuse = result.denoiseReuse
+        ditLayers = result.ditLayers
+        ditLayerOrder = result.ditLayerOrder
+        computeMode = result.computeMode
+        fastAttention = result.fastAttention && fastAttentionAvailable
+        solAttention = result.solTau != nil && fastAttentionAvailable
+        if let tau = result.solTau { solStrength = SolStrength(tau: tau) }
+        textEncoder = result.textEncoder.flatMap(TextEncoderChoice.init(rawValue:)) ?? .standard
+        // The used seed stays in the field either way, so switching to
+        // Fixed later reproduces that run.
+        seedText = result.seedDecimalString
+        seedFixed = !result.seedWasRandom
+        applyLoRAs(result.loras.map { ($0.path, $0.strength) })
+        // After the LoRAs: enabling a Turbo LoRA moves steps to its
+        // recommended count, and the past result's own value should win.
+        steps = result.steps
+    }
+
+    /// The result / preset only kept the paths and strengths used, not
+    /// library entry ids (which may since have been renamed or removed) -
+    /// best-effort match them back to still-registered LoRAs by path.
+    func applyLoRAs(_ used: [(path: String, strength: Float)]) {
+        var ids = Set<UUID>()
+        for item in used {
+            guard let match = library.loraEntry(forPath: item.path) else { continue }
+            ids.insert(match.id)
+            library.setLoRAScale(id: match.id, scaleText: item.strength == 1 ? "" : "\(item.strength)")
+        }
+        library.setEnabledLoRAs(ids)
+    }
+
+    /// "Use the Same Seed": pins the exact seed regardless of the original
+    /// policy, for reproducing one specific past output.
+    func useSameSeed(from result: ResolvedResult) {
+        seedFixed = true
+        seedText = result.seedDecimalString
+    }
+}
+
+
+/// A RefMod bundle whose members are being chosen for the references.
+struct RefModBundleChoice: Identifiable {
+    let id = UUID()
+    let path: String
+    let info: H3RefModInfo
+}

@@ -1,26 +1,26 @@
-"""Phase-1 check of the still-image side (plans/IMAGE_PLAN.ja.md), driven over
+"""Phase-1 check of the still-image side (plans/IMAGE_PLAN.md), driven over
 the app's local HTTP API with no model loaded: bring images into a project,
 list and show them, hand them to the video form and to the image form (as
 the references of an edit, phase 5), quit, start again.
 
-usage: roundtrip_check.py <H3cApp binary> <empty work dir> <image.png> <rotated.jpg>
+usage: roundtrip_check.py <H3MacPi binary> <empty work dir> <image.png> <rotated.jpg>
 
 <rotated.jpg> is a landscape picture saved as a JPEG on its side (EXIF
 orientation 6).
 
-The app is run as a copy named H3cAppDevCheck with CFFIXED_USER_HOME set to
+The app is run as a copy named H3MacPiDevCheck with CFFIXED_USER_HOME set to
 <work dir>/home, so its Application Support and Movies folders are under the
-work dir and its preferences are a domain of its own (H3cAppDevCheck, deleted
+work dir and its preferences are a domain of its own (H3MacPiDevCheck, deleted
 before and after) - not the installed app's. Nothing is moved to the Trash:
-deleting an image is not exercised here. Port 8420 must be free (quit H3cApp
+deleting an image is not exercised here. Port 8420 must be free (quit H3MacPi
 first)."""
 import hashlib, json, os, shutil, signal, struct, subprocess, sys, time, urllib.error, urllib.request
 
 binary, work, sample_png, sample_jpg = (os.path.realpath(path) for path in sys.argv[1:5])
 home = os.path.join(work, "home")
-support = os.path.join(home, "Library", "Application Support", "H3cApp")
-movies = os.path.join(home, "Movies", "H3cApp")
-app = os.path.join(work, "H3cAppDevCheck")
+support = os.path.join(home, "Library", "Application Support", "H3MacPi")
+movies = os.path.join(home, "Movies", "H3MacPi")
+app = os.path.join(work, "H3MacPiDevCheck")
 base = "http://127.0.0.1:8420"
 failures = []
 process = None
@@ -28,9 +28,9 @@ process = None
 
 def forget_preferences():
     # The domain, and the empty file the preferences daemon can leave behind.
-    subprocess.run(["defaults", "delete", "H3cAppDevCheck"], capture_output=True)
+    subprocess.run(["defaults", "delete", "H3MacPiDevCheck"], capture_output=True)
     import pwd
-    leftover = os.path.join(pwd.getpwuid(os.getuid()).pw_dir, "Library", "Preferences", "H3cAppDevCheck.plist")
+    leftover = os.path.join(pwd.getpwuid(os.getuid()).pw_dir, "Library", "Preferences", "H3MacPiDevCheck.plist")
     if os.path.exists(leftover):
         os.remove(leftover)
 
@@ -74,7 +74,7 @@ def start():
     process = subprocess.Popen([app], env=dict(os.environ, CFFIXED_USER_HOME=home), cwd=work,
                                stdout=open(os.path.join(work, "app.log"), "a"), stderr=subprocess.STDOUT)
     if not wait(lambda: api("/api/status")[0] == 200):
-        sys.exit("the app did not answer on " + base + " (see app.log; is H3cApp already running?)")
+        sys.exit("the app did not answer on " + base + " (see app.log; is H3MacPi already running?)")
 
 
 def stop():
@@ -135,8 +135,8 @@ def old_project(folder, name, untitled, video):
 legacy = os.path.join(support, "Untitled")
 old_named = os.path.join(movies, "Old project")
 old_project(old_named, "Old project", False, True)
-old_project(os.path.join(legacy, "untitled-kept"), "無題のプロジェクト", True, True)
-old_project(os.path.join(legacy, "untitled-empty"), "無題のプロジェクト 2", True, False)
+old_project(os.path.join(legacy, "untitled-kept"), "Untitled project", True, True)
+old_project(os.path.join(legacy, "untitled-empty"), "Untitled project 2", True, False)
 
 print("== first launch")
 start()

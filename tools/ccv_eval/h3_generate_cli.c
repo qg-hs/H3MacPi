@@ -1,10 +1,10 @@
-// Plain-C generation driver, mirroring native/H3Spike/Sources/H3Spike/main.swift
+// Plain-C generation driver, mirroring native/H3MacPi/Sources/H3MacPiSpike/main.swift
 // closely enough to reproduce the same run, but without Swift/SwiftPM - built
 // to sidestep a real, still-unexplained interaction between the Swift runtime
 // and ccv's Metal shader JIT-compilation (see plans/SPEEDUP_ROADMAP.md item 5):
 // the exact same H3_ATTENTION_BACKEND=ccv_dense call that works from a plain
 // C or Objective-C++ process fails with a garbled/corrupted-looking Metal
-// shader compile error every time it is made from H3Spike (a Swift binary),
+// shader compile error every time it is made from H3MacPiSpike (a Swift binary),
 // even in the most minimal possible reproduction (no model loaded, called
 // immediately after h3_gpu_create). Root cause not found after extensive
 // isolation (ruled out: GPU memory pressure up to ~62GB in both few-large and
@@ -15,12 +15,12 @@
 // waiting on that root cause.
 //
 // Build: see tools/ccv_eval/README.md (same CCV_DIR pattern as the Makefile).
-// Usage: same env vars as H3Spike (H3SPIKE_SIZE/FRAMES/STEPS/SEED/...),
+// Usage: same env vars as H3MacPiSpike (H3SPIKE_SIZE/FRAMES/STEPS/SEED/...),
 //   H3_ATTENTION_BACKEND=ccv_dense to select the experimental backend,
 //   H3SPIKE_DUMP=<path> to also write raw packed RGB24 frames for PSNR
 //   comparison against a baseline run, plus this repo's other H3_* env
 //   vars (H3_ATTENTION_CACHE, H3_DUMP_ATTENTION_QKV, etc.) all work as-is
-//   since this drives the exact same public h3.h API H3Spike does.
+//   since this drives the exact same public h3.h API H3MacPiSpike does.
 #include "h3.h"
 #include "h3_gpu.h"
 #include "h3_host.h"
@@ -82,7 +82,7 @@ int main(int argc, char **argv) {
     const char *output_path = argc > 2 ? argv[2] : "/tmp/h3cli_output.mp4";
     const char *prompt = argc > 3 ? argv[3] : "A cat playing with a ball of yarn.";
 
-    printf("== h3c-app plain-C generation CLI ==\n");
+    printf("== H3MacPi plain-C generation CLI ==\n");
     printf("Model dir: %s\n", model_dir);
 
     h3_ctx *ctx = h3_load_dir(model_dir);

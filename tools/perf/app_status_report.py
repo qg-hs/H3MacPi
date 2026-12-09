@@ -32,14 +32,14 @@ def shell(*command):
 
 def result_text(record):
     if record.get("skipped"):
-        return "スキップ"
+        return "skipped"
     if record.get("refused"):
-        return "断られた"
+        return "refused"
     if record["ok"] and record.get("declined"):
-        return "始める前に断った"
+        return "declined before starting"
     if record["ok"]:
-        return "中止できた" if record["name"] == "cancel" else "成功"
-    return "**失敗**"
+        return "cancelled" if record["name"] == "cancel" else "ok"
+    return "**failed**"
 
 
 def here(path):
@@ -50,7 +50,7 @@ def here(path):
 
 
 def distinct(values):
-    return "／".join(dict.fromkeys(v for v in values if v)) or "?"
+    return " / ".join(dict.fromkeys(v for v in values if v)) or "?"
 
 
 def peak(record):
@@ -59,7 +59,7 @@ def peak(record):
     stages = record.get("stage_peaks_gib") or {}
     name, value = max(stages.items(), key=lambda item: item[1]) if stages else ("-", 0.0)
     sampled = record.get("footprint_peak_gib") or 0.0
-    return (sampled, "（採取）") if sampled > value + 0.05 else (value, name)
+    return (sampled, "sampled") if sampled > value + 0.05 else (value, name)
 
 
 def seconds(record, *names):
@@ -68,14 +68,14 @@ def seconds(record, *names):
 
 def time_text(value):
     value = float(value or 0)
-    return "%d分%02d秒" % (value // 60, value % 60) if value >= 60 else "%.0f秒" % value
+    return "%d min %02d s" % (value // 60, value % 60) if value >= 60 else "%.0f s" % value
 
 
-STAGE_NAMES = {"text encoder": "テキストエンコーダ", "denoise enqueue": "デノイズ", "denoise": "デノイズ",
-               "video VAE load": "動画VAE", "pixel head": "画素ヘッド", "encode": "書き出し", "load transformer core": "DiTの読み込み",
-               "refine text": "テキストの精製", "precompute AdaLN": "AdaLNの準備", "audio VAE": "音声VAE",
-               "video encoder": "動画VAEエンコーダ", "vision encoder": "画像エンコーダ", "DiT": "DiT",
-               "video decoder": "動画デコーダ", "（採取）": "採取値"}
+STAGE_NAMES = {"text encoder": "text encoder", "denoise enqueue": "denoise", "denoise": "denoise",
+               "video VAE load": "video VAE", "pixel head": "pixel head", "encode": "encode", "load transformer core": "DiT load",
+               "refine text": "refine text", "precompute AdaLN": "precompute AdaLN", "audio VAE": "audio VAE",
+               "video encoder": "video VAE encoder", "vision encoder": "image encoder", "DiT": "DiT",
+               "video decoder": "video decoder", "sampled": "sampled"}
 
 
 def stage_text(name):
@@ -87,9 +87,9 @@ def output_text(record):
     if not videos:
         return "—"
     first = videos[0]
-    text = "%s×%s、%sコマ（%.1f秒）%s" % (first.get("width"), first.get("height"), first.get("frames"),
-                                      first.get("seconds") or 0, "、音声あり" if first.get("audio") else "、**音声なし**")
-    return text + ("、ほか%d本" % (len(videos) - 1) if len(videos) > 1 else "")
+    text = "%s×%s, %s frames (%.1f s)%s" % (first.get("width"), first.get("height"), first.get("frames"),
+                                       first.get("seconds") or 0, ", with audio" if first.get("audio") else ", **no audio**")
+    return text + (", plus %d more" % (len(videos) - 1) if len(videos) > 1 else "")
 
 
 lines = []
@@ -101,44 +101,45 @@ failed = [r for r in records if not r["ok"] and not r.get("skipped") and not r.g
 # Mac's, and the app is this checkout as it was when the run began (not as it
 # is now: a report is made again after later commits).
 runs = [r["run"] for r in records if r.get("run")]
-apps = distinct(run.get("app") for run in runs) if runs else "開発ビルド、コミット %s" % (
+apps = distinct(run.get("app") for run in runs) if runs else "Development build, commit %s" % (
     shell("git", "-C", repo, "log", "-1", "--format=%h", "--before=" + min(r["at"] for r in records)) or "?")
-macs = distinct("%s（%s）、メモリ %d GB、macOS %s" % (
+macs = distinct("%s (%s), %d GB memory, macOS %s" % (
     run["machine"]["chip"], run["machine"]["model"], run["machine"]["memory_gb"], run["machine"]["macos"])
-    for run in runs) if runs else "%s、メモリ %d GB、macOS %s" % (
+    for run in runs) if runs else "%s, %d GB memory, macOS %s" % (
     shell("sysctl", "-n", "machdep.cpu.brand_string"), int(shell("sysctl", "-n", "hw.memsize")) // 2 ** 30,
     shell("sw_vers", "-productVersion"))
 models = distinct(r.get("model") for r in records)
 # Records without the tool's name in them are from app_status.py, the Python
 # script that app_status.sh was written from (records of the same form).
 by_shell = any(run.get("tool") == "app_status.sh" for run in runs)
-lines += ["# H3cApp：アプリでの動画生成の状況", "",
-          "`tools/perf/app_status.sh`%sが、アプリをローカルAPIから動かして取った記録である。"
-          "表は測った値だけで、読み取りは「所見」にまとめた。" % (
-              "" if by_shell else "の前の版（Pythonで書いた`app_status.py`。記録の形式は同じ）"), "",
-          "| 項目 | 値 |", "|---|---|",
-          "| 実行日時 | %s 〜 %s |" % (min(r["at"] for r in records), max(r["at"] for r in records)),
-          "| アプリ | %s |" % apps,
+lines += ["# H3MacPi: video generation in the app", "",
+          "These are the records taken%s by driving the app over its local API. "
+          "The tables hold only the measurements; the reading of them is in “Notes”." % (
+              " with `tools/perf/app_status.sh`" if by_shell else
+              " with the earlier Python version, `app_status.py` (the records have the same form)"), "",
+          "| Item | Value |", "|---|---|",
+          "| Run | %s to %s |" % (min(r["at"] for r in records), max(r["at"] for r in records)),
+          "| App | %s |" % apps,
           "| Mac | %s |" % macs]
 if models != "?":
-    lines += ["| モデル | %s |" % models]
-lines += ["| 電源 | %s |" % "、".join(sorted({r.get("power", "?") for r in records})),
-          "| 結果 | %d件のうち、成功 %d件、失敗 %d件%s%s |" % (
+    lines += ["| Model | %s |" % models]
+lines += ["| Power | %s |" % " / ".join(sorted({r.get("power", "?") for r in records})),
+          "| Result | %d runs: %d ok, %d failed%s%s |" % (
               len(records), len(ok), len(failed),
-              "、メモリ計画が断った %d件" % len(refused) if refused else "",
-              "、スキップ %d件" % len(skipped) if skipped else ""), ""]
+              ", %d refused by the memory plan" % len(refused) if refused else "",
+              ", %d skipped" % len(skipped) if skipped else ""), ""]
 notes = os.path.join(work, "notes.md")
 if os.path.exists(notes):
     lines += [open(notes, encoding="utf-8").read().rstrip(), ""]
 
-lines += ["## 設定ごとの結果", "",
-          "特に書いていない項目は、512×512・5秒・20ステップ・reuse 2・品質優先（フォームとAPIの既定）である。"
-          "計算方式は、書いていなければそのMacの既定（int8キャッシュを使えるMacではint8キャッシュ）で、"
-          "実際に使われた方式は「実際に使われた設定」の表にある。プロンプトとseed（7）は全部同じ。", "",
-          "- **生成時間**：アプリが動画に記録した値（生成の開始から書き出しまで）。複数本のときは全体の所要時間。",
-          "- **ピーク**：生成中のアプリのメモリ使用量（phys_footprint）の最大と、その段階。",
-          "- **計画**：生成の前にエンジンが見積もったピーク。", "",
-          "| 設定 | 結果 | 生成時間 | うちテキスト | うちデノイズ | うちVAE・書き出し | ピーク | 計画 | 出力 |",
+lines += ["## Results by setting", "",
+          "Except where noted, the settings are 512×512, 5 s, 20 steps, reuse 2 and quality first (the form's and the API's defaults). "
+          "The compute mode, when not given, is the Mac's own (the int8 cache on a Mac that can use it), and "
+          "the mode actually used is in the “Settings actually used” table. The prompt and seed (7) are the same throughout.", "",
+          "- **Generation time**: the value the app recorded on the video (from the start of generation to the end of encoding). With more than one video, the time they all took.",
+          "- **Peak**: the largest memory use of the app while generating (phys_footprint), and the stage it was in.",
+          "- **Plan**: the peak the engine estimated before generating.", "",
+          "| Setting | Result | Generation time | of which text | of which denoise | of which VAE and encode | Peak | Plan | Output |",
           "|---|---|---|---|---|---|---|---|---|"]
 for r in records:
     videos = r.get("videos") or []
@@ -152,15 +153,15 @@ for r in records:
         time_text(seconds(r, "tokenizer", "text encoder", "refine", "video encoder", "vision", "Qwen")) if r.get("phases") else "—",
         time_text(seconds(r, "precompute", "load transformer", "denoise")) if r.get("phases") else "—",
         time_text(seconds(r, "audio VAE", "video VAE", "encode", "upscal")) if r.get("phases") else "—",
-        "%.2f GiB（%s）" % (value, stage_text(where)) if value else "—",
-        "%.1f GiB（%s）" % (plan["gib"], stage_text(plan["stage"])) if plan else "—",
+        "%.2f GiB (%s)" % (value, stage_text(where)) if value else "—",
+        "%.1f GiB (%s)" % (plan["gib"], stage_text(plan["stage"])) if plan else "—",
         output_text(r)))
 
 columns = ["text encoder", "denoise enqueue", "video VAE load", "encode"]
-lines += ["", "## 段階ごとのメモリ", "",
-          "エンジンが段階ごとに記録した最大（GiB）。複数本つくる設定では、各段階の最大。"
-          "「生成の前」「生成の後」は、生成していないときのアプリの使用量（生成の5秒後）。", "",
-          "| 設定 | テキストエンコーダ | デノイズ | 動画VAE | 書き出し | 生成の前 | 生成の後 | スワップ（前→後） |",
+lines += ["", "## Memory by stage", "",
+          "The largest figure the engine recorded for each stage (GiB). For settings that make more than one video, the largest for each stage. "
+          "“Before generation” and “After generation” are the app's use when not generating (5 s after generating).", "",
+          "| Setting | Text encoder | Denoise | Video VAE | Encode | Before generation | After generation | Swap (before→after) |",
           "|---|---|---|---|---|---|---|---|"]
 for r in records:
     stages = r.get("stage_peaks_gib") or {}
@@ -172,9 +173,9 @@ for r in records:
         "%.2f" % r["idle_after_gib"] if r.get("idle_after_gib") is not None else "—",
         "%.1f→%.1f" % (r.get("swap_before_gib") or 0, r.get("swap_after_gib") or 0)))
 
-lines += ["", "## 実際に使われた設定", "",
-          "アプリが動画に記録した値。", "",
-          "| 設定 | 計算方式 | 速度モード | reuse | ステップ | コマ数 | CCVの呼び出し | latentのSHA-256（先頭16桁） |",
+lines += ["", "## Settings actually used", "",
+          "The values the app recorded on the video.", "",
+          "| Setting | Compute mode | Speed mode | reuse | Steps | Frames | CCV calls | latent SHA-256 (first 16 digits) |",
           "|---|---|---|---|---|---|---|---|"]
 for r in records:
     for video in (r.get("videos") or [])[:1]:
@@ -184,19 +185,19 @@ for r in records:
             made.get("frames"), made.get("ccv_calls"), video.get("latent_sha256", "—")))
 
 if failed or skipped or refused or any(r.get("log_notes") or r.get("fallback") for r in records):
-    lines += ["", "## 失敗・スキップと、ログに出た注意", ""]
+    lines += ["", "## Failures, skips and warnings in the log", ""]
     for r in records:
         problems = [r.get("error"), r.get("error_message")] if not r["ok"] else []
         problems = [p for p in problems if p]
         if r.get("skipped"):
-            problems = ["スキップ：" + r["skipped"]]
+            problems = ["Skipped: " + r["skipped"]]
         if r.get("fallback"):
-            problems.append("int8キャッシュが無いので、%sで生成した" % r["fallback"])
+            problems.append("no int8 cache, so generated with %s" % r["fallback"])
         if not problems and not r.get("log_notes"):
             continue
-        lines.append("- **%s**（`%s`）%s" % (r["label"], r["name"], "：" + " / ".join(problems) if problems else ""))
+        lines.append("- **%s** (`%s`)%s" % (r["label"], r["name"], ": " + " / ".join(problems) if problems else ""))
         for note in r.get("log_notes") or []:
-            lines.append("  - ログ：`%s`" % note.replace("`", "'"))
+            lines.append("  - log: `%s`" % note.replace("`", "'"))
 
 if sheet:
     thumbs = os.path.join(work, "thumbs")
@@ -217,15 +218,15 @@ if sheet:
         rows = (len(shown) + columns_count - 1) // columns_count
         shell("ffmpeg", "-v", "error", "-y", "-i", os.path.join(thumbs, "%02d.png"), "-vf",
               "tile=%dx%d" % (columns_count, rows), "-frames:v", "1", "-q:v", "3", sheet)
-        lines += ["", "## 映像の確認", "",
-                  "各動画のまんなかのコマを、左上から右へ、次の順に並べた一覧（`%s`）。"
+        lines += ["", "## Checking the videos", "",
+                  "A sheet of the middle frame of each video, in this order from the top left to the right (`%s`)."
                   % sheet.replace(os.path.expanduser("~"), "~"), ""]
         lines += ["%d. %s" % (index + 1, label) for index, label in enumerate(shown)]
     else:
-        lines += ["", "## 映像の確認", "", "コマの一覧は作っていない（ffmpegが無いか、動画がこの作業フォルダに無い）。"]
+        lines += ["", "## Checking the videos", "", "No sheet of frames was made (there is no ffmpeg, or the videos are not in this work folder)."]
 
-lines += ["", "## 記録の場所", "",
-          "`%s`：`results.jsonl`（1行が1件の記録）、`app.log`（アプリとエンジンの出力）、"
-          "`home/`（切り離したホーム。プロジェクト、動画、latent）。" % work.replace(os.path.expanduser("~"), "~")]
+lines += ["", "## Where the records are", "",
+          "`%s`: `results.jsonl` (one record a line), `app.log` (the app's and the engine's output), "
+          "`home/` (the detached home: projects, videos, latents)." % work.replace(os.path.expanduser("~"), "~")]
 open(report, "w", encoding="utf-8").write("\n".join(lines) + "\n")
 print("wrote", report, "-", len(ok), "ok,", len(failed), "failed,", len(refused), "refused,", len(skipped), "skipped")

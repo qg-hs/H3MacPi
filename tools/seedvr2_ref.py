@@ -1,5 +1,5 @@
 """The official SeedVR2-3B (ByteDance-Seed/SeedVR) on the CPU in float32,
-with the very weights H3cApp runs: the MLX int8 export dequantised
+with the very weights H3MacPi runs: the MLX int8 export dequantised
 (w = scale * q + bias per group of 64), renamed through mflux's table and
 the VAE's conv kernels transposed (O, kt, kh, kw, I) -> (O, I, kt, kh, kw)."""
 import dataclasses

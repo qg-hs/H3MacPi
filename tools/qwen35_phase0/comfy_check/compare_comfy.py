@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Rows a ComfyUI loader gave (written by the h3capp_rows node) against
-H3cApp's for the same prompt and key, and against H3's own 32B.
+"""Rows a ComfyUI loader gave (written by the h3macpi_rows node) against
+H3MacPi's for the same prompt and key, and against H3's own 32B.
 
     compare_comfy.py <comfy rows.safetensors> <reference dir> <prompt id> <key>
 
@@ -49,11 +49,11 @@ def main():
     comfy, _ = load(comfy_path)
     ours, ids = load("%s/%s_%s.safetensors" % (folder, case, key))
     native, _ = load("%s/%s_32b.safetensors" % (folder, case))
-    print("%s, key %s: H3cApp's token IDs %d (<d> = 151669 at %s)" % (
+    print("%s, key %s: H3MacPi's token IDs %d (<d> = 151669 at %s)" % (
         case, key, len(ids), [i for i, v in enumerate(ids) if v == 151669]))
-    report("ComfyUI vs H3cApp", comfy, ours)
+    report("ComfyUI vs H3MacPi", comfy, ours)
     report("ComfyUI vs 32B", comfy, native)
-    report("H3cApp vs 32B", ours, native)
+    report("H3MacPi vs 32B", ours, native)
 
 
 if __name__ == "__main__":

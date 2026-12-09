@@ -1,5 +1,5 @@
 {
- "note": "Q0 of plans/QWEN35_ENCODER_PLAN.ja.md. Every case is generated with H3's own text encoder (32b) and with rows from Qwen3.5-9B. inputs/ is ~/H3cApp-models/qwen35/q0/inputs. e1-e3 and j1 are the prompts and seeds of the 4B+ClipProj test (docs/perf/DIFFUSERS_CLIPPROJ.ja.md); d2, f1, f2 and j2 come from tools/prompt_phase0. The t* cases (2026-11-28) were written after the fitting, with words in neither corpus.py nor corpus2.py: the clean test of a fitted matrix.",
+ "note": "Q0 of plans/QWEN35_ENCODER_PLAN.md. Every case is generated with H3's own text encoder (32b) and with rows from Qwen3.5-9B. inputs/ is ~/H3MacPi-models/qwen35/q0/inputs. e1-e3 and j1 are the prompts and seeds of the 4B+ClipProj test (docs/perf/DIFFUSERS_CLIPPROJ.md); d2, f1, f2 and j2 come from tools/prompt_phase0. The t* cases (2026-11-28) were written after the fitting, with words in neither corpus.py nor corpus2.py: the clean test of a fitted matrix.",
  "defaults": {
   "width": 672,
   "height": 384,
@@ -27,15 +27,15 @@
   },
   {
    "id": "j1",
-   "group": "japanese",
+   "group": "chinese",
    "seed": 31,
-   "prompt": "雨上がりの路地を、赤い傘をさした女性がゆっくり歩いていく。カメラは後ろから追いかける。"
+   "prompt": "雨后的巷子，撑红伞的女子慢慢走着。镜头从背后跟随。"
   },
   {
    "id": "j2",
-   "group": "japanese",
+   "group": "chinese",
    "seed": 20261121,
-   "prompt": "砂浜を走る柴犬を、低い位置から追いかける"
+   "prompt": "从低处跟拍在沙滩上奔跑的柴犬"
   },
   {
    "id": "d1",
@@ -48,14 +48,14 @@
    "group": "dialogue",
    "seed": 20261121,
    "frames": 141,
-   "prompt": "integrated_multimodal_description: [Shot 1] Live-action, cinematic, a medium shot frames an elderly Japanese grandmother in a warm, softly lit home kitchen, wearing a beige cardigan over a simple blouse with a faded floral apron, her gray hair tied back. She stands beside a small gas stove where an aluminum pot of miso soup gives off gentle steam, a wooden counter and a sunlit window behind her. Holding a wooden lacquer bowl in one hand, she dips a ladle into the pot and slowly pours the cloudy soup with tofu cubes and green onion into the bowl. The camera pushes in with small amplitude at slow speed toward her hands and face as steam curls up from the bowl. She lifts the bowl carefully, glances toward someone off-screen, and the elderly woman with a soft, warm, slightly husky voice and an unhurried pace (S1) says with a gentle smile: <d>[Japanese] 熱いから気をつけてね</d> She extends the steaming bowl forward with both hands.\n\noverall_soundscape: The low hiss of the gas flame and a faint simmer bubble beneath quiet kitchen ambience. The ladle clinks softly against the rim of the pot as soup splashes into the wooden bowl, followed by the light rustle of her apron as she turns.\n\nnon_diegetic_music: N/A"
+   "prompt": "integrated_multimodal_description: [Shot 1] Live-action, cinematic, a medium shot frames an elderly Chinese grandmother in a warm, softly lit home kitchen, wearing a beige cardigan over a simple blouse with a faded floral apron, her gray hair tied back. She stands beside a small gas stove where an aluminum pot of miso soup gives off gentle steam, a wooden counter and a sunlit window behind her. Holding a wooden lacquer bowl in one hand, she dips a ladle into the pot and slowly pours the cloudy soup with tofu cubes and green onion into the bowl. The camera pushes in with small amplitude at slow speed toward her hands and face as steam curls up from the bowl. She lifts the bowl carefully, glances toward someone off-screen, and the elderly woman with a soft, warm, slightly husky voice and an unhurried pace (S1) says with a gentle smile: <d>[Chinese] 小心烫</d> She extends the steaming bowl forward with both hands.\n\noverall_soundscape: The low hiss of the gas flame and a faint simmer bubble beneath quiet kitchen ambience. The ladle clinks softly against the rim of the pot as soup splashes into the wooden bowl, followed by the light rustle of her apron as she turns.\n\nnon_diegetic_music: N/A"
   },
   {
    "id": "d2k",
    "group": "dialogue",
    "seed": 20261121,
    "frames": 141,
-   "prompt": "integrated_multimodal_description: [Shot 1] Live-action, cinematic, a medium shot frames an elderly Japanese grandmother in a warm, softly lit home kitchen, wearing a beige cardigan over a simple blouse with a faded floral apron, her gray hair tied back. She stands beside a small gas stove where an aluminum pot of miso soup gives off gentle steam, a wooden counter and a sunlit window behind her. Holding a wooden lacquer bowl in one hand, she dips a ladle into the pot and slowly pours the cloudy soup with tofu cubes and green onion into the bowl. The camera pushes in with small amplitude at slow speed toward her hands and face as steam curls up from the bowl. She lifts the bowl carefully, glances toward someone off-screen, and the elderly woman with a soft, warm, slightly husky voice and an unhurried pace (S1) says with a gentle smile: <d>[Japanese] あついからきをつけてね</d> She extends the steaming bowl forward with both hands.\n\noverall_soundscape: The low hiss of the gas flame and a faint simmer bubble beneath quiet kitchen ambience. The ladle clinks softly against the rim of the pot as soup splashes into the wooden bowl, followed by the light rustle of her apron as she turns.\n\nnon_diegetic_music: N/A"
+   "prompt": "integrated_multimodal_description: [Shot 1] Live-action, cinematic, a medium shot frames an elderly Chinese grandmother in a warm, softly lit home kitchen, wearing a beige cardigan over a simple blouse with a faded floral apron, her gray hair tied back. She stands beside a small gas stove where an aluminum pot of miso soup gives off gentle steam, a wooden counter and a sunlit window behind her. Holding a wooden lacquer bowl in one hand, she dips a ladle into the pot and slowly pours the cloudy soup with tofu cubes and green onion into the bowl. The camera pushes in with small amplitude at slow speed toward her hands and face as steam curls up from the bowl. She lifts the bowl carefully, glances toward someone off-screen, and the elderly woman with a soft, warm, slightly husky voice and an unhurried pace (S1) says with a gentle smile: <d>[Chinese] 小心燙</d> She extends the steaming bowl forward with both hands.\n\noverall_soundscape: The low hiss of the gas flame and a faint simmer bubble beneath quiet kitchen ambience. The ladle clinks softly against the rim of the pot as soup splashes into the wooden bowl, followed by the light rustle of her apron as she turns.\n\nnon_diegetic_music: N/A"
   },
   {
    "id": "f1",
@@ -148,21 +148,21 @@
    "id": "tstation",
    "group": "fresh dialogue",
    "seed": 20261128,
-   "prompt": "integrated_multimodal_description: [Shot 1] Live-action, cinematic, a medium shot on a small rural train platform in late afternoon. A young woman in a navy duffel coat carries a large cardboard box toward the open train doors while her younger brother, a teenage boy in a gray school blazer, follows with a sports bag. She stops, turns back to him, and the young woman with a clear, slightly teasing voice (S1) says: <d>[Japanese] 荷物、重かったら半分持つよ</d> He laughs and takes one end of the box. The camera holds steady at shoulder height as the departure bell rings.\n\noverall_soundscape: A station departure bell rings over the low idle of a diesel train. Footsteps on concrete and the rustle of the cardboard box.\n\nnon_diegetic_music: N/A",
+   "prompt": "integrated_multimodal_description: [Shot 1] Live-action, cinematic, a medium shot on a small rural train platform in late afternoon. A young woman in a navy duffel coat carries a large cardboard box toward the open train doors while her younger brother, a teenage boy in a gray school blazer, follows with a sports bag. She stops, turns back to him, and the young woman with a clear, slightly teasing voice (S1) says: <d>[Chinese] 行李重的话，我帮你拿一半</d> He laughs and takes one end of the box. The camera holds steady at shoulder height as the departure bell rings.\n\noverall_soundscape: A station departure bell rings over the low idle of a diesel train. Footsteps on concrete and the rustle of the cardboard box.\n\nnon_diegetic_music: N/A",
    "frames": 141
   },
   {
    "id": "tstationk",
    "group": "fresh dialogue",
    "seed": 20261128,
-   "prompt": "integrated_multimodal_description: [Shot 1] Live-action, cinematic, a medium shot on a small rural train platform in late afternoon. A young woman in a navy duffel coat carries a large cardboard box toward the open train doors while her younger brother, a teenage boy in a gray school blazer, follows with a sports bag. She stops, turns back to him, and the young woman with a clear, slightly teasing voice (S1) says: <d>[Japanese] にもつ、おもかったらはんぶんもつよ</d> He laughs and takes one end of the box. The camera holds steady at shoulder height as the departure bell rings.\n\noverall_soundscape: A station departure bell rings over the low idle of a diesel train. Footsteps on concrete and the rustle of the cardboard box.\n\nnon_diegetic_music: N/A",
+   "prompt": "integrated_multimodal_description: [Shot 1] Live-action, cinematic, a medium shot on a small rural train platform in late afternoon. A young woman in a navy duffel coat carries a large cardboard box toward the open train doors while her younger brother, a teenage boy in a gray school blazer, follows with a sports bag. She stops, turns back to him, and the young woman with a clear, slightly teasing voice (S1) says: <d>[Chinese] 行李重的話，我幫你拿一半</d> He laughs and takes one end of the box. The camera holds steady at shoulder height as the departure bell rings.\n\noverall_soundscape: A station departure bell rings over the low idle of a diesel train. Footsteps on concrete and the rustle of the cardboard box.\n\nnon_diegetic_music: N/A",
    "frames": 141
   },
   {
    "id": "tja1",
-   "group": "fresh japanese",
+   "group": "fresh chinese",
    "seed": 28,
-   "prompt": "閉店後の花屋で、エプロン姿の青年がバケツの水を替えている。外は雨で、ガラス越しに街灯がにじむ。カメラは店の外から静かに寄っていく。"
+   "prompt": "打烊后的花店里，穿围裙的青年正在换水桶里的水。外面下着雨，路灯的光透过玻璃晕开。镜头从店外静静靠近。"
   },
   {
    "id": "tenl",
@@ -175,61 +175,61 @@
    "id": "tgenkan",
    "group": "fresh dialogue",
    "seed": 20261129,
-   "prompt": "integrated_multimodal_description: [Shot 1] Live-action, a medium close-up in the narrow entrance hall of an old wooden house. A middle-aged mother in a moss-green sweater kneels to straighten her son's shoes on the step, then looks up toward the door as he laces his sneakers. The mother with a gentle, low voice (S1) says: <d>[Japanese] 傘、玄関に置いておいたからね</d> The boy nods without looking up. Soft gray light comes through the frosted glass of the sliding door.\n\noverall_soundscape: Light rain taps on the roof tiles. The sliding door rattles slightly in its track.\n\nnon_diegetic_music: N/A",
+   "prompt": "integrated_multimodal_description: [Shot 1] Live-action, a medium close-up in the narrow entrance hall of an old wooden house. A middle-aged mother in a moss-green sweater kneels to straighten her son's shoes on the step, then looks up toward the door as he laces his sneakers. The mother with a gentle, low voice (S1) says: <d>[Chinese] 伞放在玄关了</d> The boy nods without looking up. Soft gray light comes through the frosted glass of the sliding door.\n\noverall_soundscape: Light rain taps on the roof tiles. The sliding door rattles slightly in its track.\n\nnon_diegetic_music: N/A",
    "frames": 141
   },
   {
    "id": "tgenkank",
    "group": "fresh dialogue",
    "seed": 20261129,
-   "prompt": "integrated_multimodal_description: [Shot 1] Live-action, a medium close-up in the narrow entrance hall of an old wooden house. A middle-aged mother in a moss-green sweater kneels to straighten her son's shoes on the step, then looks up toward the door as he laces his sneakers. The mother with a gentle, low voice (S1) says: <d>[Japanese] かさ、げんかんにおいておいたからね</d> The boy nods without looking up. Soft gray light comes through the frosted glass of the sliding door.\n\noverall_soundscape: Light rain taps on the roof tiles. The sliding door rattles slightly in its track.\n\nnon_diegetic_music: N/A",
+   "prompt": "integrated_multimodal_description: [Shot 1] Live-action, a medium close-up in the narrow entrance hall of an old wooden house. A middle-aged mother in a moss-green sweater kneels to straighten her son's shoes on the step, then looks up toward the door as he laces his sneakers. The mother with a gentle, low voice (S1) says: <d>[Chinese] 傘放在玄關了</d> The boy nods without looking up. Soft gray light comes through the frosted glass of the sliding door.\n\noverall_soundscape: Light rain taps on the roof tiles. The sliding door rattles slightly in its track.\n\nnon_diegetic_music: N/A",
    "frames": 141
   },
   {
    "id": "tryokan",
    "group": "fresh dialogue",
    "seed": 20261130,
-   "prompt": "integrated_multimodal_description: [Shot 1] Live-action, cinematic, a medium shot in a quiet tatami room of a traditional inn at night. An inn hostess in a plum-colored kimono kneels beside a low table and lifts the lid from a small clay pot of simmering stew, releasing a cloud of steam toward the paper lantern above. The hostess with a calm, polite voice (S1) says: <d>[Japanese] 冷めないうちに召し上がってください</d> She bows slightly and slides back from the table.\n\noverall_soundscape: The pot bubbles softly over a small burner. Crickets chirp outside the paper screens.\n\nnon_diegetic_music: N/A",
+   "prompt": "integrated_multimodal_description: [Shot 1] Live-action, cinematic, a medium shot in a quiet tatami room of a traditional inn at night. An inn hostess in a plum-colored kimono kneels beside a low table and lifts the lid from a small clay pot of simmering stew, releasing a cloud of steam toward the paper lantern above. The hostess with a calm, polite voice (S1) says: <d>[Chinese] 趁热吃吧</d> She bows slightly and slides back from the table.\n\noverall_soundscape: The pot bubbles softly over a small burner. Crickets chirp outside the paper screens.\n\nnon_diegetic_music: N/A",
    "frames": 141
   },
   {
    "id": "tryokank",
    "group": "fresh dialogue",
    "seed": 20261130,
-   "prompt": "integrated_multimodal_description: [Shot 1] Live-action, cinematic, a medium shot in a quiet tatami room of a traditional inn at night. An inn hostess in a plum-colored kimono kneels beside a low table and lifts the lid from a small clay pot of simmering stew, releasing a cloud of steam toward the paper lantern above. The hostess with a calm, polite voice (S1) says: <d>[Japanese] さめないうちにめしあがってください</d> She bows slightly and slides back from the table.\n\noverall_soundscape: The pot bubbles softly over a small burner. Crickets chirp outside the paper screens.\n\nnon_diegetic_music: N/A",
+   "prompt": "integrated_multimodal_description: [Shot 1] Live-action, cinematic, a medium shot in a quiet tatami room of a traditional inn at night. An inn hostess in a plum-colored kimono kneels beside a low table and lifts the lid from a small clay pot of simmering stew, releasing a cloud of steam toward the paper lantern above. The hostess with a calm, polite voice (S1) says: <d>[Chinese] 趁熱吃吧</d> She bows slightly and slides back from the table.\n\noverall_soundscape: The pot bubbles softly over a small burner. Crickets chirp outside the paper screens.\n\nnon_diegetic_music: N/A",
    "frames": 141
   },
   {
    "id": "tcourt",
    "group": "fresh dialogue",
    "seed": 20261131,
-   "prompt": "integrated_multimodal_description: [Shot 1] Live-action, handheld, a medium shot in an empty high school basketball court in the evening. A tall team captain in a sweat-soaked red jersey bounces the ball twice, then grips a younger teammate's shoulder. The captain with a hoarse, excited voice (S1) says: <d>[Japanese] 明後日の試合、絶対勝とうな</d> The teammate grins and raises a fist. The camera sways slightly as it moves in.\n\noverall_soundscape: The ball echoes off the hardwood floor. Sneakers squeak and a fan hums in the rafters.\n\nnon_diegetic_music: N/A",
+   "prompt": "integrated_multimodal_description: [Shot 1] Live-action, handheld, a medium shot in an empty high school basketball court in the evening. A tall team captain in a sweat-soaked red jersey bounces the ball twice, then grips a younger teammate's shoulder. The captain with a hoarse, excited voice (S1) says: <d>[Chinese] 后天的比赛，我们一定要赢</d> The teammate grins and raises a fist. The camera sways slightly as it moves in.\n\noverall_soundscape: The ball echoes off the hardwood floor. Sneakers squeak and a fan hums in the rafters.\n\nnon_diegetic_music: N/A",
    "frames": 141
   },
   {
    "id": "tcourtk",
    "group": "fresh dialogue",
    "seed": 20261131,
-   "prompt": "integrated_multimodal_description: [Shot 1] Live-action, handheld, a medium shot in an empty high school basketball court in the evening. A tall team captain in a sweat-soaked red jersey bounces the ball twice, then grips a younger teammate's shoulder. The captain with a hoarse, excited voice (S1) says: <d>[Japanese] あさってのしあい、ぜったいかとうな</d> The teammate grins and raises a fist. The camera sways slightly as it moves in.\n\noverall_soundscape: The ball echoes off the hardwood floor. Sneakers squeak and a fan hums in the rafters.\n\nnon_diegetic_music: N/A",
+   "prompt": "integrated_multimodal_description: [Shot 1] Live-action, handheld, a medium shot in an empty high school basketball court in the evening. A tall team captain in a sweat-soaked red jersey bounces the ball twice, then grips a younger teammate's shoulder. The captain with a hoarse, excited voice (S1) says: <d>[Chinese] 後天的比賽，我們一定要贏</d> The teammate grins and raises a fist. The camera sways slightly as it moves in.\n\noverall_soundscape: The ball echoes off the hardwood floor. Sneakers squeak and a fan hums in the rafters.\n\nnon_diegetic_music: N/A",
    "frames": 141
   },
   {
    "id": "tja2",
-   "group": "fresh japanese",
+   "group": "fresh chinese",
    "seed": 29,
-   "prompt": "放課後の音楽室で、眼鏡をかけた女子生徒がひとりでトランペットを練習している。窓から西日が差し込み、譜面台の影が長く伸びる。"
+   "prompt": "放学后的音乐教室里，戴眼镜的女学生独自练习小号。夕阳从窗户照进来，谱架的影子拉得很长。"
   },
   {
    "id": "tja3",
-   "group": "fresh japanese",
+   "group": "fresh chinese",
    "seed": 30,
-   "prompt": "港の朝市で、ねじり鉢巻きの漁師が大きな鯛を両手で持ち上げて客に見せる。周りの人たちが拍手する。手持ちカメラで近づく。"
+   "prompt": "港口的早市上，扎着头巾的渔夫双手举起一条大鲷鱼给顾客看。周围的人鼓掌。手持镜头靠近。"
   },
   {
    "id": "tja4",
-   "group": "fresh japanese",
+   "group": "fresh chinese",
    "seed": 32,
-   "prompt": "古い木造の駅舎のベンチで、おじいさんと孫の男の子が並んで蜜柑を食べている。遠くから汽笛が聞こえる。"
+   "prompt": "古老木造车站的长椅上，爷爷和孙子并排吃着橘子。远处传来汽笛声。"
   },
   {
    "id": "ten1",
@@ -247,7 +247,7 @@
    "id": "tstation2",
    "group": "fresh dialogue",
    "seed": 20261128,
-   "prompt": "integrated_multimodal_description: [Shot 1] Live-action, cinematic, a medium shot on a small rural train platform in late afternoon. A young woman in a navy duffel coat carries a large cardboard box toward the open train doors while her younger brother, a teenage boy in a gray school blazer, follows with a sports bag. She stops and shifts the heavy box in her arms. Her younger brother catches up beside her, and the teenage boy with a clear, slightly eager voice (S1) says: <d>[Japanese] 荷物、重かったら半分持つよ</d> She laughs and lets him take one end of the box. The camera holds steady at shoulder height as the departure bell rings.\n\noverall_soundscape: A station departure bell rings over the low idle of a diesel train. Footsteps on concrete and the rustle of the cardboard box.\n\nnon_diegetic_music: N/A",
+   "prompt": "integrated_multimodal_description: [Shot 1] Live-action, cinematic, a medium shot on a small rural train platform in late afternoon. A young woman in a navy duffel coat carries a large cardboard box toward the open train doors while her younger brother, a teenage boy in a gray school blazer, follows with a sports bag. She stops and shifts the heavy box in her arms. Her younger brother catches up beside her, and the teenage boy with a clear, slightly eager voice (S1) says: <d>[Chinese] 行李重的话，我帮你拿一半</d> She laughs and lets him take one end of the box. The camera holds steady at shoulder height as the departure bell rings.\n\noverall_soundscape: A station departure bell rings over the low idle of a diesel train. Footsteps on concrete and the rustle of the cardboard box.\n\nnon_diegetic_music: N/A",
    "frames": 141,
    "note": "the same as tstation with the speaker fixed: the brother, who carries nothing, offers to take half"
   },
@@ -255,7 +255,7 @@
    "id": "tstationk2",
    "group": "fresh dialogue",
    "seed": 20261128,
-   "prompt": "integrated_multimodal_description: [Shot 1] Live-action, cinematic, a medium shot on a small rural train platform in late afternoon. A young woman in a navy duffel coat carries a large cardboard box toward the open train doors while her younger brother, a teenage boy in a gray school blazer, follows with a sports bag. She stops and shifts the heavy box in her arms. Her younger brother catches up beside her, and the teenage boy with a clear, slightly eager voice (S1) says: <d>[Japanese] にもつ、おもかったらはんぶんもつよ</d> She laughs and lets him take one end of the box. The camera holds steady at shoulder height as the departure bell rings.\n\noverall_soundscape: A station departure bell rings over the low idle of a diesel train. Footsteps on concrete and the rustle of the cardboard box.\n\nnon_diegetic_music: N/A",
+   "prompt": "integrated_multimodal_description: [Shot 1] Live-action, cinematic, a medium shot on a small rural train platform in late afternoon. A young woman in a navy duffel coat carries a large cardboard box toward the open train doors while her younger brother, a teenage boy in a gray school blazer, follows with a sports bag. She stops and shifts the heavy box in her arms. Her younger brother catches up beside her, and the teenage boy with a clear, slightly eager voice (S1) says: <d>[Chinese] 行李重的話，我幫你拿一半</d> She laughs and lets him take one end of the box. The camera holds steady at shoulder height as the departure bell rings.\n\noverall_soundscape: A station departure bell rings over the low idle of a diesel train. Footsteps on concrete and the rustle of the cardboard box.\n\nnon_diegetic_music: N/A",
    "frames": 141,
    "note": "the same as tstationk with the speaker fixed: the brother, who carries nothing, offers to take half"
   },
@@ -271,15 +271,15 @@
  "few_step": {
   "note": "The same rows under few-step samplers: e3, d2 and r2 where the model takes references.",
   "pi_h3_4": {
-   "lora": "~/H3cApp-models/pi-h3/weights/pi_h3_4step_dwd_adapter_int8_convrot.safetensors",
+   "lora": "~/H3MacPi-models/pi-h3/weights/pi_h3_4step_dwd_adapter_int8_convrot.safetensors",
    "steps": 4
   },
   "hyperflow_6": {
-   "model": "~/Library/Application Support/H3cApp/Imported/HyperFlow H3 Flash INT8 ConvRot",
+   "model": "~/Library/Application Support/H3MacPi/Imported/HyperFlow H3 Flash INT8 ConvRot",
    "steps": 6
   },
   "pi_h3_2": {
-   "lora": "~/H3cApp-models/pi-h3/weights/pi_h3_2step_dwd_adapter_int8_convrot.safetensors",
+   "lora": "~/H3MacPi-models/pi-h3/weights/pi_h3_2step_dwd_adapter_int8_convrot.safetensors",
    "steps": 2
   }
  }

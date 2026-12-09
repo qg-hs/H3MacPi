@@ -3,11 +3,11 @@ import XCTest
 
 final class ClipPlanTests: XCTestCase {
     func plan() -> ClipProject {
-        var project = ClipProject(title: "森から廃墟へ", story: "豹頭の戦士が森で目覚め、廃墟へ向かう", targetSeconds: 13)
+        var project = ClipProject(title: "从森林到废墟", story: "豹头战士在森林中醒来，向废墟走去", targetSeconds: 13)
         project.commonPrompt = "A cinematic fantasy film. A leopard-headed warrior in bronze armor."
-        project.clips = [ClipSpec(title: "目覚め", seconds: 5, prompt: "He rises slowly in the forest."),
-                         ClipSpec(title: "歩く", seconds: 3, connection: .continuation, prompt: "He walks toward the ruins."),
-                         ClipSpec(title: "廃墟", seconds: 5, connection: .cut, firstFramePath: nil,
+        project.clips = [ClipSpec(title: "醒来", seconds: 5, prompt: "He rises slowly in the forest."),
+                         ClipSpec(title: "行走", seconds: 3, connection: .continuation, prompt: "He walks toward the ruins."),
+                         ClipSpec(title: "废墟", seconds: 5, connection: .cut, firstFramePath: nil,
                                   prompt: "He enters the ruins.")]
         return project
     }
@@ -43,17 +43,17 @@ final class ClipPlanTests: XCTestCase {
         var project = plan()
         let problems = ClipRequest.problems(project, .standard, environment())
         XCTAssertEqual(problems.count, 1)
-        XCTAssertTrue(problems[0].contains("未解決"))
+        XCTAssertTrue(problems[0].contains("unresolved"))
         let picture = FileManager.default.temporaryDirectory.appendingPathComponent("frame-\(UUID().uuidString).png")
         try Data([0]).write(to: picture)
         defer { try? FileManager.default.removeItem(at: picture) }
         project.clips[2].firstFramePath = picture.path
         XCTAssertEqual(ClipRequest.problems(project, .standard, environment()), [])
         project.targetEncoder = .qwen3vl4b
-        XCTAssertTrue(ClipRequest.problems(project, .standard, environment())[0].contains("軽量"))
+        XCTAssertTrue(ClipRequest.problems(project, .standard, environment())[0].contains("light"))
         project.targetEncoder = .standard
         project.clips[2].firstFramePath = "/nonexistent.png"
-        XCTAssertTrue(ClipRequest.problems(project, .standard, environment())[0].contains("見つかりません"))
+        XCTAssertTrue(ClipRequest.problems(project, .standard, environment())[0].contains("not found"))
         var noStandard = environment()
         noStandard.videoModel?.hasStandardEncoder = false
         project.clips[2].firstFramePath = picture.path
@@ -76,7 +76,7 @@ final class ClipPlanTests: XCTestCase {
         XCTAssertEqual(clips[2]["first_frame_path"] as? String, "/frames/ruins.png")
     }
 
-    func testStoryboardIsWhatH3cAppReads() throws {
+    func testStoryboardIsWhatH3MacPiReads() throws {
         var project = plan()
         project.clips[2].firstFramePath = "/frames/ruins.png"
         let file = try JSONSerialization.jsonObject(with: ClipRequest.storyboard(project)) as! [String: Any]
@@ -101,10 +101,10 @@ final class ClipPlanTests: XCTestCase {
     static let goodPlan = """
     {"style": "Live-action, cinematic fantasy.", "characters": "A leopard-headed warrior in bronze armor.",
      "setting": "A misty forest and old ruins.", "sound": "Forest ambience, no music.",
-     "clips": [{"title": "目覚め", "seconds": 5, "connection": "cut", "prompt": "He rises."},
-               {"title": "歩く", "seconds": 20, "connection": "continuation", "prompt": "He walks."},
-               {"title": "廃墟", "seconds": 4, "connection": "cut", "prompt": "He enters the ruins."}],
-     "summary_ja": "戦士が目覚めて廃墟へ向かいます。"}
+     "clips": [{"title": "醒来", "seconds": 5, "connection": "cut", "prompt": "He rises."},
+               {"title": "行走", "seconds": 20, "connection": "continuation", "prompt": "He walks."},
+               {"title": "废墟", "seconds": 4, "connection": "cut", "prompt": "He enters the ruins."}],
+     "summary_ja": "战士醒来，向废墟走去。"}
     """
 
     func testPlannerParse() throws {
@@ -112,7 +112,7 @@ final class ClipPlanTests: XCTestCase {
         XCTAssertEqual(plan.clips.map(\.connection), [.continuation, .continuation, .cut])  // the first never cuts
         XCTAssertEqual(plan.clips.map(\.seconds), [5, 15, 4])                                // clamped to 3-15
         XCTAssertEqual(plan.commonPrompt, "Live-action, cinematic fantasy. A leopard-headed warrior in bronze armor.")
-        XCTAssertEqual(ClipPlanner.check(plan, story: "森で「起きろ」", targetSeconds: 13),
+        XCTAssertEqual(ClipPlanner.check(plan, story: "在森林里「醒醒」", targetSeconds: 13),
                        ["length_off_target", "quoted_text_not_verbatim"])
         XCTAssertEqual(ClipPlanner.commonWarnings("Live-action. A warrior stands still in a misty forest.",
                                                   setting: "A misty forest and old ruins."),
@@ -126,8 +126,8 @@ final class ClipPlanTests: XCTestCase {
                        "Live-action. A black cat. A shopkeeper in an apron.")
         var copied = plan
         copied.bible.characters = "A samurai with a missing eye, in a dark kimono."
-        XCTAssertTrue(ClipPlanner.check(copied, story: "侍が竹林で刀を抜く", targetSeconds: 13).contains("trait_not_in_story"))
-        XCTAssertFalse(ClipPlanner.check(copied, story: "片目の侍が竹林で刀を抜く", targetSeconds: 13).contains("trait_not_in_story"))
+        XCTAssertTrue(ClipPlanner.check(copied, story: "武士在竹林里拔刀", targetSeconds: 13).contains("trait_not_in_story"))
+        XCTAssertFalse(ClipPlanner.check(copied, story: "独眼的武士在竹林里拔刀", targetSeconds: 13).contains("trait_not_in_story"))
         XCTAssertEqual(ClipPlanner.commonWarnings("Live-action, cool gray tones, steady handheld camera.",
                                                   setting: "The gray surface of the moon."), [])
         let listed = Self.goodPlan.replacingOccurrences(of: "\"characters\": \"A leopard-headed warrior in bronze armor.\"",

@@ -3,21 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script src="../assets/js/lang.js"></script>
-  <title>Using RefMods (saved references) — H3cApp</title>
-  <meta name="description" content="How to make and use RefMods in H3cApp. A reference image, video or audio file is encoded once and saved as a small file that any generation can take. stacking images, strength, bundles, Model Manager, the format shared with ComfyUI.">
-  <link rel="canonical" href="https://junzokamahara.github.io/H3cApp/en/refmod.html">
-  <link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/refmod.html">
-  <link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/refmod.html">
-  <link rel="alternate" hreflang="x-default" href="https://junzokamahara.github.io/H3cApp/refmod.html">
+  <title>Using RefMods (saved references) — H3MacPi</title>
+  <meta name="description" content="How to make and use RefMods in H3MacPi. A reference image, video or audio file is encoded once and saved as a small file that any generation can take. stacking images, strength, bundles, Model Manager, the format shared with ComfyUI.">
+  <link rel="canonical" href="https://qg-hs.github.io/H3MacPi/en/refmod.html">
+
+  <link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/">
+  <link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/refmod.html">
+  <link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en_US">
-  <meta property="og:locale:alternate" content="ja_JP">
-  <meta property="og:site_name" content="H3cApp">
-  <meta property="og:title" content="Using RefMods (saved references) — H3cApp">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:site_name" content="H3MacPi">
+  <meta property="og:title" content="Using RefMods (saved references) — H3MacPi">
   <meta property="og:description" content="Encode a reference image, video or audio file once, save it as a small file, and put it into any generation.">
-  <meta property="og:url" content="https://junzokamahara.github.io/H3cApp/en/refmod.html">
-  <meta property="og:image" content="https://junzokamahara.github.io/H3cApp/assets/images/og-image-en.jpg">
+  <meta property="og:url" content="https://qg-hs.github.io/H3MacPi/en/refmod.html">
+  <meta property="og:image" content="https://qg-hs.github.io/H3MacPi/assets/images/og-image-en.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
   <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
@@ -28,7 +29,7 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3cApp</a>
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3MacPi</a>
       <nav class="site-nav" aria-label="Site">
         <ul>
           <li><a href="./#examples">Examples</a></li>
@@ -38,8 +39,8 @@
           <li><a href="image.html">Images</a></li>
           <li><a href="gguf.html">GGUF</a></li>
           <li><a href="faq.html">Troubleshooting</a></li>
-          <li><a href="https://github.com/JunzoKamahara/H3cApp">GitHub</a></li>
-          <li class="lang-switch"><a href="../refmod.html?lang=ja" hreflang="ja" lang="ja">日本語</a></li>
+          <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+          <li class="lang-switch"><a href="../zh-Hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
         </ul>
       </nav>
     </div>
@@ -48,7 +49,7 @@
   <main id="main">
     <div class="page-head">
       <h1>Using RefMods (saved references)</h1>
-      <p class="lead">From H3cApp v0.7.7, a reference image, video or audio file can be encoded once and saved as a small file (.safetensors). This is called a RefMod. A saved RefMod can go into any generation as a reference and is never encoded again. The prompt needs no number such as <code>&lt;Picture 1&gt;</code> for it.</p>
+      <p class="lead">From H3MacPi v0.7.7, a reference image, video or audio file can be encoded once and saved as a small file (.safetensors). This is called a RefMod. A saved RefMod can go into any generation as a reference and is never encoded again. The prompt needs no number such as <code>&lt;Picture 1&gt;</code> for it.</p>
       <nav class="toc" aria-label="On this page">
         <p>On this page</p>
         <ol>
@@ -101,7 +102,7 @@
         <li><strong>Press “<span class="ui">Save as RefMod…</span>” on its row.</strong></li>
         <li><strong>Set the name and press “<span class="ui">Create</span>”.</strong> The fields are in the table below. Usually a name is all you need to set.</li>
       </ol>
-      <p>The RefMod is saved in the RefMod folder (<code>~/Library/Application Support/H3cApp/RefMods/</code>) and listed under “<span class="ui">RefMod</span>” in “<span class="ui">Model Manager</span>”. With “<span class="ui">Replace the original reference with the RefMod</span>” on (the default), the RefMod takes the original file's row in the references, in the same place. Off, the original row stays and the RefMod is added at the end; keeping both makes the same reference count twice. A video reference that also uses its sound keeps its row and gets the RefMod at the end, as a RefMod holds the picture only.</p>
+      <p>The RefMod is saved in the RefMod folder (<code>~/Library/Application Support/H3MacPi/RefMods/</code>) and listed under “<span class="ui">RefMod</span>” in “<span class="ui">Model Manager</span>”. With “<span class="ui">Replace the original reference with the RefMod</span>” on (the default), the RefMod takes the original file's row in the references, in the same place. Off, the original row stays and the RefMod is added at the end; keeping both makes the same reference count twice. A video reference that also uses its sound keeps its row and gets the RefMod at the end, as a RefMod holds the picture only.</p>
       <p>Making a RefMod is GPU work like a generation. Pressed during one, it starts when that generation finishes. “<span class="ui">Cancel</span>” in the sheet stops it.</p>
       <h3>The sheet</h3>
       <div class="table-wrap">
@@ -116,8 +117,8 @@
         </table>
       </div>
       <h3>About compressed RefMods</h3>
-      <p>Every RefMod H3cApp makes is Full. It saves the encoded contents as they are, which match an ordinary reference encoded at the same size.</p>
-      <p>ComfyUI-MiniMaxH3Mod also has “Compressed”, which averages the contents into a small grid. That has fewer reference tokens, but detail and motion are lost. A compressed RefMod made from a character design sheet kept only rough colours, and someone else was drawn. So H3cApp no longer offers to make compressed RefMods. Compressed RefMods made in ComfyUI or elsewhere still load and work.</p>
+      <p>Every RefMod H3MacPi makes is Full. It saves the encoded contents as they are, which match an ordinary reference encoded at the same size.</p>
+      <p>ComfyUI-MiniMaxH3Mod also has “Compressed”, which averages the contents into a small grid. That has fewer reference tokens, but detail and motion are lost. A compressed RefMod made from a character design sheet kept only rough colours, and someone else was drawn. So H3MacPi no longer offers to make compressed RefMods. Compressed RefMods made in ComfyUI or elsewhere still load and work.</p>
       <p>Examples made on an Apple M5 with 24 GB from a 768×512 image and 3 seconds of audio. The times are first runs, loading the VAE included.</p>
       <div class="table-wrap">
         <table>
@@ -174,11 +175,11 @@
 
     <section class="section section-narrow" id="others" aria-labelledby="others-title">
       <h2 id="others-title">RefMods made in ComfyUI and elsewhere</h2>
-      <p>The format is that of the RefMods of the ComfyUI node pack <a href="https://github.com/Luisacaotica/ComfyUI-MiniMaxH3Mod">ComfyUI-MiniMaxH3Mod</a>. Files made with its “Extract H3 RefMod”, and RefMods others publish, work as they are, without conversion. RefMods made in H3cApp load in ComfyUI too. Bring them in with “<span class="ui">Add…</span>” under “<span class="ui">RefMod</span>” in “<span class="ui">Model Manager</span>”, or put them in the RefMod folder.</p>
+      <p>The format is that of the RefMods of the ComfyUI node pack <a href="https://github.com/Luisacaotica/ComfyUI-MiniMaxH3Mod">ComfyUI-MiniMaxH3Mod</a>. Files made with its “Extract H3 RefMod”, and RefMods others publish, work as they are, without conversion. RefMods made in H3MacPi load in ComfyUI too. Bring them in with “<span class="ui">Add…</span>” under “<span class="ui">RefMod</span>” in “<span class="ui">Model Manager</span>”, or put them in the RefMod folder.</p>
       <ul>
         <li><strong>Formats read:</strong> single files (formats 2 to 4) and bundles (format 5), with image, video or audio contents.</li>
         <li><strong>Unusable files:</strong> a file that is damaged or has the wrong shape (an image with two frames, for example) shows the reason in the list and can't be used in a generation.</li>
-        <li><strong>Format made:</strong> H3cApp makes single files of format 4. It does not make bundles.</li>
+        <li><strong>Format made:</strong> H3MacPi makes single files of format 4. It does not make bundles.</li>
       </ul>
       <div class="note">
         <p>Published RefMods come with their own publisher's license and notes; check them before use. With a RefMod based on a real person, mind how their likeness and reputation are treated.</p>
@@ -203,33 +204,33 @@
         <li>As the text part is not shown a RefMod, an image's background, text and layout tend to come along with the character. To put the character in another scene, make the RefMod from pictures of the character alone, or use ordinary references.</li>
         <li>A RefMod stays as it was saved. After editing the original image, make it again.</li>
         <li>To tell several people apart by number, use ordinary references, which get numbers.</li>
-        <li>These ComfyUI-MiniMaxH3Mod features are not in H3cApp: stacking the same RefMod several times, curves that change the strength step by step, the experimental path that turns a RefMod back into an image for the text part, stacking videos, merging or masking several sources into one RefMod, and making bundles.</li>
+        <li>These ComfyUI-MiniMaxH3Mod features are not in H3MacPi: stacking the same RefMod several times, curves that change the strength step by step, the experimental path that turns a RefMod back into an image for the text part, stacking videos, merging or masking several sources into one RefMod, and making bundles.</li>
       </ul>
-      <p>The local API can list and make RefMods and generate with them as well. See <a href="https://github.com/JunzoKamahara/H3cApp/blob/main/docs/REFMOD.md#api">REFMOD.md</a> on GitHub for how.</p>
+      <p>The local API can list and make RefMods and generate with them as well. See <a href="https://github.com/qg-hs/H3MacPi/blob/main/docs/REFMOD.md#api">REFMOD.md</a> on GitHub for how.</p>
     </section>
 
     <section class="section section-narrow" id="license" aria-labelledby="license-title">
       <h2 id="license-title">License</h2>
       <ul>
         <li>The RefMod format and arithmetic follow ComfyUI-MiniMaxH3Mod (MIT License), but none of its code is included.</li>
-        <li>A RefMod made in H3cApp is encoded by the VAE of the MiniMax H3 model, which is under the <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE">MiniMax H3 Community License Agreement</a>. The main points are in <a href="faq.html#license">Licenses and terms</a>.</li>
+        <li>A RefMod made in H3MacPi is encoded by the VAE of the MiniMax H3 model, which is under the <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE">MiniMax H3 Community License Agreement</a>. The main points are in <a href="faq.html#license">Licenses and terms</a>.</li>
         <li>The rights to the images, videos and audio a RefMod was made from stay with their owners. Which conditions apply when you share or use a RefMod is your judgement, based on the model's license and the rights to the source material.</li>
       </ul>
-      <p class="small muted">For how it works and the API, see <a href="https://github.com/JunzoKamahara/H3cApp/blob/main/docs/REFMOD.md">REFMOD.md</a> on GitHub.</p>
+      <p class="small muted">For how it works and the API, see <a href="https://github.com/qg-hs/H3MacPi/blob/main/docs/REFMOD.md">REFMOD.md</a> on GitHub.</p>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="footer-inner">
       <ul class="footer-links">
-        <li><a href="https://github.com/JunzoKamahara/H3cApp">GitHub</a></li>
-        <li><a href="https://github.com/JunzoKamahara/H3cApp/issues">Report a problem (Issues)</a></li>
-        <li><a href="https://github.com/JunzoKamahara/H3cApp/blob/main/README.md">README</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/issues">Report a problem (Issues)</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/blob/main/README.en.md">README</a></li>
         <li><a href="faq.html#license">License</a></li>
-        <li><a href="../refmod.html?lang=ja" hreflang="ja" lang="ja">日本語</a></li>
+        <li><a href="../zh-Hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
       </ul>
-      <p>H3cApp by Junzo Kamahara, Faculty of Data Science, Osaka Seikei University</p>
-      <p class="small muted">H3cApp is a macOS app based on <a href="https://github.com/antirez/h3.c">h3.c</a> by Salvatore Sanfilippo (antirez) (MIT License). Videos are generated with <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a>, a video generation model by MiniMax, which comes under its own license, the MiniMax H3 Community License.</p>
+      <p>H3MacPi by qg-hs</p>
+      <p class="small muted">H3MacPi is a macOS app based on <a href="https://github.com/antirez/h3.c">h3.c</a> by Salvatore Sanfilippo (antirez) (MIT License). Videos are generated with <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a>, a video generation model by MiniMax, which comes under its own license, the MiniMax H3 Community License.</p>
     </div>
   </footer>
 </body>

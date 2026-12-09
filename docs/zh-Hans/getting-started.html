@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-Hans" data-alt-href="../getting-started.html">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>快速入门 — H3MacPi</title>
+  <meta name="description" content="安装 H3MacPi、获取 AI 模型，并制作和保存第一个视频，无需使用终端。">
+  <link rel="canonical" href="https://qg-hs.github.io/H3MacPi/zh-Hans/getting-started.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/">
+  <link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/">
+  <link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="H3MacPi">
+  <meta property="og:title" content="Getting started — H3MacPi">
+  <meta property="og:description" content="From installing the app and getting the model to making and saving your first video.">
+  <meta property="og:url" content="https://qg-hs.github.io/H3MacPi/zh-Hans/getting-started.html">
+  <meta property="og:image" content="https://qg-hs.github.io/H3MacPi/assets/images/og-image-en.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3MacPi</a>
+      <nav class="site-nav" aria-label="站点">
+        <ul>
+          <li><a href="./#examples">示例</a></li>
+          <li><a href="./#requirements">系统要求</a></li>
+          <li><a href="getting-started.html" aria-current="page">快速入门</a></li>
+          <li><a href="guide.html">指南</a></li>
+          <li><a href="image.html">图像</a></li>
+          <li><a href="gguf.html">GGUF</a></li>
+          <li><a href="faq.html">问题排查</a></li>
+          <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+          <li class="lang-switch"><a href="../en/" hreflang="en" lang="en">English</a> <a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <h1>快速入门</h1>
+      <p class="lead">一步步安装应用、获取 AI 模型并制作你的第一个视频。无需使用终端。</p>
+      <p class="small muted">下面的按钮名称按 macOS 设为英文时的显示为准；应用会跟随系统语言（英文、简体中文或香港繁体中文）。</p>
+      <nav class="toc" aria-label="本页内容">
+        <p>本页内容</p>
+        <ol>
+          <li><a href="#install">安装应用</a></li>
+          <li><a href="#models">获取 AI 模型</a></li>
+          <li><a href="#compute">确认计算模式</a></li>
+          <li><a href="#first-video">制作并保存你的第一个视频</a></li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="section section-narrow" id="install" aria-labelledby="install-title">
+      <h2 id="install-title">1. 安装应用</h2>
+      <ol class="steps">
+        <li>
+          <strong>检查你的 Mac。</strong>在苹果菜单中打开“About This Mac”，确认芯片为“Apple M…”且 macOS 为 15（Sequoia）或更高版本。Intel 芯片的 Mac 和 macOS 14 及更早版本无法运行。
+        </li>
+        <li>
+          <strong>下载 DMG。</strong>点击<a href="https://github.com/qg-hs/H3MacPi/releases/download/v1.0.0/H3MacPi-1.0.0.dmg">最新的 DMG</a>（<code>H3MacPi-1.0.0.dmg</code>，约 26.7 MB；版本号会随版本变化），即开始下载。它也在<a href="https://github.com/qg-hs/H3MacPi/releases/latest">最新发布页面</a>的 <strong>Assets</strong> 下。标有“Source code”的文件是给开发者用的，不用于安装。
+        </li>
+        <li>
+          <strong>打开 DMG。</strong>双击下载的 DMG 文件，会打开一个带 H3MacPi 图标的窗口。
+        </li>
+        <li>
+          <strong>把应用复制到“应用程序”。</strong>把 H3MacPi 图标拖到“Applications”上。如果那里已有旧版本，请替换它。
+        </li>
+        <li>
+          <strong>启动应用。</strong>在“应用程序”文件夹中双击 H3MacPi。H3MacPi 已通过 Apple 公证。如果启动时出现警告，请参见<a href="faq.html#gatekeeper">问题排查</a>。
+        </li>
+      </ol>
+      <div class="checkpoint">
+        <p><strong>应用安装完成。</strong>不过现在还不能生成视频：接下来要获取 AI 模型。</p>
+      </div>
+    </section>
+
+    <section class="section section-narrow" id="models" aria-labelledby="models-title">
+      <h2 id="models-title">2. 获取 AI 模型</h2>
+      <p>H3MacPi 使用 MiniMax 发布的视频生成模型 MiniMax H3。模型并不包含在应用中，因此需要在开始时下载一次。</p>
+      <div class="warn">
+        <p><strong>下载前请先确认模型的许可协议。</strong>MiniMax H3 遵循其自己一套颇为特殊的许可协议，即 MiniMax H3 Community License，与应用的 MIT 许可协议相互独立。它与常见的开源许可不同：例如，它只在特定地区适用。要点见<a href="faq.html#license">许可协议与条款</a>；确切条款见<a href="https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE">完整许可协议</a>。</p>
+      </div>
+      <div class="warn">
+        <p><strong>请在有时间和磁盘空间的时候再开始。</strong>用于从文字以及从首帧/尾帧图像生成的“FL2VA”单独就有约 144.1 GB。根据网络情况，可能需要数小时甚至更久。</p>
+      </div>
+      <div class="note">
+        <p><strong>想少占磁盘空间，也可以使用量化模型（GGUF）。</strong>从 v0.6.0 起，可以下载约 35–45 GB 的量化模型来代替官方模型。请参见<a href="gguf.html">使用 GGUF（量化）模型</a>。</p>
+        <p><strong>还能再省约 18 GB（实验性）。</strong>从 v0.13.0 起，在下载 GGUF 时打开“<span class="ui">Leave out the standard text encoder (Qwen3-VL-32B)</span>”，就可以选择一个<a href="settings.html#text-encoder">轻量文本编码器</a>来代替它，并与模型一起安装。此时参考视频和音频、续写、拼接生成以及指定音频都将无法使用。</p>
+      </div>
+      <p>如果 H3MacPi 启动时没有登记任何模型，会打开一个标题为“<span class="ui">Set Up the MiniMax-H3 Model</span>”的窗口。默认选中“<span class="ui">GGUF (quantized) and needed parts</span>”（推荐，约 45 GB）；按下“<span class="ui">Download and Import</span>”即可安装（<a href="gguf.html#wizard">使用 GGUF</a>）。不确定该选哪个？请参见<a href="choose-model.html">该选哪个模型</a>。下面的步骤针对“<span class="ui">Official model (BF16)</span>”。</p>
+
+      <h3>下载方法</h3>
+      <ol class="steps">
+        <li>
+          <strong>选择保存位置。</strong>“<span class="ui">Location</span>”默认是内置磁盘上的 <code>~/Library/Application Support/H3MacPi</code>，“<span class="ui">Folder name</span>”默认是 <code>MiniMax-H3</code>。要使用其他磁盘，请用“<span class="ui">Browse…</span>”选择位置（会在其中创建同名文件夹）。生成时会读取模型，因此磁盘速度会影响生成时间；外置磁盘不一定和内置 SSD 一样快。
+        </li>
+        <li>
+          <strong>决定需要哪些模型。</strong>一开始建议把“<span class="ui">Also include Ref2VA (reference images and videos; roughly doubles the size)</span>”保持<strong>关闭</strong>。之后可以再添加参考图像/视频/音频功能。
+        </li>
+        <li>
+          <strong>确认总量。</strong>标签页打开时，它会自行检查 Hugging Face 的文件列表（“<span class="ui">Checking the file list…</span>”），并显示总大小和文件数量。如果目标位置没有足够的可用空间，下载按钮将无法按下。
+        </li>
+        <li>
+          <strong>点击“<span class="ui">Start Download (…)</span>”。</strong>会显示进度、文件数量和速度。如果点了“<span class="ui">Cancel</span>”或连接中断，下次会从断点继续。如果失败，请点击“<span class="ui">Resume Download</span>”。
+        </li>
+        <li>
+          <strong>出现“<span class="ui">Download complete.</span>”后，点击“<span class="ui">Done</span>”。</strong>模型即被登记并开始加载。
+        </li>
+      </ol>
+
+      <h3>如果已经有模型</h3>
+      <p>如果你已经有包含 FL2VA（以及可选的 Ref2VA）的 MiniMax-H3 文件夹，请在下载窗口中用“<span class="ui">Add Folder…</span>”选择它，无需下载即可登记。</p>
+
+      <h3>之后再下载，或添加 Ref2VA</h3>
+      <p>“<span class="ui">Later</span>”会关闭下载窗口。之后再下载时，请使用“<span class="ui">Model Manager</span>”（窗口右上角的层叠方块图标）中的“<span class="ui">Download and Add…</span>”。</p>
+      <p>之后要为参考图像、视频和音频添加 Ref2VA（从 v0.6.1 起），请在“<span class="ui">Model Manager</span>”中选择该模型的“…”→“<span class="ui">Add Ref2VA…</span>”（仅对没有 Ref2VA 的模型显示）。对于官方模型，只会从官方模型下载与 FL2VA 不同的 DiT 权重和设置（约 66 GB）；其余部分（文本编码器、VAE 等）则从该模型的 FL2VA 克隆，在同一磁盘上不额外占用空间。对于 GGUF 模型，请从 Hugging Face 下载 Ref2VA DiT GGUF，或选择已有的文件（<a href="gguf.html#after">GGUF 页面</a>）。中断的下载会从断点继续。之后，要在 M5 上使用“Fast (int8 cache)”计算模式，请在高级设置的 Performance 标签页中用“<span class="ui">Build Cache…</span>”为参考图像构建 int8 缓存。</p>
+
+      <h3>准备好了吗？</h3>
+      <p>查看窗口右上角的状态图标。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">图标</th><th scope="col">标签</th><th scope="col">含义</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">沙漏</th><td>Preparing the model</td><td>正在加载。请稍候。</td></tr>
+            <tr><th scope="row">对勾</th><td>Ready</td><td>可以开始生成。</td></tr>
+            <tr><th scope="row">警告三角形</th><td>Model not found</td><td>没有登记模型，或模型文件夹已被移动。请参见<a href="faq.html#model-not-found">问题排查</a>。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>点击图标可查看正在使用的模型以及任何加载错误。</p>
+    </section>
+
+    <section class="section section-narrow" id="compute" aria-labelledby="compute-title">
+      <h2 id="compute-title">3. 确认计算模式</h2>
+      <p>计算模式决定模型如何加载和计算。打开面板右上角的“<span class="ui">Advanced Settings</span>”（或按 <kbd>⌘</kbd><kbd>,</kbd>），查看“<span class="ui">Compute mode</span>”。一开始，用应用自动选择的模式即可。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">你的 Mac</th><th scope="col">模式</th><th scope="col">需要做什么</th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row">M5 级 GPU</th>
+              <td>Fast (int8 cache)<br><span class="small muted">默认选中</span></td>
+              <td>先用一次“<span class="ui">Build Cache…</span>”构建缓存（约 19.3 GB，保存在内置磁盘的 <code>~/Library/Application Support/H3MacPi/cache</code>）。在此之前生成会显示“The int8 cache wasn't found”。</td>
+            </tr>
+            <tr>
+              <th scope="row">其他 Apple Silicon</th>
+              <td>Low memory (SSD streaming)<br><span class="small muted">默认选中</span></td>
+              <td>无需缓存，直接可用。占用内存较少，但耗时更长。</td>
+            </tr>
+            <tr>
+              <th scope="row">内存很大的 Mac</th>
+              <td>Resident (for plenty of memory, no cache)</td>
+              <td>把整个模型加载到内存中。在 M5 级 Mac 上物理内存低于 32 GB，或在其他 Mac 上低于 64 GB 时，应用会显示警告。这不是给内存较小的 Mac 用的模式。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small">要在“Fast (int8 cache)”下使用参考图像/视频/音频功能（Ref2VA），还需要另外构建 Ref2VA 缓存（约再占 19.3 GB）。它与速度设置以及“Attention (experimental)”的区别，见<a href="guide.html#speed">三种速度设置</a>。</p>
+      <div class="checkpoint">
+        <p><strong>当状态图标显示“Ready”，且计算模式已设置好（在 M5 级 Mac 上已构建缓存），就可以进行第一次生成了。</strong></p>
+      </div>
+    </section>
+
+    <section class="section section-narrow" id="first-video" aria-labelledby="first-title">
+      <h2 id="first-title">4. 制作并保存你的第一个视频</h2>
+      <p>先做一段 5 秒的小视频，确认一切正常。</p>
+      <figure class="shot">
+        <img src="../assets/images/app-composer-en.jpg" width="1600" height="1054" loading="lazy" alt="英文界面的 H3MacPi 窗口。底部面板中：左上角是 Video 菜单和 From text / From images 切换开关，它们下方是 Match a Voice or Song (Lip Sync)…，右上角是 Presets 和 Advanced Settings，中间是提示词输入框，其下方是标有 Landscape、Medium、5 s 和 ×1 的按钮，右下角是向上箭头的生成按钮。">
+        <figcaption>底部面板（真实的 v0.13.0 画面；这里设为 Landscape、Medium）。左上角的 Video 菜单可切换到生成静帧图像。提示词输入框下方是形状、尺寸、时长和视频数量；生成按钮（↑）在右下角。</figcaption>
+      </figure>
+      <ol class="steps">
+        <li>确认状态图标显示“Ready”。</li>
+        <li>在面板左上角的切换开关中选择“<span class="ui">From text</span>”（默认选中）。</li>
+        <li>
+          复制下面的示例提示词，粘贴到提示词输入框中。
+          <div class="copy-block">
+            <label for="prompt-example" class="small"><strong>示例提示词</strong>（一只小橘猫在柔和午后的光线下，在木地板上玩毛线球；固定机位，轻微运动；只有安静的室内环境声，没有人声和音乐）</label>
+            <textarea id="prompt-example" readonly rows="5">A small orange cat plays with a ball of yarn on a wooden floor in soft afternoon light. Static camera, gentle movement. Soft room ambience, no speech, no music.</textarea>
+            <div class="copy-row">
+              <button type="button" class="copy-button" data-copy-target="prompt-example" data-copy-status="copy-status-1" hidden>复制</button>
+              <span class="copy-status" id="copy-status-1" role="status" aria-live="polite">你也可以选中文字后按 <kbd>⌘</kbd><kbd>C</kbd>。</span>
+            </div>
+          </div>
+          <p class="small muted">这只是一个示例输入；不一定会得到相同的画面或声音。</p>
+        </li>
+        <li>在提示词输入框下方，把“<span class="ui">Shape</span>”设为“<span class="ui">Square</span>”，“<span class="ui">Size</span>”设为“<span class="ui">Small (256×256)</span>”，“<span class="ui">Length</span>”设为“<span class="ui">5 s</span>”，视频数量设为“<span class="ui">×1</span>”。尺寸默认是“Medium (512×512)”，请改为 Small。</li>
+        <li>面板右上角的“<span class="ui">Advanced Settings</span>”保持不动。</li>
+        <li>点击右下角的向上箭头（↑）按钮，或在提示词输入框中按 <kbd>Enter</kbd> 开始（<kbd>Shift</kbd>+<kbd>Enter</kbd> 换行）。</li>
+        <li>生成过程中，预览区会显示进度、已用时间和“About … left (done around …)”。一开始会显示“Estimating the time left…”。在作者配备 24 GB 内存的 M5 上，这一设置耗时 1 分 44 秒。</li>
+        <li>完成后，视频会出现在预览区。用播放按钮（▶）播放，并检查声音。</li>
+        <li>
+          <strong>保存它</strong>，有两种方式：
+          <ul>
+            <li>“<span class="ui">Export Video…</span>”（<kbd>⌘</kbd><kbd>S</kbd>）：把 MP4 保存到你想要的位置；默认从“下载”文件夹开始。在存储面板中可以选择是否在右下角加上“AI-generated with MiniMax H3”（默认开启），以及是否把提示词和生成设置记录到视频的元数据中（默认开启）。视频以 HEVC 保存；对于无法播放它的播放器（例如较旧的 Windows），请打开“<span class="ui">Export as H.264 (most compatible)</span>”（从 v0.7.0 起）。</li>
+            <li>项目菜单（左上角的文件夹图标）中的“<span class="ui">Save as Project…</span>”：为它命名，当前的提示词和设置以及到目前为止生成的每个视频都会一起保存在 <code>~/Movies/H3MacPi/&lt;name&gt;</code>。</li>
+          </ul>
+        </li>
+      </ol>
+      <div class="note">
+        <p>新窗口会打开一个“Untitled Project”，在你命名之前，生成的视频都保存在那里（从 v0.7.10 起）。没有任何视频的未命名项目在关闭后会消失；含有视频的会保留，并可从“Recent Projects”打开。</p>
+      </div>
+      <div class="checkpoint">
+        <p><strong>做得不错。</strong>接下来可以试试 Medium 尺寸，或用图像生成视频。请继续阅读<a href="guide.html">指南</a>。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/issues">报告问题（Issues）</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/blob/main/README.md">README</a></li>
+        <li><a href="faq.html#license">许可协议</a></li>
+        <li><a href="../en/" hreflang="en" lang="en">English</a></li><li><a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
+      </ul>
+      <p>H3MacPi by qg-hs</p>
+      <p class="small muted">H3MacPi 是一款基于 Salvatore Sanfilippo（antirez）的 <a href="https://github.com/antirez/h3.c">h3.c</a>（MIT 许可协议）开发的 macOS 应用。视频使用 <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a> 生成，这是 MiniMax 的视频生成模型，遵循其自己的许可协议 MiniMax H3 Community License。</p>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js" defer></script>
+</body>
+</html>

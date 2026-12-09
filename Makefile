@@ -1,7 +1,7 @@
 CC := clang
 AR := ar
 # The oldest macOS the library supports, matching the app
-# (native/H3Spike/Package.swift, Info.plist): MPSGraph's scaled dot-product
+# (native/H3MacPi/Package.swift, Info.plist): MPSGraph's scaled dot-product
 # attention (DiT and text encoder) is macOS 15 API, used unguarded like
 # BF16 (macOS 14). Without this, clang targets the build machine's macOS:
 # @available checks fold to true and the objects claim a newer minimum.
@@ -39,7 +39,7 @@ SHADER_PARTS := src/gpu/h3_shaders_core.metal src/gpu/h3_shaders_tensorops.metal
 
 # Everything the build writes goes under $(BUILD): objects and dependency
 # files in obj/ (flat: no two sources share a name), programs in bin/, the
-# library at $(BUILD)/libh3.a (native/H3Spike/Package.swift links it there).
+# library at $(BUILD)/libh3.a (native/H3MacPi/Package.swift links it there).
 BUILD ?= build
 OBJ := $(BUILD)/obj
 BIN := $(BUILD)/bin
@@ -67,7 +67,7 @@ LIB_OBJ := $(CORE_OBJ) $(UPSCALE_OBJ)
 # (it self-registers via a constructor) - archived, it would just be
 # silently dropped by any consumer linking libh3.a as `-lh3`. Instead it is
 # linked as a loose object file wherever the backend should be available
-# (h3_generate_cli below; native/H3Spike/Package.swift does the same for
+# (h3_generate_cli below; native/H3MacPi/Package.swift does the same for
 # Swift, reading this same CCV_DIR variable at `swift build` time), which
 # always gets included, and libh3.a still picks it up as an order-only
 # prerequisite so `make libh3.a CCV_DIR=...` leaves it built and ready for
@@ -143,7 +143,7 @@ $(BIN)/h3_gguf_tool: $(OBJ)/gguf_tool.o $(CORE_OBJ)
 	$(CC) -o $@ $^ $(LDLIBS)
 
 # Plain-C generation driver (see tools/ccv_eval/h3_generate_cli.c) - a
-# Swift-free equivalent of native/H3Spike, built to validate
+# Swift-free equivalent of native/H3MacPi, built to validate
 # H3_ATTENTION_BACKEND=ccv_dense end-to-end without hitting a still-
 # unexplained Swift-runtime/ccv interaction documented there and in
 # plans/SPEEDUP_ROADMAP.md item 5.
@@ -226,7 +226,7 @@ $(BIN)/h3_lora_extract_tests: $(OBJ)/test_lora_extract.o $(LIB_OBJ)
 $(BIN)/h3_seedvr2_cli: $(OBJ)/seedvr2_cli.o $(LIB_OBJ)
 	$(CC) -o $@ $^ $(LDLIBS)
 
-# Text generation with a stock Qwen3-VL (plans/PROMPT_PLAN.ja.md L1): its own
+# Text generation with a stock Qwen3-VL (plans/PROMPT_PLAN.md L1): its own
 # objects (src/llm), not part of libh3.a, so the app does not link them.
 LLM_OBJ := $(OBJ)/h3_llm.o $(OBJ)/h3_llm_gpu.o $(OBJ)/h3_llm_text.o
 $(BIN)/h3_llm: $(OBJ)/h3_llm_cli.o $(LLM_OBJ) $(CORE_OBJ)
@@ -309,7 +309,7 @@ $(BIN)/h3_real_dit_schedule_test: $(OBJ)/test_real_dit_schedule.o $(LIB_OBJ)
 $(BIN)/h3_real_dit_test: $(OBJ)/test_real_dit.o $(LIB_OBJ)
 	$(CC) -o $@ $^ $(LDLIBS)
 
-# Phase-0 probe of plans/IMAGE_PLAN.ja.md: how far the loaders get with a
+# Phase-0 probe of plans/IMAGE_PLAN.md: how far the loaders get with a
 # MiniMax H3 Image DiT (needs that checkpoint, or a sparse stand-in of it;
 # not in `make test`).
 $(BIN)/h3_image_dit_probe: $(OBJ)/image_dit_probe.o $(LIB_OBJ)

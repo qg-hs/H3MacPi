@@ -52,7 +52,7 @@ public struct LLMReply: Sendable {
 }
 
 /// Where text comes from (3.1, LLMProviders). The writer only returns text;
-/// it never calls H3cApp (4.1).
+/// it never calls H3MacPi (4.1).
 public protocol LLMProvider: Sendable {
     /// For the candidate's record: provider kind, model, revision.
     var record: (provider: String, model: String, revision: String?) { get }
@@ -79,7 +79,7 @@ public enum Enhancer {
                                    writer: nil, fields: nil, text: text,
                                    failedChecks: text.isEmpty ? ["empty"] : [],
                                    error: provider == nil && item.level != .original
-                                       ? "書き手（LLM）が選ばれていません" : nil)
+                                       ? "No writer (LLM) is selected" : nil)
         }
         let provider = provider!
         let template = Templates.template(for: item)
@@ -121,7 +121,7 @@ public enum Enhancer {
             return PromptCandidate(level: item.level, templateID: template.id,
                                    templateHash: template.hash, writer: record, fields: nil,
                                    text: nil, failedChecks: [reason], rawReply: raw,
-                                   error: "返事を読めませんでした（\(reason)）。元の文はそのままです。",
+                                   error: "The reply could not be read (\(reason)). The original text is unchanged.",
                                    seconds: seconds)
         }
         let fields: CandidateFields

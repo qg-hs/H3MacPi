@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="zh-Hans" data-alt-href="../settings.html">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>高级设置与通用设置详解 — H3MacPi</title>
+  <meta name="description" content="H3MacPi 高级设置与通用设置详解：尺寸、步数、计算模式、速度与注意力（包括 Sol-Attn）、降噪器复用、层数、种子、LoRA、预设、进度预览、保存质量以及 API。">
+  <link rel="canonical" href="https://qg-hs.github.io/H3MacPi/zh-Hans/settings.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/">
+  <link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/">
+  <link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="H3MacPi">
+  <meta property="og:title" content="高级设置与通用设置详解 — H3MacPi">
+  <meta property="og:description" content="高级设置与通用设置中各项的作用、默认值及可选值。">
+  <meta property="og:url" content="https://qg-hs.github.io/H3MacPi/zh-Hans/settings.html">
+  <meta property="og:image" content="https://qg-hs.github.io/H3MacPi/assets/images/og-image-en.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3MacPi</a>
+      <nav class="site-nav" aria-label="站点">
+        <ul>
+          <li><a href="./#examples">示例</a></li>
+          <li><a href="./#requirements">系统要求</a></li>
+          <li><a href="getting-started.html">入门指南</a></li>
+          <li><a href="guide.html">使用指南</a></li>
+          <li><a href="image.html">图像</a></li>
+          <li><a href="gguf.html">GGUF</a></li>
+          <li><a href="faq.html">疑难解答</a></li>
+          <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+          <li class="lang-switch"><a href="../en/" hreflang="en" lang="en">English</a> <a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <h1>高级设置与通用设置详解</h1>
+      <p class="lead">设置分为两处：“<a href="#overview">高级设置</a>”用于每个窗口的生成，“<a href="#general">通用设置</a>”用于整个应用。本页按各个界面显示的顺序，说明每一项的作用。<strong>刚开始使用默认值即可。</strong>当你想调整等待时间或生成结果时，再回到这里查看。本页基于 H3MacPi v0.13.1。</p>
+      <nav class="toc" aria-label="本页内容">
+        <p>本页内容</p>
+        <ol>
+          <li><a href="#overview">高级设置：概览与打开方式</a></li>
+          <li><a href="#size">尺寸</a></li>
+          <li><a href="#steps">步数</a></li>
+          <li><a href="#chain">拼接生成时的片段长度</a></li>
+          <li><a href="#seed">随机性（种子）</a></li>
+          <li><a href="#text-encoder">文本编码器（实验性）</a></li>
+          <li><a href="#compute">计算模式</a></li>
+          <li><a href="#speed">速度与注意力（实验性）</a></li>
+          <li><a href="#reuse">降噪器复用（reuse）</a></li>
+          <li><a href="#layers">层数（DiT 块）</a></li>
+          <li><a href="#lora">附加模型（LoRA）</a></li>
+          <li><a href="#presets">恢复默认设置与预设</a></li>
+          <li><a href="#general">通用设置：概览与打开方式</a></li>
+          <li><a href="#adaln">加速条件计算</a></li>
+          <li><a href="#preview">进度预览</a></li>
+          <li><a href="#saved-quality">保存质量</a></li>
+          <li><a href="#api">API</a></li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="section section-narrow" id="overview" aria-labelledby="overview-title">
+      <h2 id="overview-title">高级设置：概览与打开方式</h2>
+      <p>点击提示词面板右上角的“<span class="ui">高级设置</span>”按钮，或按 ⌘, 打开。这些设置属于每个窗口，并用于该窗口的生成。更改会从下一次生成开始生效；如果在生成视频期间更改，不会影响正在进行的这次生成。</p>
+      <p>这些项目分布在三个标签页中。底部的“<span class="ui">恢复默认设置</span>”和“<span class="ui">关闭</span>”在每个标签页上都相同。</p>
+      <ul>
+        <li><strong>基础</strong>：<a href="#size">尺寸</a>（仅显示）、<a href="#steps">步数</a>、<a href="#chain">拼接生成时的片段长度</a>、<a href="#seed">随机性</a>，以及<a href="#text-encoder">文本编码器（实验性）</a>。</li>
+        <li><strong>性能</strong>：<a href="#compute">计算模式</a>、<a href="#speed">速度</a>、<a href="#attention">注意力（实验性）</a>、<a href="#reuse">降噪器复用</a>和<a href="#layers">层数（DiT 块）</a>。当模型为 HyperFlow H3 Flash 时，速度、复用和层数会被一条说明其不适用的提示取代。</li>
+        <li><strong>附加模型</strong>：<a href="#lora">附加模型（LoRA）</a>的列表。</li>
+      </ul>
+      <p>某个标签页中有设置不同于默认值时，其名称旁会显示一个小绿点。上次打开的标签页会被记住，并在下次打开时显示。只要有任意一项与默认值不同，提示词面板中的按钮也会显示为“<span class="ui">高级设置 · 已修改</span>”。</p>
+      <figure class="shot">
+        <img src="../assets/images/app-advanced-en.jpg" width="1080" height="1440" loading="lazy" alt="高级设置对话框的“基础”标签页。顶部是“基础”“性能”和“附加模型”标签页；下方依次为尺寸（当前：正方形 512×512 以及在此 Mac 上的预计时间）、步数 20、拼接生成时的片段长度 约 7 秒（标准）、随机性 每次随机，以及文本编码器 标准（Qwen3-VL-32B），底部有“恢复默认设置”和“关闭”按钮。">
+        <figcaption>恢复默认设置后立即显示的“高级设置”基础标签页（在 M5 Mac 上的 v0.13.0 实际界面）。</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="../assets/images/app-advanced-speed-en.jpg" width="1080" height="1440" loading="lazy" alt="高级设置对话框的“性能”标签页。自上而下依次为：计算模式 快速（int8 缓存）；速度，含标准（最佳质量）、快速和最快；注意力（实验性），含标准、快速（int8）和 Sol-Attn（稀疏）；降噪器复用 2（更快）；层数（DiT 块）50（全部层，标准）；以及省略顺序，含 HyperFlow 的顺序（标准）和 H3-Tiny 的顺序；底部有“恢复默认设置”和“关闭”按钮。">
+        <figcaption>同一状态下的“性能”标签页（在 M5 Mac 上的 v0.13.1 实际界面）。注意力（实验性）为“标准”。</figcaption>
+      </figure>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">项目</th><th scope="col">标签页</th><th scope="col">默认值</th><th scope="col">可选值</th><th scope="col">主要影响</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="#size">尺寸</a></th><td>基础</td><td>预设（正方形，中）</td><td>通过提示词面板中的“尺寸”选择（此处仅显示）</td><td>越大越慢</td></tr>
+            <tr><th scope="row"><a href="#steps">步数</a></th><td>基础</td><td class="num">20</td><td class="num">2–40</td><td>越多越慢；越少画质越低</td></tr>
+            <tr><th scope="row"><a href="#chain">拼接生成时的片段长度</a></th><td>基础</td><td>约 7 秒</td><td>约 7 秒 / 约 5 秒</td><td>越长接缝越少</td></tr>
+            <tr><th scope="row"><a href="#seed">随机性</a></th><td>基础</td><td>每次随机</td><td>每次随机 / 固定</td><td>结果能否复现</td></tr>
+            <tr><th scope="row"><a href="#text-encoder">文本编码器（实验性）</a></th><td>基础</td><td>标准（Qwen3-VL-32B）</td><td>标准和五种轻量选项</td><td>所需文件和内存，以及生成结果</td></tr>
+            <tr><th scope="row"><a href="#compute">计算模式</a></th><td>性能</td><td>在 M5 级 Mac 上为快速（int8 缓存），否则为低内存（SSD 流式读取）</td><td>3 种模式</td><td>速度，以及所需内存和磁盘空间</td></tr>
+            <tr><th scope="row"><a href="#speed">速度</a></th><td>性能</td><td>标准（最佳质量）</td><td>标准（最佳质量）/ 快速 / 最快</td><td>更快，但结果会变化</td></tr>
+            <tr><th scope="row"><a href="#attention">注意力（实验性）</a></th><td>性能</td><td>标准</td><td>标准 / 快速（int8）/ Sol-Attn（稀疏）（仅在支持时显示）</td><td>更快，但即使种子相同，结果也会变化</td></tr>
+            <tr><th scope="row"><a href="#reuse">降噪器复用</a></th><td>性能</td><td class="num">2</td><td class="num">1–3</td><td>数值越高越快；质量可能下降</td></tr>
+            <tr><th scope="row"><a href="#layers">层数</a></th><td>性能</td><td class="num">50（全部）</td><td class="num">35–50</td><td>越少越快，但可能破坏音频；可选择省略顺序</td></tr>
+            <tr><th scope="row"><a href="#lora">附加模型（LoRA）</a></th><td>附加模型</td><td>无</td><td>最多 8 个</td><td>改变外观或所需步数</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section section-narrow" id="size" aria-labelledby="size-title">
+      <h2 id="size-title">尺寸</h2>
+      <p>尺寸通过提示词下方的“<span class="ui">形状</span>”和“<span class="ui">尺寸</span>”选择（参见<a href="guide.html#size">尺寸与 2 倍放大</a>）。高级设置的“基础”标签页只显示当前尺寸，例如“<span class="ui">当前：自定义 864×480</span>”，无法在此更改。</p>
+      <h3>非预设尺寸（自定义…）</h3>
+      <p>在“<span class="ui">尺寸</span>”菜单中选择“<span class="ui">自定义…</span>”，打开“<span class="ui">视频尺寸</span>”表单。</p>
+      <ul>
+        <li><strong>宽度和高度</strong>：输入最终视频的宽度和高度（像素）。“<span class="ui">交换</span>”可对调两者。</li>
+        <li><strong>以一半尺寸生成并放大 2 倍</strong>：以一半尺寸生成，然后放大一倍。放大在生成后进行，因此几乎不增加时间。</li>
+        <li><strong>取整</strong>：宽度和高度会取整为 32 的倍数，范围为 256–1344 像素；启用 2 倍放大时，取整为 64 的倍数，范围为 512–2688 像素。如果实际使用的尺寸与输入值不同，表单会予以说明。</li>
+        <li><strong>上限</strong>：生成尺寸（放大时为最终尺寸的一半）最多为 600,000 像素。随着数值变化，表单会显示“<span class="ui">最终 … · 以 … 生成（… 像素 / 上限 600,000）</span>”，超过上限时显示为红色。</li>
+        <li><strong>预计</strong>：在上限范围内，表单还会显示在此 Mac 上大致需要多长时间。</li>
+      </ul>
+      <p>“<span class="ui">使用此尺寸</span>”会应用该尺寸；超过上限时无法点击。“<span class="ui">取消</span>”保持原有尺寸不变。在菜单中选择小、中或大即可返回预设。</p>
+      <h3>在此 Mac 上的预计时间</h3>
+      <p>在“基础”标签页的尺寸下方，“<span class="ui">在此 Mac 上的预计：约 … 分钟</span>”会显示当前设置大致需要多长时间。它根据此 Mac 过去的生成记录计算，因此生成得越多越准确。如果预计超过一小时，会出现红色提示。</p>
+    </section>
+
+    <section class="section section-narrow" id="steps" aria-labelledby="steps-title">
+      <h2 id="steps-title">步数</h2>
+      <p>从噪声开始对视频进行细化的次数。默认值为 20；可选择 2–40。</p>
+      <ul>
+        <li>大部分生成时间都花在这些步骤上，因此步数越多，耗时相应越长。</li>
+        <li>步数越少越快，但会降低细节和运动的质量。</li>
+        <li>启用 Turbo LoRA 后，会自动切换到该 LoRA 的步数（4 或 8）（参见<a href="guide.html#lora">使用附加模型</a>）。</li>
+        <li>启用 pi-H3 附加模型后，会切换到它适用的步数（2 或 4），其他步数无法生成。启用期间，不使用“速度”和“降噪器复用”（参见 <a href="pi-h3.html">pi-H3</a>）。</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="chain" aria-labelledby="chain-title">
+      <h2 id="chain-title">拼接生成时的片段长度</h2>
+      <p>超过 15 秒的长度（以及“15 秒拼接”）由多个短视频拼接而成，每个视频接续前一个，并以约 0.9 秒的重叠部分连接。此项选择每个视频的长度：约 7 秒（默认）或约 5 秒。</p>
+      <ul>
+        <li>片段越长，接缝越少。</li>
+        <li>最后一个片段会更短，以适配剩余长度。</li>
+        <li>不影响单次生成的长度（1 到 15 秒）。</li>
+      </ul>
+      <p>使用方法请参见指南中的<a href="guide.html#chain">制作更长的视频（拼接生成）</a>。</p>
+    </section>
+
+    <section class="section section-narrow" id="seed" aria-labelledby="seed-title">
+      <h2 id="seed-title">随机性（种子）</h2>
+      <p>选择生成起始随机数（种子）的方式。</p>
+      <ul>
+        <li><strong>每次随机</strong>：默认。每次生成使用不同的种子，因此同一提示词每次都会得到不同的视频。</li>
+        <li><strong>固定</strong>：使用你输入的种子。切换到此选项时，输入框会填入上一次生成实际使用的种子。0 到 18446744073709551615 之间的任意整数均可。</li>
+      </ul>
+      <p>在提示词、尺寸、长度和设置相同的情况下，相同种子会得到相同的视频，便于比较单项设置的效果。更改<a href="#speed">速度</a>、<a href="#attention">注意力</a>设置、层数或<a href="#compute">计算模式</a>时，即使种子相同，视频也可能改变。</p>
+      <p>当项目在“固定”模式下连续生成多个视频时，只有第一个视频使用该种子；其余视频使用随机种子。</p>
+      <p>可以在预览上方的“<span class="ui">所用设置…</span>”中查看已完成视频的种子，“<span class="ui">使用相同种子</span>”会将其填回此输入框。</p>
+    </section>
+
+    <section class="section section-narrow" id="text-encoder" aria-labelledby="text-encoder-title">
+      <h2 id="text-encoder-title">文本编码器（实验性）</h2>
+      <p>将提示词（以及图片）转换为视频模型所读取内容的部分。默认的“<span class="ui">标准（Qwen3-VL-32B）</span>”是 MiniMax H3 随附的版本，位于模型文件夹中（约 18 GB）。从 v0.13.0 起，可以改用轻量文本编码器，即以一个小模型替代：无需保留 32B，读取提示词占用的内存也更少。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">选项</th><th scope="col">下载大小</th><th scope="col">擅长之处与注意事项</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Qwen3-VL-4B + key</th><td class="num">约 9.2 GB</td><td>与 H3 相同的分词器：中文和英文台词都能忠实朗读。</td></tr>
+            <tr><th scope="row">Qwen3-VL-4B + key（4 层）</th><td class="num">约 9.2 GB</td><td>读取 4B 四层的 key。从指标上看比单层 key 更接近 32B；在尝试过的对话场景中，它保持了 32B 的构图。</td></tr>
+            <tr><th scope="row">Qwen3-VL-2B + key</th><td class="num">约 4.6 GB</td><td>最小的选项。与 32B 的差距比 4B 稍大。</td></tr>
+            <tr><th scope="row">Qwen3.5-9B + projection + LoRA</th><td class="num">约 19.9 GB</td><td>擅长中文行文，有时比 32B 更贴近提示词。台词能正确朗读，无需额外转写。</td></tr>
+            <tr><th scope="row">Qwen3.5-9B（4-bit）+ projection + LoRA</th><td class="num">约 6.5 GB</td><td>9B 的 MLX 4-bit 转换版：下载更小，与 32B 的差距比 9B 稍大（画面保持，构图会变化）。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><strong>适用</strong>：文生视频、首尾帧、参考图片和 RefMod。MiniMax H3 Image 也可通过图像模型菜单中的“文本编码器”使用这些选项，包括使用参考图片的编辑（P-H3-Image 仅使用标准版）。</li>
+        <li><strong>不适用</strong>：参考视频和音频、续写、拼接生成以及给定音频。需要这些功能的生成不会开始，并会说明原因。</li>
+        <li><strong>读取图片</strong>：Qwen3-VL 的 key 是在文本上拟合的，因此其读图能力与 32B 的差距比 9B 更大。在尝试过的场景中，人物和物体保持住了，但构图有时会变化。</li>
+        <li><strong>相同种子</strong>会得到与标准版不同的视频。</li>
+      </ul>
+      <p><strong>设置方法</strong>：在高级设置的<span class="ui">基础</span>标签页中，在“<span class="ui">文本编码器</span>”下选择它，然后按下<span class="ui">设置…</span>。应用会从 Hugging Face 下载其所固定版本的各个文件，并校验每个文件的 SHA-256（中断的下载会从断点继续）。每个文件在其模型卡中均声明为 Apache-2.0；使用这些文件制作的视频仍遵循 MiniMax H3 的许可证。已设置的轻量文本编码器可通过<span class="ui">管理…</span>，然后<span class="ui">删除模型…</span>来删除。</p>
+      <p>也可以在没有 Qwen3-VL-32B 的情况下导入模型；此时其视频将使用轻量文本编码器制作。视频使用哪个文本编码器制作，会在其<span class="ui">所用设置…</span>中显示。</p>
+    </section>
+
+    <section class="section section-narrow" id="compute" aria-labelledby="compute-title">
+      <h2 id="compute-title">计算模式</h2>
+      <p>模型的加载和计算方式。主要改变速度以及所需的内存和磁盘空间。各模式的计算精度略有不同，因此不保证相同种子在每个模式下都得到完全相同的结果。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">模式</th><th scope="col">工作方式</th><th scope="col">适用场景</th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row">快速（int8 缓存）</th>
+              <td>在读取预先构建的 int8 缓存的同时进行计算。最快的模式。</td>
+              <td>具有张量单元的 GPU（M5 及之后）。每个模型需要约 19.3 GB 磁盘空间用于缓存（FL2VA 和 Ref2VA 各需一份）。</td>
+            </tr>
+            <tr>
+              <th scope="row">常驻（内存充足，无缓存）</th>
+              <td>每次启动时将整个模型加载到内存中。不创建缓存。</td>
+              <td>内存充足的 Mac。在 M5 及之后机型上以 int8 运行约占用 18 GiB，在其他 Mac 上以 BF16 运行约占用 37 GiB。</td>
+            </tr>
+            <tr>
+              <th scope="row">低内存（SSD 流式读取）</th>
+              <td>从原始模型计算，只从 SSD 读取所需的部分。</td>
+              <td>任何 Apple 芯片 Mac。占用内存少，但速度较慢。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><strong>构建缓存</strong>：如果选择快速（int8 缓存）但尚无缓存，会显示“<span class="ui">尚无 int8 缓存。</span>”。点击“<span class="ui">构建缓存…</span>”可在应用内创建。</li>
+        <li><strong>红色提示</strong>：在内存较少的 Mac 上使用常驻模式（M5 及之后低于 32 GB，其他机型低于 64 GB），或在较大尺寸且 10 秒以上时使用 SSD 流式读取，应用会警告交换可能使其变得非常慢。</li>
+      </ul>
+      <p class="small muted">快速（int8 缓存）只能在 M5 级 GPU 上选择。</p>
+    </section>
+
+    <section class="section section-narrow" id="speed" aria-labelledby="speed-title">
+      <h2 id="speed-title">速度与注意力（实验性）</h2>
+      <p>“速度”会跳过部分工作以加快速度。由于跳过的内容会变化，<strong>即使种子相同，构图和细节也会变化</strong>。</p>
+      <ul>
+        <li><strong>标准（最佳质量）</strong>：完整计算所有内容。</li>
+        <li><strong>快速</strong>：在步骤之间复用 Transformer 的结果。应用说明称，在 5 秒、20 步时，DiT 部分约快 2.7 倍。图像质量保持，但构图与标准不同。</li>
+        <li><strong>最快</strong>：在“快速”的基础上，将部分 token 合并计算。DiT 部分约快 2.9 倍。精细细节可能略微变柔。</li>
+      </ul>
+      <p>选择快速或最快时，下方的<a href="#reuse">降噪器复用</a>会以 1 运行。</p>
+      <h3 id="attention">注意力（实验性）</h3>
+      <p>位于“<span class="ui">速度</span>”下方，用于选择注意力的计算方式。仅在 M5 级 Mac（具有神经加速器的 GPU）以及支持它的构建版本上显示。默认为“<span class="ui">标准</span>”，三者只能选其一，因此“快速（int8）”和“Sol-Attn（稀疏）”不能同时使用。</p>
+      <ul>
+        <li><strong>标准</strong>：完整计算注意力。</li>
+        <li><strong>快速（int8）</strong>：等同于原来的“快速模式（实验性）”。在 M5 的神经加速器上以 int8 计算注意力。视频越长，收益越大：应用说明称，在 15 秒、20 步时约快 1.4 倍，内存约多 1.3 GB。短视频收益很小，在某些情况下甚至可能更慢。即使种子相同，视频也会变化。与速度设置和复用的组合尚未充分测试。</li>
+        <li><strong>Sol-Attn（稀疏）</strong>：在 M5 的神经加速器上以 int8 计算注意力，并跳过（近似）影响较小的部分。前 2 层以及文本和音频部分绝不会被跳过。选择后会显示“<span class="ui">稀疏度</span>”，包含“<span class="ui">更快（0.5）</span>”和“<span class="ui">最快（1.0）</span>”。</li>
+      </ul>
+      <p class="small">例如，在配备 24 GB 内存的 M5 上生成 512×512、15 秒的视频，标准模式耗时 30:08，最快加快速（int8）耗时 9:25（参见<a href="./#performance">首页的耗时说明</a>）。</p>
+      <h3>使用 Sol-Attn（稀疏）时检查了什么</h3>
+      <p>Sol-Attn 是实验性的。以下数字是在配备 24 GB 内存的 M5 MacBook Pro 上各运行一次测得的。</p>
+      <ul>
+        <li><strong>20 步、5 秒</strong>（计算模式为快速（int8 缓存），复用 2）：降噪在 512×512 下耗时减少 16–20%，在 960×544 下减少 24–37%。相同条件下，快速（int8）分别减少 4% 和 13%。画面越大，收益越大。</li>
+        <li><strong>内存</strong>：在 960×544 下，峰值内存从 4.71 GiB 增至 6.89 GiB。</li>
+        <li><strong>pi-H3 在 864×480、5 秒、2 步下</strong>：整个生成从约 137 秒降至约 101 秒（更快）和约 95 秒（最快），内存约多 1 GB（参见 <a href="pi-h3.html">pi-H3</a>）。</li>
+        <li><strong>结果</strong>：相同种子会得到与标准不同的画面和声音，差异程度与快速（int8）大致相当。画面没有破碎，也未看到块状接缝。</li>
+        <li><strong>未检查</strong>：10 秒及以上的片段、从图片生成、低内存（SSD 流式读取），以及在“<span class="ui">速度</span>”下与快速或最快组合使用。</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="reuse" aria-labelledby="reuse-title">
+      <h2 id="reuse-title">降噪器复用（reuse）</h2>
+      <p>每 N 次只运行一次模型，其余次数用先前的结果补齐，以加快速度。默认值为 2；可选择 1–3。</p>
+      <ul>
+        <li><strong>1（标准）</strong>：每次都运行模型。</li>
+        <li><strong>2（更快）</strong>：默认。</li>
+        <li><strong>3（最快）</strong>：更快，但质量可能下降。</li>
+      </ul>
+      <p>当速度为快速或最快时，此项无法更改，并以 1 运行。你的数值会保留，并在回到标准（最佳质量）时再次使用。步数为 7 或更少时，设为 2 或以上会导致实际运行模型的次数很少，因此会出现红色提示。</p>
+    </section>
+
+    <section class="section section-narrow" id="layers" aria-labelledby="layers-title">
+      <h2 id="layers-title">层数（DiT 块）</h2>
+      <p>使用模型 50 层（DiT 块）中的多少层。默认值为 50（全部层）；可选择 35–50。低于 50 时，会跳过影响最小的层以加快速度。此设置独立于速度设置。</p>
+      <p>从 v0.13.1 起，其下方的“<span class="ui">省略顺序</span>”可选择优先省略哪些块。</p>
+      <ul>
+        <li><strong>HyperFlow 的顺序（标准）</strong>：此前使用的顺序。优先省略 HyperFlow H3 Flash（一个蒸馏版 H3）删除或缩减最多的块。</li>
+        <li><strong>H3-Tiny 的顺序</strong>：使用 H3-Tiny 对每个块影响力的测量结果（H3-Tiny 是剪枝到 17B 的 H3）。优先省略影响最小的块，并保留音频最依赖的块。</li>
+      </ul>
+      <p>在尝试过的场景中（猫、环境音、说话、小提琴、参考图片；pi-H3 和常规 H3），HyperFlow 的顺序在 42–43 层时破坏了背景音，而 H3-Tiny 的顺序到 43 层仍保持了音频和参考图片。DiT 部分耗时约减少 15%。在 42 层、使用两张参考图片时，第二张图片有时会原样出现。</p>
+      <div class="warn">
+        <p><strong>层数越少越可能破坏音频。</strong>使用 HyperFlow 的顺序时，已确认在 45 层音频会变成严重的噪声；使用 H3-Tiny 的顺序时，音频在 40 层时损坏。视频也会变化。在熟悉之前，请保持 50。</p>
+      </div>
+    </section>
+
+    <section class="section section-narrow" id="lora" aria-labelledby="lora-title">
+      <h2 id="lora-title">附加模型（LoRA）</h2>
+      <p>在此开启或关闭“<span class="ui">模型管理器</span>”中注册的 LoRA，并设置其强度。“<span class="ui">管理…</span>”会打开模型管理器。制作视频不需要任何 LoRA。详情请参见指南中的<a href="guide.html#lora">使用附加模型（LoRA）</a>。</p>
+      <p>“附加模型”标签页始终存在。当所选模型无法使用附加模型时（例如 HyperFlow H3 Flash），会以红色显示“<span class="ui">所选模型（HyperFlow H3 Flash）无法使用附加模型（LoRA）。</span>”，并且列表会变灰。已开启的附加模型会保持开启，并在切换到常规 MiniMax-H3 模型后再次使用。</p>
+    </section>
+
+    <section class="section section-narrow" id="presets" aria-labelledby="presets-title">
+      <h2 id="presets-title">恢复默认设置与预设</h2>
+      <ul>
+        <li><strong>恢复默认设置</strong>：对话框左下角的按钮。将所有项目恢复为默认值，并关闭所有 LoRA。尺寸会恢复为正方形、中。</li>
+        <li><strong>预设</strong>：在提示词面板右上角的“<span class="ui">预设</span>”中选择“<span class="ui">将当前设置存储为预设…</span>”，可将形状、尺寸、长度和高级设置（包括 LoRA）以名称保存。提示词不会包含在内。“<span class="ui">设为默认</span>”会选择默认预设。没有打开项目的新窗口会以空提示词、无输入文件和默认预设的设置开始。“<span class="ui">高级设置 · 已修改</span>”表示设置与默认预设不同，高级设置中的“<span class="ui">恢复默认设置</span>”会恢复为该预设（长度和拼接生成保持不变）。选择“<span class="ui">无（应用默认值）</span>”时，以应用自身的默认值为基准。打开项目会恢复该项目的提示词和设置。</li>
+        <li><strong>项目</strong>：打开项目时，其设置也会保存在项目中（参见<a href="guide.html#projects">项目与批量生成</a>）。</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="general" aria-labelledby="general-title">
+      <h2 id="general-title">通用设置：概览与打开方式</h2>
+      <p>通过应用菜单（H3MacPi）中的“<span class="ui">通用设置…</span>”（⌥⌘,）打开。也可从工具栏中状态图标（“<span class="ui">就绪</span>”等）点击后显示的面板中的“<span class="ui">通用设置…</span>”打开。</p>
+      <p>这些设置适用于整个应用，并应用于每个窗口。共有四个标签页：“<span class="ui">生成</span>”、“<span class="ui">保存质量</span>”、“<span class="ui">API</span>”和“<span class="ui">教程</span>”。在生成期间所做的更改会从下一个视频开始生效。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">标签页</th><th scope="col">项目</th><th scope="col">默认值</th><th scope="col">主要影响</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">生成</th><td><a href="#adaln">通过近似计算加速条件计算</a></td><td>开启</td><td>每个视频约快 10 秒</td></tr>
+            <tr><th scope="row">生成</th><td><a href="#preview">制作图片时显示进度预览</a></td><td>开启</td><td>显示图像逐步成形（生成时间大致不变）</td></tr>
+            <tr><th scope="row">生成</th><td><a href="#preview">制作视频时显示进度预览</a></td><td>关闭</td><td>显示帧逐步成形（生成时间大致不变）</td></tr>
+            <tr><th scope="row">保存质量</th><td><a href="#saved-quality">保存视频的质量</a></td><td>高</td><td>画质和文件大小</td></tr>
+            <tr><th scope="row">API</th><td><a href="#api">使用 API</a></td><td>关闭</td><td>脚本能否通过 HTTP 驱动应用</td></tr>
+            <tr><th scope="row">API</th><td><a href="#api">允许同一网络中的其他设备使用 API</a></td><td>关闭</td><td>其他 Mac 和手机能否使用 API</td></tr>
+            <tr><th scope="row">教程</th><td>首次使用某项功能时显示教程 / 显示新功能教程</td><td>开启</td><td>功能导览是否自动开始（帮助 &gt; 教程可随时打开）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section section-narrow" id="adaln" aria-labelledby="adaln-title">
+      <h2 id="adaln-title">加速条件计算（通用设置 &gt; 生成）</h2>
+      <p>“<span class="ui">通过近似计算加速条件计算</span>”会使用一个小的近似文件来计算每一步的条件（AdaLN）。默认开启。</p>
+      <ul>
+        <li><strong>速度</strong>：每个视频约快 10 秒，适用于所有<a href="#compute">计算模式</a>。</li>
+        <li><strong>首次运行</strong>：每个模型的第一次生成会花约 7 秒构建一个约 0.6 GB 的文件，界面显示为“正在准备计算（仅首次）”。</li>
+        <li><strong>结果</strong>：近似误差与原计算中的舍入误差大致相当，但相同种子得到的视频会与关闭时略有不同。</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="preview" aria-labelledby="preview-title">
+      <h2 id="preview-title">进度预览（通用设置 &gt; 生成）</h2>
+      <p>“<span class="ui">进度预览</span>”有两个开关。“<span class="ui">制作图片时显示进度预览</span>”（默认开启）会在每一步显示图像逐步成形的过程；它使用应用内的小型转换器，因此无需下载任何内容。其余内容关于“<span class="ui">制作视频时显示进度预览</span>”（默认关闭）。开启后，预览区域会在去噪过程中多次显示视频帧的成形情况（每个视频约五次），以便在结果不符合预期时提前停止。拼接生成和批量生成会为每个视频显示预览。</p>
+      <ul>
+        <li><strong>工作原理</strong>：模型当前预测的最终视频会由一个小型解码器（来自 madebyollin/taehv 的 taeh3，MIT 许可证）转换为图片。庞大的视频 VAE 不会运行，因此生成时间几乎不变（在 M5 上，横版小尺寸、3 秒、20 步，开启与关闭时耗时相同）。</li>
+        <li><strong>首次预览</strong>：在去噪进行到一定程度后（约 20 步中的第 3 步）出现。在此之前，预览区域会提示即将出现。</li>
+        <li><strong>看到的内容</strong>：起初模糊，随着步骤推进逐渐接近结果。最终视频在细节上会有所不同。</li>
+        <li><strong>下载</strong>：首次开启时会下载解码器（22.7 MB）。</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="saved-quality" aria-labelledby="saved-quality-title">
+      <h2 id="saved-quality-title">保存质量（通用设置 &gt; 保存质量）</h2>
+      <p>应用以 HEVC 保存视频的质量，包括生成的视频，以及拼接导出、放大副本和导入的视频。默认为“高”。</p>
+      <ul>
+        <li><strong>标准</strong>：文件更小，约为“高”的三分之一。在皮肤等明亮平滑区域可能出现细小色块。</li>
+        <li><strong>高</strong>：默认。</li>
+        <li><strong>最高</strong>：色块几乎消失，但文件大小约为“高”的三倍。</li>
+      </ul>
+      <p>视频保存后无法再提升到更高的质量。导出的编解码器（导出为 H.264）和导出质量在导出时选择。</p>
+    </section>
+
+    <section class="section section-narrow" id="api" aria-labelledby="api-title">
+      <h2 id="api-title">API（通用设置 &gt; API）</h2>
+      <p>开启“<span class="ui">使用 API</span>”后，H3MacPi 会提供一个可供此 Mac 使用的 API（默认关闭；开启后，下次启动时仍保持开启），脚本可以启动生成或查看生成状态。详情请参见 <a href="https://github.com/qg-hs/H3MacPi/blob/main/docs/API.md#api">API 参考</a>。此标签页汇集了使用 API 所需的内容。</p>
+      <ul>
+        <li><strong>状态和地址</strong>：API 是否正在接受请求，以及其地址（<code>http://127.0.0.1:8420</code>），并提供“<span class="ui">复制</span>”按钮。</li>
+        <li><strong>访问令牌</strong>：每个 API 请求都需要 <code>Authorization: Bearer &lt;token&gt;</code> 标头。“<span class="ui">显示</span>”会显示令牌，“<span class="ui">复制</span>”会复制它。“<span class="ui">重新生成…</span>”会生成新令牌；当前令牌会立即失效。</li>
+        <li><strong>令牌文件</strong>：令牌还会写入 <code>~/Library/Application Support/H3MacPi/api-token</code>。它通常会在每次应用启动时变化，因此请让脚本每次都从此文件读取。“<span class="ui">复制 curl 示例</span>”会复制一条读取此文件并检查 API 状态的命令。</li>
+      </ul>
+      <h3>从其他设备访问</h3>
+      <p>开启“<span class="ui">允许同一网络中的其他设备使用 API</span>”后，其他 Mac 和手机也可以使用 API，并使用此处显示的地址（此 Mac 的名称或 IP 地址）和令牌。默认关闭。</p>
+      <ul>
+        <li>开启期间，应用退出时令牌保持不变。关闭后会生成新令牌。</li>
+        <li>首次开启时，macOS 可能会询问是否接受传入的网络连接。</li>
+      </ul>
+      <div class="warn">
+        <p><strong>流量未加密。</strong>同一网络中的设备可能读取令牌、提示词和视频。请仅在受信任的网络（例如家庭网络）中使用。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/issues">报告问题（Issues）</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/blob/main/README.md">README</a></li>
+        <li><a href="faq.html#license">许可证</a></li>
+        <li><a href="../en/" hreflang="en" lang="en">English</a></li><li><a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
+      </ul>
+      <p>H3MacPi by qg-hs</p>
+      <p class="small muted">H3MacPi 是一款 macOS 应用，基于 Salvatore Sanfilippo（antirez）的 <a href="https://github.com/antirez/h3.c">h3.c</a>（MIT 许可证）。视频使用 MiniMax 的视频生成模型 <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a> 生成，该模型遵循其自身的许可证，即 MiniMax H3 社区许可证。</p>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js" defer></script>
+</body>
+</html>

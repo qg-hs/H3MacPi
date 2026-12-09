@@ -1,6 +1,6 @@
 # Phase-0 scripts for the still-image plan
 
-Helpers behind the results in `plans/IMAGE_PLAN.ja.md`, appendix A. They read
+Helpers behind the results in `plans/IMAGE_PLAN.md`, appendix A. They read
 model files and write under `misc/` (not tracked); nothing here is part of
 the build or of `make test`.
 
@@ -36,7 +36,7 @@ Outputs are in `misc/image-phase0/<prompt>/`:
   `trace.safetensors`, `latent.safetensors`, `image.png`, `profile.dit.json`,
   `time.*.txt`.
 
-The model files (46 GB) are in `~/H3cApp-models/MiniMax-H3-Image/`, in the
+The model files (46 GB) are in `~/H3MacPi-models/MiniMax-H3-Image/`, in the
 layout h3-image-mlx expects (`diffusion_models/`, `text_encoders/`, `vae/`,
 `tokenizer.json`). They are kept outside `~/Documents` on purpose: that
 folder is mirrored to a cloud drive on the development machine. The

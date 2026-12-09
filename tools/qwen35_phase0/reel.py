@@ -15,12 +15,12 @@ import unicodedata
 
 from PIL import Image, ImageDraw, ImageFont
 
-OUT = os.environ.get("Q0_OUT", os.path.expanduser("~/H3cApp-models/qwen35/q0"))
+OUT = os.environ.get("Q0_OUT", os.path.expanduser("~/H3MacPi-models/qwen35/q0"))
 
 
 def font(size):
     for path in glob.glob("/System/Library/Fonts/*.ttc"):
-        if "ヒラギノ角ゴシック W4" in unicodedata.normalize("NFC", path):
+        if "Hiragino Sans W4" in unicodedata.normalize("NFC", path):
             return ImageFont.truetype(path, size)
     return ImageFont.load_default()
 

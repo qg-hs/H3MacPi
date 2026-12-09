@@ -1,5 +1,5 @@
 /* One-step Wan-family video super-resolution (SwiftVR first, FlashVSR-1.1
- * Tiny second): the engine side of the app's "AI 超解像" upscaler.
+ * Tiny second): the engine side of the app's "AI super-resolution" upscaler.
  *
  * Design: plans/UPSCALE_PLAN.md (§6). This header has two layers:
  *   1. host-side geometry with no GPU dependency - the chunk protocol

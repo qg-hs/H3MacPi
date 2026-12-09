@@ -1,0 +1,76 @@
+import Foundation
+
+/// General Settings > Generation: the generation preferences every window shares. One copy
+/// here rather than one per window's model, so a change made in General Settings (or
+/// through the API) reaches every open window at once.
+@MainActor
+final class AppPreferences: ObservableObject {
+    static let shared = AppPreferences()
+
+    /// Curve-form AdaLN (H3GenerationParams.adalnCurveDirectory): ~10 s
+    /// faster setup per video in every compute mode, values as close to
+    /// exact as the dense path but not bit-identical, so the same seed gives
+    /// a slightly different video than the dense path. Not part of a draft;
+    /// on by default.
+    @Published var useAdaLNCurve: Bool =
+        UserDefaults.standard.object(forKey: "H3MacPi.useAdaLNCurve") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(useAdaLNCurve, forKey: "H3MacPi.useAdaLNCurve") }
+    }
+    /// A first or last frame that is a generated image of the clip's own
+    /// size conditions the clip by the latent it was generated as, instead
+    /// of being encoded by the VAE again (H3GenerationParams.
+    /// firstFrameLatent). Off unless turned on: measured on 768x768 clips
+    /// (plans/IMAGE_PLAN.md, appendix E), it saves the ~6 s encode - less
+    /// than one run differs from the next - and the first frame comes out
+    /// no closer to the image than when the image is encoded. No control
+    /// in the app sets it; the API's "frame_latents" does per request.
+    @Published var useImageLatents: Bool =
+        UserDefaults.standard.object(forKey: "H3MacPi.useImageLatents") as? Bool ?? false {
+        didSet { UserDefaults.standard.set(useImageLatents, forKey: "H3MacPi.useImageLatents") }
+    }
+    /// An image edit takes a reference that is an image generated here, used
+    /// at its own size, by the latent it was generated as instead of
+    /// encoding the picture again (H3ImageReference.latentPath). On: in the
+    /// one pair compared (plans/IMAGE_PLAN.md, appendix F) the parts the
+    /// edit leaves alone stayed closer to the reference, and the ~8 s
+    /// encode is saved; an edit of an edit does not pass through the VAE
+    /// twice. Only for a picture whose file is still the one generated (its
+    /// hash is checked). No control in the app sets it; the API's
+    /// "reference_latents" does per request.
+    @Published var useImageLatentsForEdits: Bool =
+        UserDefaults.standard.object(forKey: "H3MacPi.useImageLatentsForEdits") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(useImageLatentsForEdits, forKey: "H3MacPi.useImageLatentsForEdits") }
+    }
+    /// The longest short side a reference picture of an image edit is
+    /// encoded at for the image model (H3ImageParams.referenceMaxShortEdge):
+    /// 1024, or the released pipeline's 2048 - four times the reference
+    /// rows for a large picture, and several times the time. No control in
+    /// the app sets it yet; the API's "reference_short_edge" does per
+    /// request.
+    @Published var imageReferenceShortEdge: Int =
+        UserDefaults.standard.object(forKey: "H3MacPi.imageReferenceShortEdge") as? Int ?? 1024 {
+        didSet { UserDefaults.standard.set(imageReferenceShortEdge, forKey: "H3MacPi.imageReferenceShortEdge") }
+    }
+    /// Progress Preview: show what the video is turning into while it denoises
+    /// (DenoisePreview.swift). Off until turned on, since it needs the
+    /// 22.7 MB decoder downloaded first.
+    @Published private(set) var showDenoisePreview: Bool =
+        UserDefaults.standard.bool(forKey: "H3MacPi.showDenoisePreview") {
+        didSet { UserDefaults.standard.set(showDenoisePreview, forKey: "H3MacPi.showDenoisePreview") }
+    }
+    /// Progress Preview for still images (ImageDenoisePreview.swift): a linear map
+    /// shipped in the app, so nothing to download and on by default.
+    @Published var showImageDenoisePreview: Bool =
+        UserDefaults.standard.object(forKey: "H3MacPi.showImageDenoisePreview") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(showImageDenoisePreview, forKey: "H3MacPi.showImageDenoisePreview") }
+    }
+    /// One download for the whole app, whichever window asked for it.
+    let denoisePreviewDownloader = DenoisePreviewDownloader()
+
+    /// Turns Progress Preview on or off, fetching the decoder when it is turned on
+    /// and not there yet.
+    func setShowDenoisePreview(_ on: Bool) {
+        showDenoisePreview = on
+        if on && !DenoisePreviewWeights.isPresent { denoisePreviewDownloader.download() }
+    }
+}

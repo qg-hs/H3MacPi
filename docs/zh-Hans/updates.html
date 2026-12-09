@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hans" data-alt-href="../updates.html">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>更新 — H3MacPi</title>
+  <meta name="description" content="H3MacPi 各版本的变更。完整的发布说明和下载见 GitHub Releases。">
+  <link rel="canonical" href="https://qg-hs.github.io/H3MacPi/zh-Hans/updates.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <link rel="alternate" hreflang="zh-HK" href="https://qg-hs.github.io/H3MacPi/zh-HK/">
+  <link rel="alternate" hreflang="en" href="https://qg-hs.github.io/H3MacPi/en/">
+  <link rel="alternate" hreflang="x-default" href="https://qg-hs.github.io/H3MacPi/zh-Hans/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="zh_HK">
+  <meta property="og:site_name" content="H3MacPi">
+  <meta property="og:title" content="更新 — H3MacPi">
+  <meta property="og:description" content="H3MacPi 各版本的变更。">
+  <meta property="og:url" content="https://qg-hs.github.io/H3MacPi/zh-Hans/updates.html">
+  <meta property="og:image" content="https://qg-hs.github.io/H3MacPi/assets/images/og-image-en.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3MacPi</a>
+      <nav class="site-nav" aria-label="站点">
+        <ul>
+          <li><a href="./#examples">生成示例</a></li>
+          <li><a href="./#requirements">系统要求</a></li>
+          <li><a href="getting-started.html">入门</a></li>
+          <li><a href="guide.html">使用指南</a></li>
+          <li><a href="image.html">图像</a></li>
+          <li><a href="gguf.html">GGUF</a></li>
+          <li><a href="faq.html">故障排查</a></li>
+          <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+          <li class="lang-switch"><a href="../en/" hreflang="en" lang="en">English</a> <a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <h1>更新</h1>
+      <p class="lead">每个版本的主要变更。每一行都会在 GitHub Releases 上打开该版本的发布说明和下载。v0.5.0 之前的版本见 <a href="https://github.com/qg-hs/H3MacPi/releases">GitHub Releases</a>。</p>
+    </div>
+
+    <section class="section section-narrow updates" aria-label="按版本列出的变更">
+      <ul class="update-list">
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v1.0.0"><strong>v1.0.0</strong><span class="update-date">（<time datetime="2026-12-09">2026 年 12 月 9 日</time>）</span>H3MacPi 首个正式版：应用更名为 H3MacPi；界面默认简体中文，并支持英文和香港繁体中文。</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.13.2"><strong>v0.13.2</strong><span class="update-date"> (<time datetime="2026-12-05">2026年12月5日</time>) </span>pi-H3 1.5：文件名以 <code>pi_h3_1_5_</code> 开头的文件按 1.5 的间隔采样（在尝试的五个场景中，画面和声音都没有损坏，耗时与 1.0 相同）</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.13.1"><strong>v0.13.1</strong><span class="update-date"> (<time datetime="2026-11-30">2026年11月30日</time>) </span>较少的层数可以按 H3-Tiny 的顺序省略部分块，从而保留音频所依赖的块（在尝试的场景中，即使降到 43 层，音频和参考图像也能保持，去噪时间缩短约 15%）</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.13.0"><strong>v0.13.0</strong><span class="update-date"> (<time datetime="2026-11-29">2026年11月29日</time>) </span>实验性的轻量文本编码器（带 key 的 Qwen3-VL-4B 和 2B，带投影和 LoRA 的 Qwen3.5-9B），可在从文字和图片生成视频以及 MiniMax H3 Image 时取代 Qwen3-VL-32B，模型下载向导也会提供；pi-H3 声音中的低频隆隆声减少</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.12.3"><strong>v0.12.3</strong><span class="update-date"> (<time datetime="2026-11-26">2026年11月26日</time>) </span>Attention 下的实验性 Sol-Attn（稀疏）（在 M5 上，512x512 时 20 步去噪缩短 16–20%，960x544 时缩短 24–37%）；自定义尺寸在提示词面板的 Size 菜单中用 Custom… 设置；高级设置分为三个标签页（Basics、Performance、Add-on Models）；较少的层数会按 HyperFlow H3 Flash 的顺序省略部分块</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.12.2"><strong>v0.12.2</strong><span class="update-date"> (<time datetime="2026-11-22">2026年11月22日</time>) </span>选择 HyperFlow H3 Flash 时，仍保持勾选的附加模型（LoRA）不再在提示词下方显示为已应用；提示词下方的说明和模型管理器会显示它们未被使用</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.12.1"><strong>v0.12.1</strong><span class="update-date"> (<time datetime="2026-11-22">2026年11月22日</time>) </span>带像素头的 pi-H3 也可以从文件夹中的文件加载（<code>pi_h3_4step_dwd_adapter</code> 等，3.8 GB）；附加模型无法加载的原因会完整显示</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.12.0"><strong>v0.12.0</strong><span class="update-date"> (<time datetime="2026-11-22">2026年11月22日</time>) </span>pi-H3 附加模型：MiniMax H3 可在 2 步或 4 步内生成，带像素头的类型还能更快地把结果变成视频；步数可以从 2 开始设置</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.11.0"><strong>v0.11.0</strong><span class="update-date"> (<time datetime="2026-11-21">2026年11月21日</time>) </span>生成视频时占用更少内存（整个去噪过程约少 1.1 GiB，在 SSD 流式传输时，长视频节省更多）；内存估算会计入视频解码器；语音、歌词和字幕标签会按 MiniMax-H3 的特殊 token 读取</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.10.2"><strong>v0.10.2</strong><span class="update-date"> (<time datetime="2026-11-19">2026年11月19日</time>) </span>位于另一磁盘上的 MiniMax H3 Image 会就地读取视频模型的文本编码器，而不是复制它；早期版本制作的副本可以在比较后舍弃</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.10.1"><strong>v0.10.1</strong><span class="update-date"> (<time datetime="2026-11-17">2026年11月17日</time>) </span>可选择图像模型的存放位置；修复向外部磁盘下载和从外部磁盘加载的问题；恢复快速模式；自定义图像尺寸</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.10.0"><strong>v0.10.0</strong><span class="update-date"> (<time datetime="2026-11-16">2026年11月16日</time>) </span>静帧图像：制作、编辑和放大（MiniMax H3 Image 和 P-H3-Image）；首次使用的功能配有教程；API 现在默认关闭</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.9.0"><strong>v0.9.0</strong><span class="update-date"> (<time datetime="2026-11-14">2026年11月14日</time>) </span>安全审查（对项目、模型和 API 处理的文件进行更严格的检查）；内部重构</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.8.1"><strong>v0.8.1</strong><span class="update-date"> (<time datetime="2026-11-11">2026年11月11日</time>) </span>导入为 ComfyUI 制作的 int8（ConvRot）DiT，包括 HyperFlow H3 Flash 的 int8 文件</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.8.0"><strong>v0.8.0</strong><span class="update-date"> (<time datetime="2026-11-10">2026年11月10日</time>) </span>实验性支持 HyperFlow H3 Flash（GGUF），可在 4、6 或 8 步内生成</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.7.11"><strong>v0.7.11</strong><span class="update-date"> (<time datetime="2026-11-07">2026年11月7日</time>) </span>SeedVR2 视频路径（放大时闪烁更少）；在 24 GB 的 Mac 上最高 1920×1088</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.7.10"><strong>v0.7.10</strong><span class="update-date"> (<time datetime="2026-11-06">2026年11月6日</time>) </span>新窗口打开未命名项目；在项目之间移动视频</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.7.9"><strong>v0.7.9</strong><span class="update-date"> (<time datetime="2026-11-06">2026年11月6日</time>) </span>Open-H3 可放大未在项目中制作的视频，以及 ×2 尺寸的视频</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.7.8"><strong>v0.7.8</strong><span class="update-date"> (<time datetime="2026-11-05">2026年11月5日</time>) </span>将多张图像堆叠为一个 RefMod，Custom Clips 中也可使用 RefMod</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.7.7"><strong>v0.7.7</strong><span class="update-date"> (<time datetime="2026-11-05">2026年11月5日</time>) </span>RefMod（保存的参考）：制作、使用并在模型管理器中管理</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.7.6"><strong>v0.7.6</strong><span class="update-date"> (<time datetime="2026-11-04">2026年11月4日</time>) </span>从参考图像生成更快，每次生成前显示计划，新窗口更整洁</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.7.5"><strong>v0.7.5</strong><span class="update-date"> (<time datetime="2026-11-02">2026年11月2日</time>) </span>用 SeedVR2 和 Open-H3 重新生成来放大；先选择方法</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.7.4"><strong>v0.7.4</strong><span class="update-date"> (<time datetime="2026-11-01">2026年11月1日</time>) </span>规避 M5 之前 Mac 上生成开始时的崩溃；SwiftVR 权重固定到声明 Apache-2.0 的修订版</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.7.3"><strong>v0.7.3</strong><span class="update-date"> (<time datetime="2026-10-30">2026年10月30日</time>) </span>修复 v0.7.2 在 M5 之前的 Mac 上无法生成的问题</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.7.2"><strong>v0.7.2</strong><span class="update-date"> (<time datetime="2026-10-29">2026年10月29日</time>) </span>SwiftVR AI 视频超分辨率（放大时补回纹理，也可先 4 倍复原再缩小）</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.7.1"><strong>v0.7.1</strong><span class="update-date"> (<time datetime="2026-10-28">2026年10月28日</time>) </span>通用设置、可选择保存的画质，以及 API 访问 token</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.7.0"><strong>v0.7.0</strong><span class="update-date"> (<time datetime="2026-10-26">2026年10月26日</time>) </span>修复暗部的网格和色块（视频仍以 HEVC 保存）</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.6.9"><strong>v0.6.9</strong><span class="update-date"> (<time datetime="2026-10-26">2026年10月26日</time>) </span>续写放大后的视频；新增 Video 菜单</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.6.8"><strong>v0.6.8</strong><span class="update-date"> (<time datetime="2026-10-25">2026年10月25日</time>) </span>完成后可再放大视频，包括 AI 放大</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.6.7"><strong>v0.6.7</strong><span class="update-date"> (<time datetime="2026-10-25">2026年10月25日</time>) </span>修复：AI 标识和设置的导出选项无法取消勾选</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.6.6"><strong>v0.6.6</strong><span class="update-date"> (<time datetime="2026-10-24">2026年10月24日</time>) </span>续写别处制作的视频；减少画面中淡淡的网格</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.6.5"><strong>v0.6.5</strong><span class="update-date"> (<time datetime="2026-10-23">2026年10月23日</time>) </span>修复提示词面板的移动和在其上捏合缩放的问题</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.6.4"><strong>v0.6.4</strong><span class="update-date"> (<time datetime="2026-10-23">2026年10月23日</time>) </span>AI 生成标识，以及将提示词和设置记录在视频中</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.6.3"><strong>v0.6.3</strong><span class="update-date"> (<time datetime="2026-10-23">2026年10月23日</time>) </span>拼接生成可为每个片段逐一设置长度、图像和音频</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.6.2"><strong>v0.6.2</strong><span class="update-date"> (<time datetime="2026-10-21">2026年10月21日</time>) </span>生成过程中的进度预览</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.6.1"><strong>v0.6.1</strong><span class="update-date"> (<time datetime="2026-10-20">2026年10月20日</time>) </span>为已注册的模型稍后添加 Ref2VA</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.6.0"><strong>v0.6.0</strong><span class="update-date"> (<time datetime="2026-10-19">2026年10月19日</time>) </span>下载并导入量化模型（GGUF）</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/releases/tag/v0.5.0"><strong>v0.5.0</strong><span class="update-date"> (<time datetime="2026-10-16">2026年10月16日</time>) </span>口型同步和最长 90 秒的拼接生成</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="https://github.com/qg-hs/H3MacPi">GitHub</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/issues">报告问题（Issues）</a></li>
+        <li><a href="https://github.com/qg-hs/H3MacPi/blob/main/README.md">README</a></li>
+        <li><a href="faq.html#license">许可</a></li>
+        <li><a href="../en/" hreflang="en" lang="en">English</a></li><li><a href="../zh-HK/" hreflang="zh-HK" lang="zh-HK">繁體中文</a></li>
+      </ul>
+      <p>H3MacPi by qg-hs</p>
+      <p class="small muted">H3MacPi 是一款 macOS 应用，基于 Salvatore Sanfilippo（antirez）的 <a href="https://github.com/antirez/h3.c">h3.c</a>（MIT License）。视频使用 MiniMax 的视频生成模型 <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a> 生成。该模型适用其自己的许可，即 MiniMax H3 Community License。</p>
+    </div>
+  </footer>
+</body>
+</html>

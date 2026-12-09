@@ -38,7 +38,7 @@ final class OpenAICompatibleTests: XCTestCase {
     func testRequestAndReply() async throws {
         URLProtocol.registerClass(StubProtocol.self)
         defer { URLProtocol.unregisterClass(StubProtocol.self) }
-        StubProtocol.reply = "{\"english\": \"x\", \"summary_ja\": \"訳です。\"}"
+        StubProtocol.reply = "{\"english\": \"x\", \"summary_ja\": \"这是译文。\"}"
         let provider = OpenAICompatibleProvider(baseURL: URL(string: "http://127.0.0.1:9")!, model: "m", apiKey: nil)
         let reply = try await provider.complete(LLMRequest(
             messages: [LLMMessage(.system, "s"), LLMMessage(.user, "u")], sampling: .qwenDefault))
@@ -64,13 +64,13 @@ final class SharedModelsTests: XCTestCase {
     }
 
     /// H3_SHARED_MODELS: a folder holding Qwen3-VL-4B-Instruct and
-    /// Qwen3-VL-2B-Instruct as H3cApp keeps them.
+    /// Qwen3-VL-2B-Instruct as H3MacPi keeps them.
     func testRealFolders() throws {
         guard let path = ProcessInfo.processInfo.environment["H3_SHARED_MODELS"] else {
             throw XCTSkip("H3_SHARED_MODELS is not set")
         }
         let found = SharedModelResolver.scan(extraFolders: [URL(fileURLWithPath: path)])
-        let ready = found.filter { $0.isReady && $0.source != "H3cApp" }.map(\.model.id)
+        let ready = found.filter { $0.isReady && $0.source != "H3MacPi" }.map(\.model.id)
         XCTAssertEqual(Set(ready), ["qwen3vl4b", "qwen3vl2b"])
     }
 }
@@ -90,7 +90,7 @@ final class WorkerProviderTests: XCTestCase {
     func testEnhanceCancelAndStop() async throws {
         let provider = try worker()
         let item = PromptItem(kind: .video, mode: .t2va, seconds: 6,
-                              original: "古い喫茶店の看板に「珈琲 月光」と書かれている。ドアが開いて店主が出てくる",
+                              original: "老咖啡店的招牌上写着「咖啡 月光」。门开了，店主走出来",
                               level: .standard)
         var sampling = Sampling.qwenDefault
         sampling.seed = 7
@@ -103,7 +103,7 @@ final class WorkerProviderTests: XCTestCase {
         // looking at the app.
         if let folder = ProcessInfo.processInfo.environment["H3_SAMPLE_STORE"] {
             var saved = item
-            saved.title = "喫茶店の看板（4B）"
+            saved.title = "咖啡店招牌（4B）"
             saved.candidates = [candidate]
             saved.accepted = candidate.text.map { AcceptedPrompt(text: $0, fromCandidate: candidate.id) }
             try PlanStore(folder: URL(fileURLWithPath: folder)).save(saved)
@@ -128,11 +128,11 @@ final class WorkerProviderTests: XCTestCase {
         defer { provider.stop() }
         var sampling = Sampling.qwenDefault
         sampling.seed = 11
-        let image = PromptItem(kind: .image, original: "雨の夜の交差点で赤い傘をさした女性。看板に「深夜食堂」", level: .standard)
+        let image = PromptItem(kind: .image, original: "雨夜的十字路口，一位撑着红伞的女性。招牌上写着「深夜食堂」", level: .standard)
         let picture = await Enhancer.candidate(for: image, provider: provider, sampling: sampling)
         XCTAssertNil(picture.error, picture.rawReply ?? "")
         print("worker image: checks \(picture.failedChecks): \(picture.text ?? "")")
-        let plain = PromptItem(kind: .video, original: "台所で祖母が「熱いから気をつけてね」と言う", level: .translateOnly)
+        let plain = PromptItem(kind: .video, original: "厨房里祖母说「小心烫」", level: .translateOnly)
         let translated = await Enhancer.candidate(for: plain, provider: provider, sampling: sampling)
         XCTAssertNil(translated.error, translated.rawReply ?? "")
         print("worker translation: checks \(translated.failedChecks): \(translated.text ?? "")")

@@ -6,8 +6,8 @@
 # (tools/perf) is running, so as not to disturb its times.
 set -eu
 here=${0:A:h}
-out=${PIXEL_HEAD_OUT:-$HOME/H3cApp-models/pi-h3-prep}
-export PIXEL_HEAD_LORA=${PIXEL_HEAD_LORA:-$HOME/Library/Application Support/H3cApp/LoRA/minimax_h3_fl2v_turbo_4step_v1.2_768p_bf16.safetensors}
+out=${PIXEL_HEAD_OUT:-$HOME/H3MacPi-models/pi-h3-prep}
+export PIXEL_HEAD_LORA=${PIXEL_HEAD_LORA:-$HOME/Library/Application Support/H3MacPi/LoRA/minimax_h3_fl2v_turbo_4step_v1.2_768p_bf16.safetensors}
 prompts=(
   "A red fox trotting through fresh snow in a birch forest, morning light."
   "A woman with curly hair laughing at a cafe table, shallow depth of field."

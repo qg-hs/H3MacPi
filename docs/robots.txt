@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://junzokamahara.github.io/H3cApp/sitemap.xml
+Sitemap: https://qg-hs.github.io/H3MacPi/sitemap.xml

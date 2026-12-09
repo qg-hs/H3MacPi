@@ -1,90 +1,90 @@
-# H3cApp
+# H3MacPi
 
-[English](README.md) | [日本語](README.ja.md)
+[English](README.en.md) | 简体中文 | [繁體中文](README.zh-HK.md)
 
-**Create AI videos with sound, and still images, directly on your Mac.** H3cApp uses [MiniMax H3](https://huggingface.co/MiniMaxAI/MiniMax-H3) and its image models to draw pictures from text and to turn text, images and other media into short videos (still images from v0.10.0). After downloading a model, generation takes place on your Mac—no cloud generation service, Python, or complicated setup required.
+**在你的 Mac 上直接生成带声音的 AI 视频和静态图像。** H3MacPi 使用 [MiniMax H3](https://huggingface.co/MiniMaxAI/MiniMax-H3) 及其图像模型，根据文字绘制图片，并把文字、图片和其他素材变成短视频（从 v0.10.0 起支持静态图像）。下载模型后，生成完全在你的 Mac 上进行——不需要云端生成服务、Python 或复杂的环境配置。
 
-**Powered by MiniMax H3** — an independent app, not an official MiniMax product.
+**由 MiniMax H3 驱动**——这是一个独立应用，不是 MiniMax 官方产品。
 
-![H3cApp application window](docs/assets/images/app-window-en.jpg)
+![H3MacPi 应用窗口](docs/assets/images/app-window-en.jpg)
 
-## What you can do
+## 你可以做什么
 
-- **Text to video:** Describe a scene and generate video with synchronized sound.
-- **Image to video:** Choose a starting image, an ending image, or both.
-- **Still images:** Draw a picture from text, and change a picture of your own or a generated one with an instruction such as “replace the cup with a small bird.” Pictures go up to about 8 megapixels and can be enlarged, and one you like can become the first frame of a video.
-- **Reference-based video:** Guide the result using images, videos or audio (optional Ref2VA model required), or RefMods: references encoded once and saved as small files, compatible with ComfyUI-MiniMaxH3Mod.
-- **Lip sync:** Create video matching a voice recording or song.
-- **Longer videos:** Continue previous clips and join them automatically.
-- **Other features:** Progress previews, project management (new windows open on an untitled project you can name later; videos move between projects), and compatible LoRAs.
+- **文生视频：** 描述一个场景，生成带同步声音的视频。
+- **图生视频：** 选择起始图像、结束图像或两者。
+- **静态图像：** 根据文字绘制图片，也可以用“把杯子换成小鸟”这样的指令修改自己的图片或生成的图片。图片最高约 800 万像素，并可放大；满意的图片可以作为视频的第一帧。
+- **参考式视频：** 使用图片、视频或音频引导结果（可选 Ref2VA 模型），或使用 RefMod：把参考素材编码一次并保存为小文件，兼容 ComfyUI-MiniMaxH3Mod。
+- **对口型：** 生成与录音或歌曲匹配的视频。
+- **更长视频：** 续写之前的片段并自动拼接。
+- **其他功能：** 进度预览、项目管理（新窗口打开未命名项目，之后可以命名；视频可在项目之间移动），以及兼容的 LoRA。
 
-## Mac requirements
+## Mac 要求
 
-| Item | Requirement |
+| 项目 | 要求 |
 |---|---|
-| Mac | MacBook Air, MacBook Pro, Mac mini, iMac, Mac Studio, or Mac Pro **with Apple Silicon** |
-| Chip | Apple M-series (M1 or later); **M5 recommended** for faster processing |
-| Memory | **24 GB or more recommended** |
-| macOS | macOS 15 (Sequoia) or later |
-| Other software | None for the prebuilt app |
+| Mac | MacBook Air、MacBook Pro、Mac mini、iMac、Mac Studio 或 Mac Pro，**必须使用 Apple Silicon** |
+| 芯片 | Apple M 系列（M1 或更新）；**推荐 M5**，处理更快 |
+| 内存 | **推荐 24 GB 或更多** |
+| macOS | macOS 15（Sequoia）或更新 |
+| 其他软件 | 预构建应用无需其他软件 |
 
-**Memory compatibility:** Tested on an M5 Mac with 24 GB of unified memory. **16 GB has not been tested** and is not guaranteed to work. Macs with **less than 16 GB have not been tested either**. Intel Macs are not supported.
+**内存兼容性：** 已在 24 GB 统一内存的 M5 Mac 上测试。**16 GB 尚未测试**，不保证可用。**低于 16 GB 的 Mac 也未测试**。不支持 Intel Mac。
 
-M1–M4 Macs can also use the resident or SSD-streaming compute modes, but processing speed varies by hardware and settings.
+M1–M4 Mac 也可以使用常驻内存或 SSD 流式加载的计算方式，但处理速度取决于硬件和设置。
 
-## Models and disk space
+## 模型与磁盘空间
 
-You download a MiniMax H3 model separately from the app. Not sure which? See [Which model to choose](https://junzokamahara.github.io/H3cApp/en/choose-model.html).
+你需要从应用之外单独下载 MiniMax H3 模型。不确定选哪个？请参阅[选择哪个模型](https://qg-hs.github.io/H3MacPi/en/choose-model.html)。
 
-| Model configuration | Approximate model storage | Best for |
+| 模型配置 | 大致模型占用 | 适合 |
 |---|---:|---|
-| **GGUF standard (recommended)** | **45 GB** | Balanced quality and storage |
-| GGUF compact | 35 GB | Lower disk usage |
-| Official BF16 (FL2VA) | 145 GB | Original unquantized model |
-| Official BF16 (FL2VA + Ref2VA) | 290 GB | Original model with reference-based generation |
+| **GGUF 标准（推荐）** | **45 GB** | 质量与存储的平衡 |
+| GGUF 精简 | 35 GB | 更低磁盘占用 |
+| 官方 BF16（FL2VA） | 145 GB | 原始未量化模型 |
+| 官方 BF16（FL2VA + Ref2VA） | 290 GB | 原始模型 + 参考式生成 |
 
-These figures are **model storage sizes, not RAM requirements**. The GGUF configurations support text-to-video and first/last-image generation. Reference images, videos or audio require an additional **Ref2VA model (about 11–21 GB)**.
+这些数字是**模型存储大小，不是内存需求**。GGUF 配置支持文生视频和首/尾帧生成。参考图片、视频或音频需要额外的 **Ref2VA 模型（约 11–21 GB）**。
 
-Still images use an **image model**, installed separately from the video model.
+静态图像使用**图像模型**，与视频模型分开安装。
 
-| Image model | Approximate model storage | Notes |
+| 图像模型 | 大致模型占用 | 说明 |
 |---|---:|---|
-| MiniMax H3 Image | 22 GB | Uses a video model's text encoder, so install a video model first |
-| P-H3-Image (Pruna AI) | 29 GB | No video model needed; at its best at about 8 megapixels |
-| P-H3-Image (using the video model) | 10 GB | Uses the DiT of an installed video model; images take about twice as long |
+| MiniMax H3 Image | 22 GB | 使用视频模型的文本编码器，因此请先安装视频模型 |
+| P-H3-Image（Pruna AI） | 29 GB | 不需要视频模型；在约 800 万像素时效果最佳 |
+| P-H3-Image（使用视频模型） | 10 GB | 使用已安装视频模型的 DiT；图像生成时间约为两倍 |
 
-A **light text encoder** (experimental, from v0.13.0) can take the place of the model's own Qwen3-VL-32B text encoder (about 18 GB): Qwen3-VL-4B or 2B with a key, or Qwen3.5-9B with a projection and LoRA (downloads of about 4.6 to 19.9 GB). It is chosen and downloaded under Basics in the Advanced Settings, and a model can be imported without the 32B. It works for text to video, first and last frames, reference images and RefMods, and for MiniMax H3 Image, but not for reference videos or audio, continuations or given audio; the same seed gives a different video. See [the settings guide](https://junzokamahara.github.io/H3cApp/en/settings.html#text-encoder).
+**轻量文本编码器**（实验性，自 v0.13.0 起）可以替代模型自带的 Qwen3-VL-32B 文本编码器（约 18 GB）：带 key 的 Qwen3-VL-4B 或 2B，或带投影和 LoRA 的 Qwen3.5-9B（下载约 4.6 至 19.9 GB）。可在高级设置的“基础”中选择并下载，也可以在没有 32B 的情况下导入模型。它适用于文生视频、首/尾帧、参考图片和 RefMod，以及 MiniMax H3 Image，但不适用于参考视频或音频、续写或指定音频；相同种子会生成不同的视频。请参阅[设置指南](https://qg-hs.github.io/H3MacPi/en/settings.html#text-encoder)。
 
-On supported M5 Macs, an optional speed-up cache uses about **19 GB of extra disk space per model**; using Ref2VA as well adds another cache of about 19 GB for it. Leave additional space for downloads, temporary files and generated videos. Models can be stored on an external SSD (for an image model, choose the place under “Location” in its download sheet; from v0.10.1).
+在支持的 M5 Mac 上，可选的加速缓存每个模型额外占用约 **19 GB** 磁盘空间；同时使用 Ref2VA 还会为它增加约 19 GB 缓存。请为下载、临时文件和生成的视频预留额外空间。模型可以存放在外置 SSD 上（图像模型可在其下载面板的“位置”中选择；自 v0.10.1 起）。
 
-See [GGUF model details](docs/GGUF.md) for the available model combinations. [HyperFlow H3 Flash](docs/GGUF.md#hyperflow-h3-flash), a 4/6/8-step derivative of MiniMax H3, can also be imported (its DiT is about 9 GB at Q4_K_M). A DiT in ComfyUI's int8 quantization (with or without ConvRot) [can be imported too](docs/GGUF.md#comfyui-int8-convrot-dits).
+有关可用的模型组合，请参阅 [GGUF 模型详情](docs/GGUF.zh-Hans.md)。[HyperFlow H3 Flash](docs/GGUF.zh-Hans.md#hyperflow-h3-flash) 是 MiniMax H3 的 4/6/8 步蒸馏版本，也可以导入（其 DiT 在 Q4_K_M 下约 9 GB）。ComfyUI 的 int8 量化 DiT（无论是否带 ConvRot）[也可以导入](docs/GGUF.zh-Hans.md#comfyui-int8-convrot-dits)。
 
-## Install and create your first video
+## 安装并创建第一个视频
 
-1. Download the latest **H3cApp .dmg** from [Releases](https://github.com/JunzoKamahara/H3cApp/releases/latest).
-2. Open the .dmg and drag **H3cApp** into **Applications**.
-3. Open H3cApp. The setup wizard will help you download a model. **GGUF standard** is a good starting point.
-4. Type a prompt, for example, “A quiet beach at sunset, gentle waves and warm light.” Choose the length and size, then click **Generate**.
-5. Preview the result and use **Export Video…** to save it.
+1. 从 [Releases](https://github.com/qg-hs/H3MacPi/releases/latest) 下载最新的 **H3MacPi .dmg**。
+2. 打开 .dmg，把 **H3MacPi** 拖到“应用程序”文件夹。
+3. 打开 H3MacPi。设置向导会帮助你下载模型。**GGUF 标准**是一个不错的起点。
+4. 输入提示词，例如“夕阳下的安静海滩，轻柔的海浪和温暖的光线”。选择长度和尺寸，然后点击**生成**。
+5. 预览结果，并使用 **导出视频…** 保存。
 
-For still images, choose **Image** with the switch at the top left of the panel and download an image model from the model menu.
+如需静态图像，请用面板左上角的开关选择**图像**，然后从模型菜单下载图像模型。
 
-Generation can take several minutes or longer depending on the Mac and settings. No Xcode or command-line setup is needed for the downloadable app.
+生成可能需要几分钟或更久，具体取决于 Mac 和设置。下载版应用无需 Xcode 或命令行设置。
 
-For screenshots and step-by-step instructions, visit the [Getting Started guide](https://junzokamahara.github.io/H3cApp/en/getting-started.html) and [Making and editing still images](https://junzokamahara.github.io/H3cApp/en/image.html).
+有关截图和分步说明，请访问[入门指南](https://qg-hs.github.io/H3MacPi/en/getting-started.html)和[制作和编辑静态图像](https://qg-hs.github.io/H3MacPi/en/image.html)。
 
-## Guides and developer documentation
+## 指南与开发者文档
 
-- [User guide: projects, still images, continuing and joining videos](docs/GUIDE.md)
-- [Making and editing still images](https://junzokamahara.github.io/H3cApp/en/image.html) · [Comparing still images (models and ways to enlarge)](https://junzokamahara.github.io/H3cApp/en/image-compare.html)
-- [Model downloads and GGUF imports](docs/GGUF.md)
-- [Making and using RefMods (saved references)](docs/REFMOD.md)
-- [User guide and advanced settings](https://junzokamahara.github.io/H3cApp/en/guide.html)
-- [Technical reference](docs/TECHNICAL.md) · [Local API](docs/API.md) · [Building from source](docs/BUILD.md)
-- [FAQ](https://junzokamahara.github.io/H3cApp/en/faq.html) · [Report an issue](https://github.com/JunzoKamahara/H3cApp/issues)
+- [用户指南：项目、静态图像、续写和拼接视频](docs/GUIDE.zh-Hans.md)
+- [制作和编辑静态图像](https://qg-hs.github.io/H3MacPi/en/image.html) · [比较静态图像（模型和放大方式）](https://qg-hs.github.io/H3MacPi/en/image-compare.html)
+- [模型下载与 GGUF 导入](docs/GGUF.zh-Hans.md)
+- [制作和使用 RefMod（保存的参考素材）](docs/REFMOD.zh-Hans.md)
+- [用户指南与高级设置](https://qg-hs.github.io/H3MacPi/en/guide.html)
+- [技术参考](docs/TECHNICAL.zh-Hans.md) · [本地 API](docs/API.zh-Hans.md) · [从源码构建](docs/BUILD.zh-Hans.md)
+- [常见问题](https://qg-hs.github.io/H3MacPi/en/faq.html) · [报告问题](https://github.com/qg-hs/H3MacPi/issues)
 
-## Publishing videos and images, and licenses
+## 发布视频和图像，以及许可证
 
-When publishing a generated video or image, **clearly disclose that it was AI-generated**, as required by MiniMax H3's usage policy. **Export Video…** can add “AI-generated with MiniMax H3” to the video (on by default). You can also use the platform's AI label or mention it in the description. The app includes AI-generation information in the metadata of video files and images (PNG).
+发布生成的视频或图像时，请**明确说明它是 AI 生成的**，这是 MiniMax H3 使用政策的要求。**导出视频…** 可以给视频添加“AI-generated with MiniMax H3”（默认开启）。你也可以使用平台的 AI 标签或在描述中说明。应用会在视频文件和图像（PNG）的元数据中包含 AI 生成信息。
 
-H3cApp is under the [MIT License](LICENSE), based on [antirez/h3.c](https://github.com/antirez/h3.c). **The model has separate license terms**; review the [MiniMax H3 Community License](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE) before use. Of the image models, MiniMax H3 Image comes under the [MiniMax-H3-Image Community License Agreement](https://huggingface.co/MiniMaxAI/MiniMax-H3-Image/blob/5f90473023975e6271b0ed1dd84c4e88e4bbc6d3/LICENSE), a separate agreement from the video model's (in the EU, the UK, South Korea and the US neither the model nor the pictures made with it may be used); P-H3-Image comes under the same license as the video model. See [third-party notices](THIRD_PARTY_NOTICES.md) and [technical metadata/license notes](docs/TECHNICAL.md#license).
+H3MacPi 采用 [MIT License](LICENSE)，基于 [antirez/h3.c](https://github.com/antirez/h3.c)。**模型有单独的许可条款**；使用前请阅读 [MiniMax H3 Community License](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE)。在图像模型中，MiniMax H3 Image 采用 [MiniMax-H3-Image Community License Agreement](https://huggingface.co/MiniMaxAI/MiniMax-H3-Image/blob/5f90473023975e6271b0ed1dd84c4e88e4bbc6d3/LICENSE)，这是与视频模型不同的协议（在欧盟、英国、韩国和美国，不得使用该模型及其生成的图片）；P-H3-Image 与视频模型采用相同许可。请参阅[第三方声明](THIRD_PARTY_NOTICES.md)和[技术元数据/许可证说明](docs/TECHNICAL.zh-Hans.md#license)。

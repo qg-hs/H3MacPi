@@ -153,7 +153,7 @@ static int parse_layers(const char *text, h3_text_projection *projection) {
  * counting from the end of transformers' hidden_states, so -1 is the output
  * after the final norm - of a model of donor_num_layers layers. Written
  * from the file's own tensors and metadata. A key may carry the measured
- * first row (sink_out) and how H3's tags were fed (h3capp_tags); without
+ * first row (sink_out) and how H3's tags were fed (h3macpi_tags); without
  * them the first row is projected like any and the tags are refused. */
 static int load_platos_key(const h3_st_header *header,
                            h3_text_projection *projection, char *error,
@@ -216,7 +216,7 @@ static int load_platos_key(const h3_st_header *header,
         projection->tap_count = 1;
     }
     projection->depth = (int)depth;
-    const char *tags = h3_st_metadata(header, "h3capp_tags");
+    const char *tags = h3_st_metadata(header, "h3macpi_tags");
     projection->tags = !tags ? H3_TEXT_TAGS_REFUSE :
         !strcmp(tags, "keep") ? H3_TEXT_TAGS_KEEP :
         !strcmp(tags, "quotes") ? H3_TEXT_TAGS_QUOTES : H3_TEXT_TAGS_REFUSE;
@@ -318,7 +318,7 @@ int h3_text_projection_load(const char *path, h3_text_projection *projection,
         goto done;
     }
     const char *format = h3_st_metadata(&header, "format");
-    int ridge = format && !strcmp(format, "h3capp_text_ridge_v1");
+    int ridge = format && !strcmp(format, "h3macpi_text_ridge_v1");
     if (format && !ridge) {
         fail(error, error_size, "the text projection is of the format \"%s\", "
              "which is not supported", format);
