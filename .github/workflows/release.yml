@@ -11,8 +11,8 @@ permissions:
 
 jobs:
   build:
-    # macos-15 is the GitHub-hosted Apple Silicon (arm64) runner.
-    runs-on: macos-15
+    # xcode-27 is the GitHub-hosted Apple Silicon runner with the Metal 4 SDK.
+    runs-on: xcode-27
     steps:
       - name: Check out
         uses: actions/checkout@v4
