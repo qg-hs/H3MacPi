@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en" data-alt-href="../settings.html">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="../assets/js/lang.js"></script>
+  <title>Advanced and General Settings explained — H3cApp</title>
+  <meta name="description" content="H3cApp's Advanced and General Settings explained: size, steps, compute mode, speed and attention (including Sol-Attn), denoiser reuse, layer count, seed, LoRA, presets, progress previews, saved quality and the API.">
+  <link rel="canonical" href="https://junzokamahara.github.io/H3cApp/en/settings.html">
+  <link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/settings.html">
+  <link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/settings.html">
+  <link rel="alternate" hreflang="x-default" href="https://junzokamahara.github.io/H3cApp/settings.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="H3cApp">
+  <meta property="og:title" content="Advanced and General Settings explained — H3cApp">
+  <meta property="og:description" content="What each item in Advanced Settings and General Settings changes, with defaults and allowed values.">
+  <meta property="og:url" content="https://junzokamahara.github.io/H3cApp/en/settings.html">
+  <meta property="og:image" content="https://junzokamahara.github.io/H3cApp/assets/images/og-image-en.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3cApp</a>
+      <nav class="site-nav" aria-label="Site">
+        <ul>
+          <li><a href="./#examples">Examples</a></li>
+          <li><a href="./#requirements">Requirements</a></li>
+          <li><a href="getting-started.html">Getting started</a></li>
+          <li><a href="guide.html">Guide</a></li>
+          <li><a href="image.html">Images</a></li>
+          <li><a href="gguf.html">GGUF</a></li>
+          <li><a href="faq.html">Troubleshooting</a></li>
+          <li><a href="https://github.com/JunzoKamahara/H3cApp">GitHub</a></li>
+          <li class="lang-switch"><a href="../settings.html?lang=ja" hreflang="ja" lang="ja">日本語</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <h1>Advanced and General Settings explained</h1>
+      <p class="lead">Settings live in two places: “<a href="#overview">Advanced Settings</a>” for each window's generations, and “<a href="#general">General Settings</a>” for the whole app. This page explains what each item changes, in the order the screens show them. <strong>The defaults are fine to start with.</strong> Come back here when you want to tune the wait or the result. This page follows H3cApp v0.13.1.</p>
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#overview">Advanced Settings: overview and opening</a></li>
+          <li><a href="#size">Size</a></li>
+          <li><a href="#steps">Steps</a></li>
+          <li><a href="#chain">Clip length for joined generation</a></li>
+          <li><a href="#seed">Randomness (seed)</a></li>
+          <li><a href="#text-encoder">Text encoder (experimental)</a></li>
+          <li><a href="#compute">Compute mode</a></li>
+          <li><a href="#speed">Speed and attention (experimental)</a></li>
+          <li><a href="#reuse">Denoiser reuse (reuse)</a></li>
+          <li><a href="#layers">Layer count (DiT blocks)</a></li>
+          <li><a href="#lora">Add-on models (LoRA)</a></li>
+          <li><a href="#presets">Restore Defaults and presets</a></li>
+          <li><a href="#general">General Settings: overview and opening</a></li>
+          <li><a href="#adaln">Speeding up the condition computation</a></li>
+          <li><a href="#preview">Progress previews</a></li>
+          <li><a href="#saved-quality">Saved quality</a></li>
+          <li><a href="#api">API</a></li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="section section-narrow" id="overview" aria-labelledby="overview-title">
+      <h2 id="overview-title">Advanced Settings: overview and opening</h2>
+      <p>Open it with the “<span class="ui">Advanced Settings</span>” button at the top right of the prompt panel, or with ⌘,. These settings belong to each window and are used for that window's generations. Changes apply from the next generation; changing something while a video is being generated doesn't affect that run.</p>
+      <p>The items are on three tabs. “<span class="ui">Restore Defaults</span>” and “<span class="ui">Close</span>” at the bottom are the same on every tab.</p>
+      <ul>
+        <li><strong>Basics</strong>: <a href="#size">size</a> (shown only), <a href="#steps">steps</a>, <a href="#chain">clip length for joined generation</a>, <a href="#seed">randomness</a> and the <a href="#text-encoder">text encoder (experimental)</a>.</li>
+        <li><strong>Performance</strong>: <a href="#compute">compute mode</a>, <a href="#speed">speed</a>, <a href="#attention">attention (experimental)</a>, <a href="#reuse">denoiser reuse</a> and <a href="#layers">layer count (DiT blocks)</a>. With HyperFlow H3 Flash as the model, a note saying they are not used takes the place of speed, reuse and layer count.</li>
+        <li><strong>Add-on Models</strong>: the list of <a href="#lora">add-on models (LoRA)</a>.</li>
+      </ul>
+      <p>A tab with a setting changed from the default shows a small green dot next to its name. The tab you opened last is remembered and shown the next time. When anything differs from the defaults, the button in the prompt panel also reads “<span class="ui">Advanced Settings · modified</span>”.</p>
+      <figure class="shot">
+        <img src="../assets/images/app-advanced-en.jpg" width="1080" height="1440" loading="lazy" alt="The Basics tab of the Advanced Settings dialog. At the top are the Basics, Performance and Add-on Models tabs; below them Size (Current: Square 512×512 and the estimate on this Mac), Steps 20, Clip length for joined generation About 7 s (standard) and Randomness Random each time and Text encoder Standard (Qwen3-VL-32B), with Restore Defaults and Close buttons at the bottom.">
+        <figcaption>The Basics tab of Advanced Settings right after Restore Defaults (actual v0.13.0 screen on an M5 Mac).</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="../assets/images/app-advanced-speed-en.jpg" width="1080" height="1440" loading="lazy" alt="The Performance tab of the Advanced Settings dialog. From the top: Compute mode Fast (int8 cache), Speed with Standard (best quality), Fast and Fastest, Attention (experimental) with Standard, Fast (int8) and Sol-Attn (sparse), Denoiser reuse 2 (faster), Layer count (DiT blocks) 50 (all layers, standard) and Order to leave out with HyperFlow's order (standard) and H3-Tiny's order, with Restore Defaults and Close buttons at the bottom.">
+        <figcaption>The Performance tab in the same state (actual v0.13.1 screen on an M5 Mac). Attention (experimental) is at Standard.</figcaption>
+      </figure>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Item</th><th scope="col">Tab</th><th scope="col">Default</th><th scope="col">Values</th><th scope="col">Main effect</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="#size">Size</a></th><td>Basics</td><td>Preset (square, medium)</td><td>Chosen with Size in the prompt panel (only shown here)</td><td>Bigger is slower</td></tr>
+            <tr><th scope="row"><a href="#steps">Steps</a></th><td>Basics</td><td class="num">20</td><td class="num">2–40</td><td>More is slower; fewer lowers quality</td></tr>
+            <tr><th scope="row"><a href="#chain">Clip length for joined generation</a></th><td>Basics</td><td>About 7 s</td><td>About 7 s / About 5 s</td><td>Longer means fewer seams</td></tr>
+            <tr><th scope="row"><a href="#seed">Randomness</a></th><td>Basics</td><td>Random each time</td><td>Random each time / Fixed</td><td>Whether a result can be reproduced</td></tr>
+            <tr><th scope="row"><a href="#text-encoder">Text encoder (experimental)</a></th><td>Basics</td><td>Standard (Qwen3-VL-32B)</td><td>Standard and five light ones</td><td>The files and memory needed, and the result</td></tr>
+            <tr><th scope="row"><a href="#compute">Compute mode</a></th><td>Performance</td><td>Fast (int8 cache) on M5-class Macs, otherwise Low memory (SSD streaming)</td><td>3 modes</td><td>Speed, and the memory and disk needed</td></tr>
+            <tr><th scope="row"><a href="#speed">Speed</a></th><td>Performance</td><td>Standard (best quality)</td><td>Standard (best quality) / Fast / Fastest</td><td>Faster, but the result changes</td></tr>
+            <tr><th scope="row"><a href="#attention">Attention (experimental)</a></th><td>Performance</td><td>Standard</td><td>Standard / Fast (int8) / Sol-Attn (sparse) (shown only where supported)</td><td>Faster, but the result changes even with the same seed</td></tr>
+            <tr><th scope="row"><a href="#reuse">Denoiser reuse</a></th><td>Performance</td><td class="num">2</td><td class="num">1–3</td><td>Higher is faster; quality may drop</td></tr>
+            <tr><th scope="row"><a href="#layers">Layer count</a></th><td>Performance</td><td class="num">50 (all)</td><td class="num">35–50</td><td>Fewer is faster, but can break the audio; the order to leave out can be chosen</td></tr>
+            <tr><th scope="row"><a href="#lora">Add-on models (LoRA)</a></th><td>Add-on Models</td><td>None</td><td>Up to 8</td><td>Changes the look or the steps needed</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section section-narrow" id="size" aria-labelledby="size-title">
+      <h2 id="size-title">Size</h2>
+      <p>The size is chosen with “<span class="ui">Shape</span>” and “<span class="ui">Size</span>” under the prompt (see <a href="guide.html#size">Sizes and 2x upscaling</a>). The Basics tab of the advanced settings only shows the current size, as in “<span class="ui">Current: Custom 864×480</span>”; it can't be changed there.</p>
+      <h3>A size that isn't a preset (Custom…)</h3>
+      <p>Choose “<span class="ui">Custom…</span>” in the “<span class="ui">Size</span>” menu to open the “<span class="ui">Video Size</span>” sheet.</p>
+      <ul>
+        <li><strong>Width and height</strong>: enter the width and height of the finished video in pixels. “<span class="ui">Swap</span>” swaps them.</li>
+        <li><strong>Generate at half size and upscale 2x</strong>: generates at half the size, then doubles it. The upscale happens after generation, so it adds almost no time.</li>
+        <li><strong>Rounding</strong>: width and height are rounded to multiples of 32 within 256–1344 pixels, or to multiples of 64 within 512–2688 pixels with the 2x upscale. When the size used differs from what you typed, the sheet says so.</li>
+        <li><strong>Limit</strong>: the generated size (half the finished size when upscaling) must be at most 600,000 pixels. As the numbers change, the sheet shows “<span class="ui">Finished … · generated at … (… pixels / limit 600,000)</span>”, in red above the limit.</li>
+        <li><strong>Estimate</strong>: within the limit, the sheet also shows roughly how long it will take on this Mac.</li>
+      </ul>
+      <p>“<span class="ui">Use This Size</span>” applies the size; it can't be clicked while the size is above the limit. “<span class="ui">Cancel</span>” leaves the size as it was. Choosing Small, Medium or Large in the menu returns to the presets.</p>
+      <h3>Estimate on this Mac</h3>
+      <p>Below the size on the Basics tab, “<span class="ui">Estimate on this Mac: about … min</span>” shows roughly how long the current settings will take. It's worked out from this Mac's past generations, so it gets better as you generate more. If it's expected to take over an hour, a red note appears.</p>
+    </section>
+
+    <section class="section section-narrow" id="steps" aria-labelledby="steps-title">
+      <h2 id="steps-title">Steps</h2>
+      <p>How many times the video is refined, starting from noise. The default is 20; you can pick 2–40.</p>
+      <ul>
+        <li>Most of the generation time goes into these steps, so more steps take correspondingly longer.</li>
+        <li>Fewer steps are faster but lower the quality of detail and motion.</li>
+        <li>Turning on a Turbo LoRA switches to that LoRA's step count (4 or 8) automatically (see <a href="guide.html#lora">Using add-on models</a>).</li>
+        <li>Turning on a pi-H3 add-on model switches to the step count it is for (2 or 4), and no other step count generates. While it is on, “Speed” and “Denoiser reuse” are not used (see <a href="pi-h3.html">pi-H3</a>).</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="chain" aria-labelledby="chain-title">
+      <h2 id="chain-title">Clip length for joined generation</h2>
+      <p>Lengths over 15 seconds (and “15 s Joined”) are made from short videos, each continuing the one before, joined at an overlap of about 0.9 seconds. This picks how long each of those videos is: about 7 s (the default) or about 5 s.</p>
+      <ul>
+        <li>Longer clips mean fewer seams.</li>
+        <li>The last clip is shorter, to fit what is left.</li>
+        <li>It doesn't affect lengths made in one generation (1 to 15 seconds).</li>
+      </ul>
+      <p>See <a href="guide.html#chain">Making longer videos (joined generation)</a> in the guide for how to use it.</p>
+    </section>
+
+    <section class="section section-narrow" id="seed" aria-labelledby="seed-title">
+      <h2 id="seed-title">Randomness (seed)</h2>
+      <p>How the random number the generation starts from (the seed) is chosen.</p>
+      <ul>
+        <li><strong>Random each time</strong>: the default. Each generation uses a different seed, so the same prompt gives a different video every time.</li>
+        <li><strong>Fixed</strong>: uses the seed you enter. When you switch to it, the field holds the seed the last generation actually used. Any whole number from 0 to 18446744073709551615 works.</li>
+      </ul>
+      <p>With the same prompt, size, length and settings, the same seed gives the same video, which is handy for comparing the effect of a single setting. Changing the <a href="#speed">speed</a>, the <a href="#attention">attention</a> setting, the layer count or the <a href="#compute">compute mode</a> can change the video even with the same seed.</p>
+      <p>When a project makes several videos in a row with Fixed selected, only the first video uses that seed; the rest get random seeds.</p>
+      <p>You can see a finished video's seed under “<span class="ui">Settings Used…</span>” above the preview, and “<span class="ui">Use the Same Seed</span>” puts it back in this field.</p>
+    </section>
+
+    <section class="section section-narrow" id="text-encoder" aria-labelledby="text-encoder-title">
+      <h2 id="text-encoder-title">Text encoder (experimental)</h2>
+      <p>The part that turns the prompt (and pictures) into what the video model reads. The default, <span class="ui">Standard (Qwen3-VL-32B)</span>, is the one MiniMax H3 ships with, in the model folder (about 18 GB). From v0.13.0 a light text encoder, a small model in its place, can be chosen instead: the 32B need not be kept, and reading the prompt takes less memory.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Choice</th><th scope="col">Download</th><th scope="col">Good at, and what to watch</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Qwen3-VL-4B + key</th><td class="num">about 9.2 GB</td><td>The same tokenizer as H3: Japanese lines written in kanji are spoken more faithfully, and English holds. Japanese prose is weak, as with the 32B, so describe the scene in English.</td></tr>
+            <tr><th scope="row">Qwen3-VL-4B + key (4 layers)</th><td class="num">about 9.2 GB</td><td>A key that reads four layers of the 4B. Closer to the 32B by the numbers than the one-layer key; in the dialogue scenes tried it kept the 32B's composition.</td></tr>
+            <tr><th scope="row">Qwen3-VL-2B + key</th><td class="num">about 4.6 GB</td><td>The smallest choice. A little further from the 32B than the 4B.</td></tr>
+            <tr><th scope="row">Qwen3.5-9B + projection + LoRA</th><td class="num">about 19.9 GB</td><td>Strong at Japanese prose, sometimes closer to the prompt than the 32B. Lines in kanji tend to break, so write spoken lines in kana.</td></tr>
+            <tr><th scope="row">Qwen3.5-9B (4-bit) + projection + LoRA</th><td class="num">about 6.5 GB</td><td>The 9B's MLX 4-bit conversion: a smaller download, a little further from the 32B than the 9B (the picture holds, the composition changes).</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><strong>Works with</strong>: text to video, first and last frames, reference images and RefMods. MiniMax H3 Image takes them too, from "Text encoder" in the image model menu, also for edits with reference images (P-H3-Image uses Standard only).</li>
+        <li><strong>Does not work with</strong>: reference videos and audio, continuations, joined generation and given audio. A generation that needs them does not start and says why.</li>
+        <li><strong>Reading pictures</strong>: the Qwen3-VL keys were fitted on text, so their reading of pictures is further from the 32B's than the 9B's. In the scenes tried, people and objects held, but the composition sometimes changed.</li>
+        <li><strong>The same seed</strong> gives a different video from Standard.</li>
+      </ul>
+      <p><strong>Setting one up</strong>: choose it under "<span class="ui">Text encoder</span>" on the <span class="ui">Basics</span> tab of the Advanced Settings and press <span class="ui">Set up…</span>. The app downloads the files of the revisions it pins from Hugging Face and checks every file's SHA-256 (a download that stops resumes where it left off). Every file is declared Apache-2.0 by its model card; videos made with them remain under MiniMax H3's license. A light text encoder that is set up can be deleted with <span class="ui">Manage…</span>, then <span class="ui">Delete the Model…</span>.</p>
+      <p>A model can also be imported without Qwen3-VL-32B; its videos are then made with a light text encoder. Which text encoder a video was made with is shown in its <span class="ui">Settings Used…</span>.</p>
+    </section>
+
+    <section class="section section-narrow" id="compute" aria-labelledby="compute-title">
+      <h2 id="compute-title">Compute mode</h2>
+      <p>How the model is loaded and computed. It mainly changes the speed and the memory and disk needed. The modes compute at slightly different precision, so the same seed isn't guaranteed to give exactly the same result in every mode.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Mode</th><th scope="col">How it works</th><th scope="col">Suited to</th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row">Fast (int8 cache)</th>
+              <td>Computes while reading an int8 cache made in advance. The fastest mode.</td>
+              <td>GPUs with tensor units (M5 and later). The cache needs about 19.3 GB of disk per model (FL2VA and Ref2VA each need their own).</td>
+            </tr>
+            <tr>
+              <th scope="row">Resident (for plenty of memory, no cache)</th>
+              <td>Loads the whole model into memory at each launch. No cache is made.</td>
+              <td>Macs with plenty of memory. Uses about 18 GiB in int8 on M5 and later, or about 37 GiB in BF16 on other Macs.</td>
+            </tr>
+            <tr>
+              <th scope="row">Low memory (SSD streaming)</th>
+              <td>Computes from the original model, reading only the parts it needs from the SSD.</td>
+              <td>Any Apple silicon Mac. Uses little memory, but is slower.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><strong>Building the cache</strong>: if you pick Fast (int8 cache) and there's no cache yet, “<span class="ui">There is no int8 cache yet.</span>” appears. Click “<span class="ui">Build Cache…</span>” to make it inside the app.</li>
+        <li><strong>Red notes</strong>: with Resident on a Mac with little memory (under 32 GB on M5 and later, under 64 GB otherwise), or with SSD streaming at a large size and 10 seconds or more, the app warns that swapping may make it very slow.</li>
+      </ul>
+      <p class="small muted">Fast (int8 cache) can only be chosen on an M5-class GPU.</p>
+    </section>
+
+    <section class="section section-narrow" id="speed" aria-labelledby="speed-title">
+      <h2 id="speed-title">Speed and attention (experimental)</h2>
+      <p>“Speed” skips part of the work to go faster. Because what's skipped changes, <strong>the composition and details change even with the same seed</strong>.</p>
+      <ul>
+        <li><strong>Standard (best quality)</strong>: computes everything.</li>
+        <li><strong>Fast</strong>: reuses the Transformer's results between steps. The app's description gives about 2.7x for the DiT part at 5 seconds and 20 steps. Image quality holds, but the composition differs from Standard.</li>
+        <li><strong>Fastest</strong>: on top of Fast, computes some tokens together. About 2.9x for the DiT part. Fine detail can get slightly softer.</li>
+      </ul>
+      <p>While Fast or Fastest is selected, <a href="#reuse">denoiser reuse</a> below runs at 1.</p>
+      <h3 id="attention">Attention (experimental)</h3>
+      <p>Below “<span class="ui">Speed</span>”, this chooses how attention is computed. It is shown only on M5-class Macs (GPUs with neural accelerators) and a build that supports it. The default is “<span class="ui">Standard</span>”, and you pick one of three, so “Fast (int8)” and “Sol-Attn (sparse)” can't be used together.</p>
+      <ul>
+        <li><strong>Standard</strong>: computes the attention in full.</li>
+        <li><strong>Fast (int8)</strong>: the same as the former “Fast mode (experimental)”. Computes attention in int8 on the M5's neural accelerators. The longer the video, the bigger the gain: the app's description gives about 1.4x at 15 seconds and 20 steps, with about 1.3 GB more memory. Short videos gain little and can even be slower in some conditions. The video changes even with the same seed. Combinations with the speed setting and reuse haven't been fully tested.</li>
+        <li><strong>Sol-Attn (sparse)</strong>: computes attention in int8 on the M5's neural accelerators and also skips (approximates) the parts that matter little. The first 2 layers and the text and audio part are never skipped. Choosing it shows “<span class="ui">Sparsity</span>”, with “<span class="ui">Faster (0.5)</span>” and “<span class="ui">Fastest (1.0)</span>”.</li>
+      </ul>
+      <p class="small">For example, a 512×512, 15-second video on an M5 with 24 GB took 30:08 at Standard and 9:25 with Fastest plus Fast (int8) (see <a href="./#performance">How long it takes</a> on the top page).</p>
+      <h3>What was checked with Sol-Attn (sparse)</h3>
+      <p>Sol-Attn is experimental. The numbers below were measured on an M5 MacBook Pro with 24 GB, one run each.</p>
+      <ul>
+        <li><strong>20 steps, 5 seconds</strong> (compute mode Fast (int8 cache), reuse 2): denoising took 16–20% less time at 512×512 and 24–37% less at 960×544. Under the same conditions, Fast (int8) took 4% and 13% less. The bigger the picture, the bigger the gain.</li>
+        <li><strong>Memory</strong>: at 960×544, peak memory went from 4.71 GiB to 6.89 GiB.</li>
+        <li><strong>pi-H3 in 2 steps at 864×480, 5 seconds</strong>: the whole generation went from about 137 s to about 101 s (Faster) and about 95 s (Fastest), with about 1 GB more memory (see <a href="pi-h3.html">pi-H3</a>).</li>
+        <li><strong>Result</strong>: the same seed gives a different picture and sound from Standard, about as different as with Fast (int8). The picture did not break up, and no blocky seams were seen.</li>
+        <li><strong>Not checked</strong>: clips of 10 seconds or more, generation from images, Low memory (SSD streaming), and combining it with Fast or Fastest under “<span class="ui">Speed</span>”.</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="reuse" aria-labelledby="reuse-title">
+      <h2 id="reuse-title">Denoiser reuse (reuse)</h2>
+      <p>Runs the model only once every N times and fills in the rest from earlier results, to go faster. The default is 2; you can pick 1–3.</p>
+      <ul>
+        <li><strong>1 (standard)</strong>: runs the model every time.</li>
+        <li><strong>2 (faster)</strong>: the default.</li>
+        <li><strong>3 (fastest)</strong>: faster still, but quality may drop.</li>
+      </ul>
+      <p>While the speed is Fast or Fastest, this can't be changed and runs at 1. Your value is kept and used again when you go back to Standard (best quality). With 7 steps or fewer, a value of 2 or more leaves very few real model runs, so a red note appears.</p>
+    </section>
+
+    <section class="section section-narrow" id="layers" aria-labelledby="layers-title">
+      <h2 id="layers-title">Layer count (DiT blocks)</h2>
+      <p>How many of the model's 50 layers (DiT blocks) to use. The default is 50 (all layers); you can pick 35–50. Below 50, the least influential layers are skipped to go faster. This works independently of the speed setting.</p>
+      <p>From v0.13.1, “<span class="ui">Order to leave out</span>” below it chooses which blocks go first.</p>
+      <ul>
+        <li><strong>HyperFlow's order (standard)</strong>: the order used so far. It leaves out first the blocks that HyperFlow H3 Flash, a distilled H3, removed or shrank the most.</li>
+        <li><strong>H3-Tiny's order</strong>: uses H3-Tiny's measurements of each block's influence (H3-Tiny is H3 pruned to 17B). It leaves out the least influential blocks first and keeps the blocks the audio depends on most.</li>
+      </ul>
+      <p>In the scenes tried (a cat, ambient sound, talking, a violin, reference pictures; pi-H3 and the regular H3), HyperFlow's order at 42–43 layers broke the background sound, while H3-Tiny's kept the audio and the reference pictures down to 43 layers. The DiT part takes about 15% less time. At 42 layers, with two reference pictures, the second picture sometimes appeared as it is.</p>
+      <div class="warn">
+        <p><strong>Fewer layers can break the audio.</strong> With HyperFlow's order, at 45 layers the audio was confirmed to turn into heavy noise; with H3-Tiny's order, the audio broke at 40 layers. The video changes too. Leave it at 50 until you're comfortable.</p>
+      </div>
+    </section>
+
+    <section class="section section-narrow" id="lora" aria-labelledby="lora-title">
+      <h2 id="lora-title">Add-on models (LoRA)</h2>
+      <p>Switch the LoRAs registered in the “<span class="ui">Model Manager</span>” on or off here and set their strength. “<span class="ui">Manage…</span>” opens the Model Manager. You don't need any LoRA to make videos. See <a href="guide.html#lora">Using add-on models (LoRA)</a> in the guide for details.</p>
+      <p>The Add-on Models tab is always there. When the selected model can't use add-on models, as with HyperFlow H3 Flash, it says in red “<span class="ui">The selected model (HyperFlow H3 Flash) cannot use add-on models (LoRA).</span>” and the list is greyed out. The add-on models switched on stay on and are used again after switching to a regular MiniMax-H3 model.</p>
+    </section>
+
+    <section class="section section-narrow" id="presets" aria-labelledby="presets-title">
+      <h2 id="presets-title">Restore Defaults and presets</h2>
+      <ul>
+        <li><strong>Restore Defaults</strong>: the button at the bottom left of the dialog. Puts every item back to its default and turns off any LoRAs. The size goes back to square, medium.</li>
+        <li><strong>Presets</strong>: choose “<span class="ui">Save Current Settings as Preset…</span>” from “<span class="ui">Presets</span>” at the top right of the prompt panel to save the shape, size, length and the advanced settings (LoRAs included) under a name. The prompt isn't included. “<span class="ui">Make Default</span>” picks the default preset. A new window with no project open starts with an empty prompt, no input files and the default preset's settings. “<span class="ui">Advanced Settings · modified</span>” means the settings differ from the default preset, and “<span class="ui">Restore Defaults</span>” in Advanced Settings goes back to it (length and joined generation stay as they are). With “<span class="ui">None (App Defaults)</span>”, the app's own defaults are the reference. Opening a project brings back that project's prompt and settings.</li>
+        <li><strong>Projects</strong>: when a project is open, its settings are saved in the project too (see <a href="guide.html#projects">Projects and batches</a>).</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="general" aria-labelledby="general-title">
+      <h2 id="general-title">General Settings: overview and opening</h2>
+      <p>Open it with “<span class="ui">General Settings…</span>” in the app menu (H3cApp) (⌥⌘,). It also opens from “<span class="ui">General Settings…</span>” in the panel that the status icon in the toolbar (“<span class="ui">Ready</span>” and so on) shows when clicked.</p>
+      <p>These settings are for the whole app and apply to every window. There are four tabs: “<span class="ui">Generation</span>”, “<span class="ui">Saved Quality</span>”, “<span class="ui">API</span>” and “<span class="ui">Tutorials</span>”. A change made during a generation takes effect from the next video.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Tab</th><th scope="col">Item</th><th scope="col">Default</th><th scope="col">Main effect</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Generation</th><td><a href="#adaln">Speed up the condition computation with an approximation</a></td><td>On</td><td>About 10 s faster per video</td></tr>
+            <tr><th scope="row">Generation</th><td><a href="#preview">Show progress previews while making images</a></td><td>On</td><td>Shows an image as it takes shape (generation time about the same)</td></tr>
+            <tr><th scope="row">Generation</th><td><a href="#preview">Show progress previews while making videos</a></td><td>Off</td><td>Shows a frame as it takes shape (generation time about the same)</td></tr>
+            <tr><th scope="row">Saved Quality</th><td><a href="#saved-quality">Quality of Saved Videos</a></td><td>High</td><td>Picture quality and file size</td></tr>
+            <tr><th scope="row">API</th><td><a href="#api">Use the API</a></td><td>Off</td><td>Whether scripts can drive the app over HTTP</td></tr>
+            <tr><th scope="row">API</th><td><a href="#api">Let other devices on the same network use the API</a></td><td>Off</td><td>Whether other Macs and phones can use the API</td></tr>
+            <tr><th scope="row">Tutorials</th><td>Show tutorials for features you use for the first time / Show tutorials of new features</td><td>On</td><td>Whether feature tours start by themselves (Help &gt; Tutorials opens them any time)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section section-narrow" id="adaln" aria-labelledby="adaln-title">
+      <h2 id="adaln-title">Speeding up the condition computation (General Settings &gt; Generation)</h2>
+      <p>“<span class="ui">Speed up the condition computation with an approximation</span>” computes the per-step conditions (AdaLN) from a small approximation file. It is on by default.</p>
+      <ul>
+        <li><strong>Speed</strong>: about 10 s faster per video, in every <a href="#compute">compute mode</a>.</li>
+        <li><strong>First run</strong>: the first generation with each model spends about 7 s building a file of about 0.6 GB, shown as “Preparing the computation (first time only)”.</li>
+        <li><strong>Result</strong>: the approximation error is about the size of the rounding error in the original computation, but the same seed gives a slightly different video than with it off.</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="preview" aria-labelledby="preview-title">
+      <h2 id="preview-title">Progress previews (General Settings &gt; Generation)</h2>
+      <p>“<span class="ui">Progress Previews</span>” has two switches. “<span class="ui">Show progress previews while making images</span>” (on by default) shows an image taking shape at each step; it uses a small converter inside the app, so nothing is downloaded. The rest is about “<span class="ui">Show progress previews while making videos</span>” (off by default). With it on, the preview area shows a frame of the video taking shape a few times while noise is removed (about five per video), so you can stop early if it isn't what you wanted. Joined generation and batches show them for each video.</p>
+      <ul>
+        <li><strong>How it works</strong>: the finished video the model currently predicts is turned into a picture by a small decoder (taeh3 from madebyollin/taehv, MIT license). The heavy video VAE doesn't run, so generation time barely changes (on an M5, landscape small, 3 s, 20 steps took the same time with and without it).</li>
+        <li><strong>First preview</strong>: it appears once noise removal is a little way along (around step 3 of 20). Until then the preview area says one is coming.</li>
+        <li><strong>What you see</strong>: blurry at first, closer to the result with each step. The finished video differs in the details.</li>
+        <li><strong>Download</strong>: the decoder (22.7 MB) is downloaded the first time you turn this on.</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="saved-quality" aria-labelledby="saved-quality-title">
+      <h2 id="saved-quality-title">Saved quality (General Settings &gt; Saved Quality)</h2>
+      <p>The quality at which the app saves its videos, in HEVC: generated videos, and also joined exports, enlarged copies and imported videos. The default is “High”.</p>
+      <ul>
+        <li><strong>Standard</strong>: smaller files, about a third of High. Fine blocks can show in bright, smooth areas such as skin.</li>
+        <li><strong>High</strong>: the default.</li>
+        <li><strong>Highest</strong>: the blocks all but disappear, but files are about three times the size of High.</li>
+      </ul>
+      <p>A video can't be raised to a higher quality after it is saved. The codec for exports (Export as H.264) and the export quality are chosen when exporting.</p>
+    </section>
+
+    <section class="section section-narrow" id="api" aria-labelledby="api-title">
+      <h2 id="api-title">API (General Settings &gt; API)</h2>
+      <p>With “<span class="ui">Use the API</span>” on, H3cApp offers an API that this Mac can use (off by default; once turned on, it stays on at the next launch), so scripts can start generations or check on them. See the <a href="https://github.com/JunzoKamahara/H3cApp/blob/main/docs/API.md#api">API reference</a> for details. This tab gathers what you need to use it.</p>
+      <ul>
+        <li><strong>Status and address</strong>: whether the API is accepting requests, and its address (<code>http://127.0.0.1:8420</code>), with “<span class="ui">Copy</span>” to copy it.</li>
+        <li><strong>Access token</strong>: every API request needs an “<code>Authorization: Bearer &lt;token&gt;</code>” header. “<span class="ui">Show</span>” shows the token and “<span class="ui">Copy</span>” copies it. “<span class="ui">Regenerate…</span>” makes a new token; the current one stops working at once.</li>
+        <li><strong>Token file</strong>: the token is also written to <code>~/Library/Application Support/H3cApp/api-token</code>. It normally changes every time the app starts, so have scripts read it from this file each time. “<span class="ui">Copy curl Example</span>” copies a command that reads this file and checks the API's status.</li>
+      </ul>
+      <h3>Access from other devices</h3>
+      <p>With “<span class="ui">Let other devices on the same network use the API</span>” on, other Macs and phones can use the API too, with an address shown there (this Mac's name or IP address) and the token. It is off by default.</p>
+      <ul>
+        <li>While it is on, the token stays the same when the app quits. Turning it off makes a new token.</li>
+        <li>The first time you turn it on, macOS may ask whether to accept incoming network connections.</li>
+      </ul>
+      <div class="warn">
+        <p><strong>Traffic is not encrypted.</strong> Devices on the same network could read the token, prompts and videos. Use this only on a network you trust, such as your home's.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="https://github.com/JunzoKamahara/H3cApp">GitHub</a></li>
+        <li><a href="https://github.com/JunzoKamahara/H3cApp/issues">Report a problem (Issues)</a></li>
+        <li><a href="https://github.com/JunzoKamahara/H3cApp/blob/main/README.md">README</a></li>
+        <li><a href="faq.html#license">License</a></li>
+        <li><a href="../settings.html?lang=ja" hreflang="ja" lang="ja">日本語</a></li>
+      </ul>
+      <p>H3cApp by Junzo Kamahara, Faculty of Data Science, Osaka Seikei University</p>
+      <p class="small muted">H3cApp is a macOS app based on <a href="https://github.com/antirez/h3.c">h3.c</a> by Salvatore Sanfilippo (antirez) (MIT License). Videos are generated with <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a>, a video generation model by MiniMax, which comes under its own license, the MiniMax H3 Community License.</p>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js" defer></script>
+</body>
+</html>

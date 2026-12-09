@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en" data-alt-href="../guide.html">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="../assets/js/lang.js"></script>
+  <title>Guide — H3cApp</title>
+  <meta name="description" content="Using H3cApp: two ways to make video from images, projects and batches, the three speed settings, sizes and 2x upscaling, and writing prompts.">
+  <link rel="canonical" href="https://junzokamahara.github.io/H3cApp/en/guide.html">
+  <link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/guide.html">
+  <link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://junzokamahara.github.io/H3cApp/guide.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="H3cApp">
+  <meta property="og:title" content="Guide — H3cApp">
+  <meta property="og:description" content="Making video from images, projects and batches, the speed settings, sizes and 2x upscaling.">
+  <meta property="og:url" content="https://junzokamahara.github.io/H3cApp/en/guide.html">
+  <meta property="og:image" content="https://junzokamahara.github.io/H3cApp/assets/images/og-image-en.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3cApp</a>
+      <nav class="site-nav" aria-label="Site">
+        <ul>
+          <li><a href="./#examples">Examples</a></li>
+          <li><a href="./#requirements">Requirements</a></li>
+          <li><a href="getting-started.html">Getting started</a></li>
+          <li><a href="guide.html" aria-current="page">Guide</a></li>
+          <li><a href="image.html">Images</a></li>
+          <li><a href="gguf.html">GGUF</a></li>
+          <li><a href="faq.html">Troubleshooting</a></li>
+          <li><a href="https://github.com/JunzoKamahara/H3cApp">GitHub</a></li>
+          <li class="lang-switch"><a href="../guide.html?lang=ja" hreflang="ja" lang="ja">日本語</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <h1>Guide</h1>
+      <p class="lead">Once your first video works, move on to image-based generation and batches in a project. This page follows H3cApp v0.9.0 with macOS set to English.</p>
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#images">Making video from images</a></li>
+          <li><a href="#lipsync">Matching a voice or song (lip sync)</a></li>
+          <li><a href="#projects">Projects and batches</a></li>
+          <li><a href="#speed">The three speed settings</a></li>
+          <li><a href="#size">Sizes and 2x upscaling</a></li>
+          <li><a href="#upscale">Enlarging afterwards</a></li>
+          <li><a href="#continue">Continuing a video</a></li>
+          <li><a href="#chain">Making longer videos (joined generation)</a></li>
+          <li><a href="#prompts">Writing prompts</a></li>
+          <li><a href="#lora">Using add-on models (LoRA, optional)</a></li>
+          <li><a href="#advanced">For advanced users</a></li>
+          <li><a href="image.html">Making and editing still images (separate page, from v0.10.0)</a></li>
+          <li><a href="upscale.html">Enlarging videos explained (separate page)</a></li>
+          <li><a href="refmod.html">RefMods (saved references) explained (separate page)</a></li>
+          <li><a href="settings.html">Advanced settings explained (separate page)</a></li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="section section-narrow" id="images" aria-labelledby="images-title">
+      <h2 id="images-title">Making video from images</h2>
+      <p>Choose “<span class="ui">From images</span>” at the top left of the panel, then one of two ways to use images. They mean quite different things, so pick by what you want.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col"></th><th scope="col">First/last image</th><th scope="col">Reference images, videos and audio</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">What it does</th><td>Makes a video that starts from your image. Add a last image too and it leads into that.</td><td>Makes a new video that takes after the images, videos and audio (a person, a mood, a sound). The first frame is not necessarily the reference image.</td></tr>
+            <tr><th scope="row">Model needed</th><td>FL2VA (the one you download first)</td><td>Ref2VA (<a href="getting-started.html#models">added later</a>). With “Fast (int8 cache)” on an M5-class Mac, build a cache for Ref2VA too.</td></tr>
+            <tr><th scope="row">How to set it</th><td>Pick an image under “<span class="ui">First image</span>” and, if needed, “<span class="ui">Also Set the Last Image…</span>”</td><td>Add files with “<span class="ui">Choose Files…</span>”. They are used in the order added; to change the order, remove and add again.</td></tr>
+            <tr><th scope="row">Notes</th><td>Images are center-cropped to the shape being generated.</td><td>Audio alone can't be the only reference; combine it with an image or video. Large reference videos make generation much longer.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Examples</h3>
+      <ul>
+        <li><strong>First image</strong>: use a landscape photo you took and bring it to life with a prompt like “clouds drift slowly, leaves sway”.</li>
+        <li><strong>Reference</strong>: add a character image as a reference and make a new scene with a prompt like “the character walks through a park”.</li>
+      </ul>
+      <p class="small">Click a file name in the prompt panel to see the image or video in use. A generated video can also be added as a reference with “<span class="ui">Use as Reference</span>” in the preview.</p>
+      <p class="small">From v0.10.0 you can make that first picture inside H3cApp: switch the panel to “<span class="ui">Image</span>”, make a still image, then press “<span class="ui">Make a Video from This Image</span>”. See <a href="image.html">Making and editing still images</a>.</p>
+      <h3>RefMods (saved references)</h3>
+      <p>“<span class="ui">Save as RefMod…</span>” on a reference row encodes that image, video or audio once and keeps it as a small file (.safetensors). Saved RefMods are listed under “<span class="ui">RefMod</span>” in “<span class="ui">Model Manager</span>”, and “<span class="ui">Add RefMod…</span>” in the references puts one into any generation. Nothing is encoded again, and the text encoder is not shown it, so the prompt needs no <code>&lt;Picture n&gt;</code>. The RefMods it makes are Full, holding what the ordinary reference would, and several pictures of one character can be stacked into one. Files made with ComfyUI-MiniMaxH3Mod for ComfyUI load too, compressed ones included. <a href="refmod.html">Using RefMods (saved references)</a> explains how to make and use them.</p>
+    </section>
+
+    <section class="section section-narrow" id="lipsync" aria-labelledby="lipsync-title">
+      <h2 id="lipsync-title">Matching a voice or song (lip sync)</h2>
+      <p>Pick an audio file of a voice or a song, and the picture, such as mouth movements, is made to match it. The video's sound is that audio itself.</p>
+      <ol class="steps">
+        <li><strong>Pick the audio.</strong> Click “<span class="ui">Match a Voice or Song (Lip Sync)…</span>” in the panel and choose an audio file (a video file with sound works too).</li>
+        <li><strong>Set where it starts.</strong> Enter the second to start from in the “<span class="ui">s onward</span>” field. As much audio as the video's length is used from there.</li>
+        <li><strong>Write the prompt and generate.</strong> Describe who is speaking or singing, where and how. It works with “<span class="ui">From text</span>” and with a first image under “<span class="ui">From images</span>” (such as a photo of the speaker).</li>
+      </ol>
+      <ul>
+        <li><strong>Size</strong>: medium or larger is recommended. At landscape small (448×256), colored glowing spots appear more often.</li>
+        <li><strong>Length</strong>: if the audio is shorter than the video, the rest is silent. A start past the end of the audio can't be generated.</li>
+        <li><strong>Long audio</strong>: with <a href="#continue">continuing a video</a> or <a href="#chain">joined generation</a>, the audio's start moves on by itself for each clip, so you can follow a long recording.</li>
+        <li><strong>Time</strong>: it takes about as long as generating without audio.</li>
+        <li>To stop using it, click “<span class="ui">Remove</span>”.</li>
+      </ul>
+      <div class="warn">
+        <p>When you use someone else's voice, song or photo, mind copyright and portrait rights and get the person's consent. Don't make videos that pass themselves off as a real person.</p>
+      </div>
+    </section>
+
+    <section class="section section-narrow" id="projects" aria-labelledby="projects-title">
+      <h2 id="projects-title">Projects and batches</h2>
+      <p>A project is a folder that keeps the prompt and settings, copies of the reference files, and the generated videos together. It defaults to <code>~/Movies/H3cApp/&lt;name&gt;</code>. Every video you generate is kept in a project, with its settings record (.json) and latent file (.h3lt, used to continue it and for Open-H3 regeneration).</p>
+      <h3>Creating and opening projects</h3>
+      <ul>
+        <li>Use the project menu at the top left (folder icon), or the project menu in the menu bar.</li>
+        <li>“<span class="ui">New Project…</span>”: name it and choose where to save it. The current prompt, settings and reference files go in.</li>
+        <li><strong>Untitled projects</strong> (from v0.7.10): a new window opens on an “Untitled Project” (unless it reopens the last project at launch). Videos made there are kept like any project’s. They are named “Untitled Project”, “Untitled Project 2” and so on, with a number no other untitled project has.</li>
+        <li>“<span class="ui">Save as Project…</span>”: gives an untitled project a name and a location; its folder moves there with every video made so far.</li>
+        <li>An untitled project closed without any video goes away. One with videos stays and is listed under “Recent Projects” with the date it was made. After “<span class="ui">Close Project</span>”, the window goes on with a new untitled project.</li>
+        <li>“<span class="ui">Open Project…</span>” and “Recent Projects”: opening a saved project brings its prompt and settings back.</li>
+      </ul>
+      <h3>Several videos with the same settings</h3>
+      <ol class="steps">
+        <li>Choose a count such as 3 with the count button below the prompt field (1 to 20).</li>
+        <li>Generate: videos are made one after another with different seeds and saved in the open project (an untitled one too). With “Randomness” set to “Fixed”, only the first video uses that seed; the rest get random seeds.</li>
+      </ol>
+      <h3>Viewing and reusing videos</h3>
+      <p>“<span class="ui">Project Videos and Images…</span>” in the project menu opens the list.</p>
+      <ul>
+        <li>“<span class="ui">Show</span>” (or click the thumbnail): shows it in the preview and puts its prompt and settings back in the panel with the seed fixed.</li>
+        <li>“<span class="ui">Restore Settings</span>”: puts that video's prompt and settings back in the panel with its seed fixed, so generating makes the same video again.</li>
+        <li>“<span class="ui">Use as Reference</span>”: adds that video as a reference video (needs Ref2VA).</li>
+        <li>“<span class="ui">More</span>” → “<span class="ui">Continue This Video</span>” / “<span class="ui">Join Up to Here and Export</span>”: see <a href="#continue">Continuing a video</a>.</li>
+        <li>“<span class="ui">More</span>” → “<span class="ui">Move to Another Project…</span>” (from v0.7.10): pick a project (a recent one, or a folder) and the video moves there with its settings record and latent file; a joined generation takes its clips folder along. The reference files the record uses are copied there, and a name already taken gets “-2” and so on. Moving a video exported by joining others leaves those videos where they are.</li>
+        <li>“<span class="ui">Delete…</span>”: moves the video and its settings record to the Trash.</li>
+      </ul>
+      <p class="small">“<span class="ui">Settings Used…</span>” above the preview shows the settings of the video on screen, and “<span class="ui">Back to the Form</span>” puts them back in the panel.</p>
+    </section>
+
+    <section class="section section-narrow" id="speed" aria-labelledby="speed-title">
+      <h2 id="speed-title">The three speed settings</h2>
+      <p>The “<span class="ui">Performance</span>” tab of “<span class="ui">Advanced Settings</span>” has three settings that affect speed. Their names are similar, but they are different things.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Choices</th><th scope="col">What changes</th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row">Compute mode</th>
+              <td>Fast (int8 cache) / Resident (for plenty of memory, no cache) / Low memory (SSD streaming)</td>
+              <td>How the model is loaded and computed; choose it for your Mac. “Fast (int8 cache)” needs an M5-class GPU. Resident is for Macs with plenty of memory.</td>
+            </tr>
+            <tr>
+              <th scope="row">Speed</th>
+              <td>Standard (best quality) / Fast / Fastest</td>
+              <td>Skips part of the work to go faster. Because the shortcuts differ, the result can change even with the same seed.</td>
+            </tr>
+            <tr>
+              <th scope="row">Attention (experimental)</th>
+              <td>Standard / Fast (int8) / Sol-Attn (sparse) (Standard by default)</td>
+              <td>A separate feature shown only on supported M5 Macs. “Fast (int8)” is the former fast mode: it helps most with long videos and may not speed up short or small ones. “Sol-Attn (sparse)” is a further experimental choice that skips the parts that matter little; it helps more the bigger the picture. Either way the result changes even with the same seed.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Start with the defaults and a small video, and try the speed setting if the wait is too long. Under “Size” on the Basics tab of the advanced settings, the app shows a rough estimate for the current settings, based on this Mac's past generations.</p>
+      <p class="small muted">Every advanced setting is explained in <a href="settings.html">Advanced settings explained</a>, including “Steps”, “Denoiser reuse” and “Layer count”. Fewer layers can break the audio, so leave them alone until you are comfortable.</p>
+    </section>
+
+    <section class="section section-narrow" id="size" aria-labelledby="size-title">
+      <h2 id="size-title">Sizes and 2x upscaling</h2>
+      <p>Choose with “<span class="ui">Shape</span>” and “<span class="ui">Size</span>” below the prompt field. Larger sizes take longer.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Shape</th><th scope="col">Small</th><th scope="col">Medium</th><th scope="col">Large</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Square</th><td class="num">256×256</td><td class="num">512×512</td><td class="num">768×768</td></tr>
+            <tr><th scope="row">Landscape</th><td class="num">448×256</td><td class="num">672×384</td><td class="num">960×544</td></tr>
+            <tr><th scope="row">Portrait</th><td class="num">256×448</td><td class="num">384×672</td><td class="num">544×960</td></tr>
+          </tbody>
+          <caption>Generated sizes (v0.5.0). The default is Square, Medium.</caption>
+        </table>
+      </div>
+      <ul>
+        <li><strong>2x upscale</strong>: turn on “<span class="ui">Upscale 2x</span>” in the Size menu to enlarge the generated video 2x in each direction with high-quality resampling. It is not AI super-resolution that draws in detail. The upscale itself takes very little time. Example: Landscape, Large upscaled 2x is 1920×1088 (not exactly 1920×1080). A finished video can also be <a href="#upscale">enlarged afterwards</a>, AI upscaling included.</li>
+        <li><strong>Custom size</strong>: choose “<span class="ui">Custom…</span>” in the “<span class="ui">Size</span>” menu to enter the finished width and height. The generated size is limited to 600,000 pixels. See <a href="settings.html#size">Size in Advanced settings explained</a> for details.</li>
+        <li><strong>Length</strong>: 1 to 15 seconds in one generation. Because of how the model works, the actual length comes out a little longer (choosing 5 s gives about 5.2 s). Longer videos come from <a href="#chain">joined generation</a>.</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="upscale" aria-labelledby="upscale-title">
+      <h2 id="upscale-title">Enlarging afterwards</h2>
+      <p>A finished video can be enlarged afterwards (from v0.6.8). It works on other video files too, not only on videos made in H3cApp. Every method runs inside the app, with no other program. <a href="upscale.html">Enlarging videos</a> explains how to choose a method and set up its model in detail.</p>
+      <ol class="steps">
+        <li><strong>Pick the video.</strong> For the video shown in the window, choose “<span class="ui">Video</span>” → “<span class="ui">Enlarge the Video Shown…</span>” in the menu bar. A project video can also be picked with “<span class="ui">More</span>” → “<span class="ui">Make an Enlarged Copy…</span>” in “<span class="ui">Project Videos and Images…</span>”. For any other video file, choose “<span class="ui">Video</span>” → “<span class="ui">Enlarge a Video File…</span>”.</li>
+        <li><strong>Choose the upscaler, then the scale.</strong> The sheet shows the scales that upscaler can make, each with the size it makes. Besides 1.5x, 2x, 3x and 4x, “<span class="ui">Custom</span>” takes a scale with up to two decimals and shows the resulting size. The AI upscalers also offer “<span class="ui">Same size</span>”, which keeps the size and redraws the fine detail. Scales stop at 8x for Standard and MetalFX and at 4x for the AI upscalers, and every upscaler stops at 4096 pixels a side.</li>
+        <li><strong>Click “<span class="ui">Enlarge</span>”.</strong> A project video gets a new copy in the project, its name ending in the scale (for example <code>_x2</code>); for another video you choose where to save it, and “<span class="ui">Show in Finder</span>” in the message at the end opens where it went. While it runs, the top of the window shows how far it has got, with “<span class="ui">Cancel</span>”.</li>
+      </ol>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Upscaler</th><th scope="col">How it works</th><th scope="col">Suits</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Standard (high-quality resize)</th><td>The same high-quality resampling as “<span class="ui">Upscale 2x</span>”</td><td>Anything, keeping the look as it is. Closest to the original, with the least flicker</td></tr>
+            <tr><th scope="row">MetalFX (edge-preserving)</th><td>Apple's MetalFX, enlarging along the edges and sharpening a little</td><td>A little sharper than Standard</td></tr>
+            <tr><th scope="row">Real-ESRGAN General (AI upscaling)</th><td>AI that fills in detail while enlarging</td><td>Live action and general footage; since it draws in detail, patterns the original doesn't have can appear</td></tr>
+            <tr><th scope="row">Real-ESRGAN Anime (AI upscaling)</th><td>AI that crisps up lines and flat colours</td><td>Anime and illustration-style video</td></tr>
+            <tr><th scope="row">SwiftVR (AI video super-resolution)</th><td>An AI that looks at the whole video (a one-step restoration model built on Wan2.2) enlarges it while drawing texture and detail back in</td><td>When skin, hair or fabric should get its texture back. It works 24 frames at a time and takes far longer than Real-ESRGAN. Its weights are not bundled: the first time, press "Set up model…" to download the version whose model card declared them under the Apache License 2.0 and convert it (about 20 GB; 4.6 GB after conversion on an M5, and the original can be deleted once converted)</td></tr>
+            <tr><th scope="row">SwiftVR, restore at 4x then shrink (gentler texture)</th><td>The same model restores at 4x and the result is brought down to the chosen size with the standard method; large frames are restored as overlapping tiles</td><td>Close-ups of faces and other cases where eyes and brows should not be redrawn and the result should stay true to the source. About five times SwiftVR's time (about 4 minutes for 5 s of 544×960 at 2x on an M5)</td></tr>
+            <tr><th scope="row">SeedVR2 (AI super-resolution, detail first; very slow, experimental)</th><td>ByteDance Seed's SeedVR2-3B (a one-step diffusion restorer, Apache License 2.0) redraws each frame on its own</td><td>When fine detail such as eyelashes and skin texture matters most. It can drift further from the source than SwiftVR (a face's look may change) and takes seconds per frame (about 8 minutes for 5 s of 672×384 at 2x on an M5, about 21 minutes from 960×544, with 10–13 GB of GPU memory). Its weights are not bundled: the first time, press "Set up model…" to download the 8-bit MLX export (about 4.7 GB; no conversion)</td></tr>
+            <tr><th scope="row">SeedVR2 video (less flicker; very slow, experimental)</th><td>The same SeedVR2-3B redraws the video in windows of 17 frames (its temporal VAE and 3D window attention); the windows share 5 cross-faded frames</td><td>When SeedVR2's detail is wanted with less flicker in hair, skin and fur. In our comparison the frame-to-frame waver was 35–45% lower than per frame (little difference on fast motion and anime), with slightly softer detail. About twice the per-frame time (about 17 minutes for 5 s of 672×384 at 2x on an M5), about 13 GB of GPU memory, up to 1920×1088 on a 24 GB Mac (above 1344×768 the state is kept in 8 bits and at 1920×1088 in 4 bits, which changes the output slightly; not on 16 GB Macs). The weights are the per-frame SeedVR2's</td></tr>
+            <tr><th scope="row">Open-H3 regeneration (redrawn by H3, up to 1344×768; very slow, experimental)</th><td>The clip's own latents are widened by Open-H3's latent upscaler and H3 itself redraws them in just two or three steps with NVIDIA's Open-H3 refiner LoRA and LightX2V Turbo v1.2. The redraw strength is Light (σ 0.4, the default), Medium (σ 0.7) or Strong (σ 0.909): the stronger, the more detail is added and the likelier a different picture</td><td>When pattern and texture should be redrawn at the quality of H3's own generation. The size stays within H3's limit (1344×768), and only videos this app generated, with their latent file, qualify. Time and memory are a generation's (about 12 minutes for 5 s at 1344×768 on an M5, about 15 GB). The weights are not bundled: the first time, press "Set up model…" to download NVIDIA's merged LoRA (about 12.5 GB) and the latent upscaler, and the refiner part alone is extracted on this Mac (MiniMax H3 Community License)</td></tr>
+          </tbody>
+          <caption>Upscalers (v0.7.2).</caption>
+        </table>
+      </div>
+      <ul>
+        <li><strong>Time</strong>: Standard and MetalFX take a few seconds. Real-ESRGAN takes longer: on a 24 GB M5, about 0.08 s a frame (General) and 0.05 s (Anime) for an 800×544 video, or about 0.32 s and 0.18 s at 1620×1080. Large videos are processed in pieces, which keeps memory use down (from v0.6.9).</li>
+        <li><strong>Sound and records</strong>: the sound and the file's AI-generated information stay as they are.</li>
+        <li><strong>Continuing</strong> (from v0.6.9): an enlarged copy can be continued like any video. The continuation is made at the original's size, then enlarged the same way, with the same scale and upscaler, into a copy of its own; “<span class="ui">Join and Export</span>” joins the enlarged copies. A copy of an enlarged copy can't be continued, nor can an enlarged copy with a joined length.</li>
+        <li><strong>Where it saves</strong>: the video replaces the file only once complete, so a file already there survives a failure or a cancel. It can't be saved over the original video itself.</li>
+        <li><strong>SwiftVR time</strong>: on a 24 GB M5, enlarging a 960×544 video to 1920×1088 takes about 8 s per 24-frame chunk, about 40 s for a 5-second clip; "restore at 4x then shrink" takes about five times that (about 4 minutes for 5 s of 544×960 at 2x). It cannot run while a generation, cache build or import is running (it needs the whole GPU).</li>
+        <li><strong>SeedVR2 time</strong>: on a 24 GB M5, enlarging a 672×384 video to 1344×768 takes about 4 s per frame, about 8 minutes for a 5-second clip; 960×544 to 1920×1088 takes about 10 s per frame, about 21 minutes. Macs without the M5's tensor hardware take several times longer. "SeedVR2 video" takes about 8 s per frame from 672×384 to 1344×768, about 17 minutes for a 5-second clip, with about 13 GB of GPU memory. At 1920×768 it is about 13 s per frame, about 26 minutes for 5 s, with about 15 GB; at 1920×1088 about 17 s per frame, about 35 minutes, with about 17 GB (the limit on a 24 GB Mac; above 1344×768 the state is kept in 8 bits, at 1920×1088 in 4 bits). Like SwiftVR, it cannot run while a generation, cache build or import is running.</li>
+        <li><strong>Open-H3 regeneration size and time</strong>: the output is H3's canvas itself (at most 1344×768): the factor's size rounded to multiples of 32 and brought down along the aspect until it fits (672×384 at 2x is exactly 1344×768; 960×544 becomes 1344×768 at every factor). The time is a generation's: on a 24 GB M5 about 12 minutes for 5 s at 1344×768, with about 15 GB of memory. A joined video is regenerated through the clips it was joined from; imported videos cannot be.</li>
+        <li><strong>License</strong>: the app includes Real-ESRGAN's pretrained weights (BSD-3-Clause). SwiftVR's weights are not included: the app downloads them from Hugging Face pinned to the version whose model card declared them under the Apache License 2.0, and checks each file's SHA-256 against that version's record (on 2026-10-10 the publisher moved new versions to the SwiftVR Research License, research and non-commercial; its section 14 keeps versions previously released under the Apache License 2.0 under it). The app shows the license notice and texts. SeedVR2's weights are not included either: the app downloads, from a pinned revision, the 8-bit MLX export (mlx-community; model card declares apache-2.0) of SeedVR2-3B, which ByteDance Seed released under the Apache License 2.0, checks it by SHA-256 the same way and saves the upstream Apache License 2.0 text. Which conditions apply to your use is for you to judge.</li>
+      </ul>
+    </section>
+
+    <section class="section section-narrow" id="continue" aria-labelledby="continue-title">
+      <h2 id="continue-title">Continuing a video</h2>
+      <p>You can make one more clip that carries on from a finished video. The original's last 0.9 seconds or so and its sound carry over, so the new clip starts where the original ends.</p>
+      <ol class="steps">
+        <li><strong>Pick the video.</strong> With a video in the preview, click “<span class="ui">Continue</span>” in the panel. From the list, choose “<span class="ui">More</span>” → “<span class="ui">Continue This Video</span>” in “<span class="ui">Project Videos and Images…</span>”.</li>
+        <li><strong>Edit the prompt and generate.</strong> The original's prompt and settings come back into the panel, with the original shown under “<span class="ui">Continues</span>”. Rewrite the prompt for what happens next, then generate.</li>
+        <li><strong>Join them.</strong> With the continuation shown, “<span class="ui">Join and Export</span>” in the panel joins everything from the first original up to that clip into one video, saved in the project. “<span class="ui">More</span>” → “<span class="ui">Join Up to Here and Export</span>” in the list does the same. You can stack continuations of continuations and join them all at the end.</li>
+      </ol>
+      <ul>
+        <li><strong>Conditions</strong>: a continuation can't use a first or last frame, but it can use reference images, which keep the people looking the same. It is made at the same size as the original.</li>
+        <li><strong>Videos made elsewhere</strong> (from v0.6.6): “<span class="ui">Project</span>” → “<span class="ui">Continue a Video File…</span>” in the menu bar continues a video not made in H3cApp (from another tool, or one you filmed). In “<span class="ui">Bring In a Video</span>”, with the video's last frame shown, choose the <span class="ui">Size to generate</span> and how much to <span class="ui">Carry over</span> (about 0.9, 1.6 or 2.3 s); for a video of another aspect ratio, drag the frame to choose what is kept. “<span class="ui">Import</span>” converts it to 24 fps into the project, ready to continue. Carrying over more makes importing and generating take longer.</li>
+        <li><strong>Seed</strong>: a continuation's seed isn't fixed; it changes each time.</li>
+        <li><strong>Older videos</strong>: videos made before v0.5.0 don't have the data needed and can't be continued. From v0.5.0 on, each video keeps a small data file next to it (<code>.h3lt</code>, about 3.6 MB for 5 s at landscape medium).</li>
+        <li><strong>Time</strong>: a continuation takes about 20% longer than a new clip (on a 24 GB M5, 5 s at landscape medium: 446 s against 364 s).</li>
+      </ul>
+      <p>To make a long video of a set length in one go, <a href="#chain">joined generation</a> below is easier.</p>
+    </section>
+
+    <section class="section section-narrow" id="chain" aria-labelledby="chain-title">
+      <h2 id="chain-title">Making longer videos (joined generation)</h2>
+      <p>One generation makes at most 15 seconds. Longer videos come from joined generation: short videos are made one after another, each continuing the one before, and joined into one at their overlaps.</p>
+      <ol class="steps">
+        <li><strong>The project.</strong> The clips and the joined video are kept in the open project (a new window's untitled project, too).</li>
+        <li><strong>Pick the length.</strong> In the length menu under the prompt, pick “<span class="ui">15 s Joined</span>” or “<span class="ui">Custom Clips…</span>” from the “<span class="ui">Joined Generation</span>” section. 15 s Joined is three clips of about 7 s. In Custom Clips, the editor that opens sets each clip's length (3 to 15 s) and what happens in it, and “<span class="ui">Add a Clip</span>” adds the next clip below. The summary under the panel shows how many clips, such as “3 clips joined (15.1 s in all)”.</li>
+        <li><strong>Write the common directions.</strong> The prompt box is used for every clip (the people, their clothes, the style); each clip gets its own directions added after it. Starting from how the clip before ends, then describing the movement, how the clip ends and what the camera does, moves the story on.</li>
+        <li><strong>Generate.</strong> From the second clip on, each one carries over the previous clip's last 0.9 seconds or so and its sound. While it runs, the preview shows which clip of how many is being made, with the whole run's elapsed time, time left and finish time.</li>
+        <li><strong>Done.</strong> The clips are joined smoothly at their overlaps into one video, shown in the preview. In “<span class="ui">Project Videos and Images…</span>” it is one row, “Joined video (5 clips, 30.7 s)”, with its clips grouped under it.</li>
+      </ol>
+      <ul>
+        <li><strong>Clip length</strong>: “<span class="ui">Clip length for joined generation</span>” in “<span class="ui">Advanced Settings</span>” is about 7 s (standard) or about 5 s. Longer clips mean fewer seams.</li>
+        <li><strong>Make it longer</strong>: with the joined video shown, “<span class="ui">Continue</span>” in the panel makes one more clip. Then “<span class="ui">Join and Export</span>” joins the whole run into one again.</li>
+        <li><strong>If you stop partway</strong>: when two or more clips are done, those are joined.</li>
+        <li><strong>Make the same video again</strong>: with “<span class="ui">Randomness</span>” set to “<span class="ui">Fixed</span>”, the same settings make the same run (later clips use the next seeds up).</li>
+        <li><strong>Images</strong>: reference images are used by every clip, so the people look the same when they come back after leaving the frame. From the second clip in Custom Clips, turning off “<span class="ui">Use the same reference images</span>” lets that clip use its own reference images, or a first and/or last frame. A clip with a first frame doesn't continue the one before: it starts from that image and is joined with a cut. With only a last frame it still continues and is made to end on that image. The panel's first and last frame are used by the first clip only.</li>
+        <li><strong>Lip sync</strong>: the audio's position moves on by itself for each clip. In Custom Clips, each clip can “<span class="ui">Carry on from the clip before</span>”, “<span class="ui">Change to another audio file</span>” or have “<span class="ui">No lip sync</span>”.</li>
+        <li><strong>Saving to a file</strong>: “<span class="ui">Save…</span>” and “<span class="ui">Open…</span>” in the Custom Clips editor write and read a JSON file.</li>
+        <li><strong>Deleting</strong>: deleting the joined video moves its clips to the Trash too.</li>
+      </ul>
+      <div class="note">
+        <p><strong>It takes a while.</strong> On an M5 Mac with 24 GB at landscape medium (672×384), each second of finished video took about 105 seconds (about 50 minutes for 30 s, about 2.5 hours for 90 s). “Estimate on this Mac” in Advanced Settings shows roughly how long the current settings will take. Start with “15 s Joined” or a small size.</p>
+      </div>
+    </section>
+
+    <section class="section section-narrow" id="prompts" aria-labelledby="prompts-title">
+      <h2 id="prompts-title">Writing prompts</h2>
+      <p>Short sentences covering what is on screen, how it moves, the camera and the sound tend to work well.</p>
+      <ul>
+        <li><strong>What is there</strong>: A small orange cat on a wooden floor</li>
+        <li><strong>How it moves</strong>: plays with a ball of yarn, gentle movement</li>
+        <li><strong>Camera</strong>: Static camera / Slow push-in camera</li>
+        <li><strong>Sound</strong>: Soft room ambience, no speech, no music</li>
+      </ul>
+      <p>You can describe the sound in the prompt too. If you don't want speech or music, say so, as in “no speech” and “no music”.</p>
+      <p class="small">The model provider's <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/docs/VIDEO_PROMPT_WRITING_GUIDE_base_en.md">prompt writing guide</a> is also useful. The examples on this site are in English. With the standard text encoder, Japanese prose tends not to be followed closely; for writing in Japanese, the light text encoder “Qwen3.5-9B” suits it better (<a href="settings.html#text-encoder">Text encoder</a>).</p>
+    </section>
+
+    <section class="section section-narrow" id="lora" aria-labelledby="lora-title">
+      <h2 id="lora-title">Using add-on models (LoRA, optional)</h2>
+      <p>A LoRA is a small extra weight file applied on top of MiniMax H3. There are “Turbo” LoRAs that let you generate in far fewer steps, and LoRAs trained for a particular look or motion. <strong>You don't need any LoRA to make videos with H3cApp.</strong> Try them once you're comfortable with the basics.</p>
+
+      <h3>Getting a LoRA file</h3>
+      <p>H3cApp doesn't download LoRAs, so get a <code>.safetensors</code> file made for MiniMax H3 yourself. LoRAs for other video models won't work.</p>
+      <p>For faster generation you can use <a href="https://huggingface.co/lightx2v/Minimax-h3-Turbo">Minimax-h3-Turbo</a> by lightx2v (Hugging Face). The file names tell you what each one is for:</p>
+      <ul>
+        <li>Names with <code>fl2v</code>: for “<span class="ui">From text</span>” and “<span class="ui">First/last image</span>”</li>
+        <li>Names with <code>ref2v</code>: for “<span class="ui">Reference images, videos and audio</span>”</li>
+        <li><code>4step</code> / <code>8step</code>: the step count to generate with that LoRA</li>
+      </ul>
+      <p class="small muted">The app can't tell in advance which mode a file was made for. Turn on the file that matches the mode you're using.</p>
+
+      <h3>Registering and using one</h3>
+      <figure class="shot">
+        <img src="../assets/images/app-lora-en.jpg" width="1128" height="928" loading="lazy" alt="The LoRA tab of the Model Manager. Two LoRAs are registered, a Turbo LoRA and DMAD, each with a checkbox, the file name, its location, the line “diffusers · 50/50 blocks+refiner · rank 128”, and Strength and Steps fields. Below each are a Step rule menu (“Auto (Euler)” for Turbo, “Auto (re-noise)” for DMAD) and an Audio shift field. Under Turbo is its recorded origin and license. The tabs H3 models, Image model, LoRA, RefMod and Upscaling models are at the top; Open Folder and Add… buttons are at the bottom right.">
+        <figcaption>The “LoRA” tab of the Model Manager (actual v0.13.0 screen), with the lightx2v Turbo LoRA and DMAD registered. Each file shows its format, the blocks it covers and its rank, and has its own Strength and Steps, and below them a Step rule and an Audio shift.</figcaption>
+      </figure>
+      <ol class="steps">
+        <li>
+          <strong>Open “<span class="ui">Model Manager</span>” in the toolbar and choose the “<span class="ui">LoRA</span>” tab.</strong>
+        </li>
+        <li>
+          <strong>Click “<span class="ui">Add…</span>” and choose the <code>.safetensors</code> file.</strong> If the file can be loaded, its format, the number of blocks it covers and its rank are shown. If it can't be loaded for MiniMax H3, the reason is shown instead.
+        </li>
+        <li>
+          <strong>Turn the LoRA on.</strong> Use its checkbox in the Model Manager, or turn it on under “<span class="ui">Add-on models (LoRA)</span>” in “<span class="ui">Advanced Settings</span>”. “<span class="ui">Strength</span>” multiplies its effect; blank means 1.
+        </li>
+        <li>
+          <strong>Generate as usual.</strong> A LoRA that is on is used for every generation until you turn it off.
+        </li>
+      </ol>
+
+      <h3>Turbo LoRAs and the step count</h3>
+      <p>A Turbo LoRA is trained to generate in a fixed number of steps (4 or 8). If the file name contains something like <code>4step</code>, the app reads that number and sets “<span class="ui">Steps</span>” to it when you turn the LoRA on. When you turn it off, the steps go back, unless you changed them yourself.</p>
+      <ul>
+        <li>With a 4-step LoRA, going from the default 20 steps to 4 makes generation much faster. The result looks different from generating without the LoRA.</li>
+        <li>Quality drops at any other step count than the one it was trained for. If you change the steps by hand, the note in the advanced settings turns red.</li>
+        <li>If the step count can't be read from the file name, type it in the “<span class="ui">Steps</span>” field in the Model Manager. Leave it blank for a regular LoRA.</li>
+        <li>Turn on only one Turbo LoRA. Stacking several makes the effect too strong.</li>
+      </ul>
+
+      <h3 id="lora-pi-h3">pi-H3 (2 or 4 steps)</h3>
+      <p><a href="https://huggingface.co/Lakonik/pi-H3">pi-H3</a> is an add-on model that lets MiniMax H3 generate in 2 or 4 steps. You register and use it the same way as a LoRA (from v0.12.0). It comes in two kinds. The <a href="pi-h3.html">pi-H3 page</a> has the details, a comparison and troubleshooting.</p>
+      <ul>
+        <li><strong>With the pixel head</strong>: <code>pi_h3_4step_dwd_adapter_int8_convrot.safetensors</code> and <code>pi_h3_2step_dwd_adapter_int8_convrot.safetensors</code> (2.2 GB each). The “pixel head” inside the add-on model produces the frames in place of the video VAE, so turning the result into video is faster.</li>
+        <li><strong>Without the pixel head</strong>: <code>diffusion_pytorch_model.safetensors</code> in the <code>pi_h3_4step_adapter</code> and <code>pi_h3_2step_adapter</code> folders (0.5 GB each). The video VAE decodes the video. The Model Manager lists the file under its folder's name.</li>
+      </ul>
+      <div class="table-wrap">
+        <table>
+          <caption>Time to generate 512×512 for 3 seconds (M5 with 24 GB, int8 cache, one run each in the app; the standard 20 steps took 206 s)</caption>
+          <thead><tr><th scope="col">Add-on model</th><th scope="col">4 steps</th><th scope="col">2 steps</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">With the pixel head</th><td class="num">68 s</td><td class="num">37 s</td></tr>
+            <tr><th scope="row">Without the pixel head</th><td class="num">100 s</td><td class="num">71 s</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>Turning it on sets the steps to the number the add-on model is for (4 or 2). With any other step count, the app shows the reason before starting and does not generate.</li>
+        <li>While it is on, “<span class="ui">Speed</span>” and “<span class="ui">Denoiser reuse</span>” are not used: every step is computed in full. Their settings are kept and used again once it is off.</li>
+        <li>It needs a MiniMax H3 model whose AdaLN is in the “curve” (pruned) form. It was checked with a model imported from GGUF (<a href="gguf.html">Using GGUF models</a>). With a model that does not fit, an error is shown when the generation starts.</li>
+        <li>It can be combined with “<span class="ui">First/last image</span>”, “<span class="ui">Reference images, videos and audio</span>” and “<span class="ui">Continue This Video</span>”. It was checked with the int8 cache and with SSD streaming.</li>
+        <li>With the pixel head, 2 steps give softer detail than 4 steps.</li>
+        <li>Turn on only one.</li>
+      </ul>
+
+      <h3 id="lora-sampling">Step rule and audio shift</h3>
+      <p>Some few-step LoRAs are trained with a particular way of stepping. In the Model Manager, each LoRA has two settings for this. Normally you can leave them on “Auto” and blank.</p>
+      <ul>
+        <li><strong><span class="ui">Step rule</span></strong>: “<span class="ui">Auto</span>”, “<span class="ui">Euler</span>” or “<span class="ui">re-noise (LCM-style)</span>”.
+          <ul>
+            <li>Euler is H3cApp's standard rule. The lightx2v Turbo LoRAs are trained for it.</li>
+            <li>re-noise is the same rule as ComfyUI's “lcm” sampler, which LCM- and DMD-style LoRAs usually recommend. With re-noise, denoising reuse runs at 1.</li>
+            <li>Auto uses the rule written in the LoRA file's metadata, and Euler if there is none. The file name is never used. The rule read from the file is shown in parentheses.</li>
+          </ul>
+        </li>
+        <li><strong><span class="ui">Audio shift</span></strong>: sets how the audio noise is reduced. Blank uses the value in the file's metadata (or the default 3).</li>
+      </ul>
+      <p>For example, the 4-step <a href="https://github.com/Yzmblog/DMAD">DMAD</a> LoRA says “re-noise” and “audio shift 2” in its metadata, so “Auto” runs it the way it was trained. For a LoRA whose file says nothing, set these from its publisher's instructions. Run with another rule than it was trained with, a LoRA can look blurry or show ghosting.</p>
+      <p>If any LoRA that is on uses re-noise, the generation uses it. The rule and audio shift used are shown in “<span class="ui">Settings Used…</span>” and saved in the video's record.</p>
+
+      <h3>Good to know</h3>
+      <ul>
+        <li>You can stack up to 8 LoRAs. Their effects add up.</li>
+        <li>LoRAs work with all three compute modes. Each step takes a little longer for the LoRA.</li>
+        <li>The LoRAs that were on and their strengths are recorded in a video's settings and in projects. If you open a project whose LoRA isn't registered in the Model Manager, the app tells you it can't be used.</li>
+        <li>“<span class="ui">Delete</span>” in the Model Manager only removes the LoRA from the list; the file stays.</li>
+      </ul>
+      <p class="small">Supported formats: diffusers / PEFT, ComfyUI and kohya (BF16 / F16 / F32). Not every LoRA works. See <a href="https://github.com/JunzoKamahara/H3cApp#lora">LoRA</a> in the README for details.</p>
+      <div class="warn">
+        <p>Each LoRA comes with its own terms from whoever distributes it. Check them together with the MiniMax H3 license (see <a href="faq.html#license">Licenses and terms</a>).</p>
+      </div>
+    </section>
+
+    <section class="section section-narrow" id="advanced" aria-labelledby="advanced-title">
+      <h2 id="advanced-title">For advanced users</h2>
+      <details>
+        <summary>Local API</summary>
+        <p>H3cApp has an HTTP API for driving generation from scripts. It is off by default: turn on “<span class="ui">Use the API</span>” on the <span class="ui">API</span> tab of the General Settings (at first only this Mac can reach it). See <a href="https://github.com/JunzoKamahara/H3cApp/blob/main/docs/API.md#api">API</a> in the developer documentation.</p>
+      </details>
+      <details>
+        <summary>Building from source</summary>
+        <p>Not needed to use the app. Developer instructions are in <a href="https://github.com/JunzoKamahara/H3cApp/blob/main/docs/BUILD.md#building-from-source">Building from source</a> in the developer documentation.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="https://github.com/JunzoKamahara/H3cApp">GitHub</a></li>
+        <li><a href="https://github.com/JunzoKamahara/H3cApp/issues">Report a problem (Issues)</a></li>
+        <li><a href="https://github.com/JunzoKamahara/H3cApp/blob/main/README.md">README</a></li>
+        <li><a href="faq.html#license">License</a></li>
+        <li><a href="../guide.html?lang=ja" hreflang="ja" lang="ja">日本語</a></li>
+      </ul>
+      <p>H3cApp by Junzo Kamahara, Faculty of Data Science, Osaka Seikei University</p>
+      <p class="small muted">H3cApp is a macOS app based on <a href="https://github.com/antirez/h3.c">h3.c</a> by Salvatore Sanfilippo (antirez) (MIT License). Videos are generated with <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a>, a video generation model by MiniMax, which comes under its own license, the MiniMax H3 Community License.</p>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js" defer></script>
+</body>
+</html>

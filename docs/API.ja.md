@@ -1,0 +1,195 @@
+# H3cApp ローカルAPIリファレンス
+
+[English](API.md) | [日本語](API.ja.md)
+
+同じMac上のスクリプトなどからH3cAppを操作する開発者向けの仕様です。H3cApp本体を起動して利用します。インストールは[README](../README.ja.md)をご覧ください。
+
+## API
+
+**APIは初めはオフです**（v0.10.0から）。使うときは**H3cApp > 全体設定…**
+（⌥⌘,）の「API」タブで「**APIを使う**」をオンにします。オンにするとすぐに
+受け付けを始め、その設定は次の起動にも引き継がれます。オフにすると
+サーバーを閉じ、トークンのファイルも消します。オフのあいだはポートを
+開かず、どの要求にも応答しません。
+
+APIをオンにしている`H3cApp.app`が起動している間、`http://127.0.0.1:8420`でプレーンな
+JSON APIを提供します — 生のPOSIXソケットで実装されており
+（[HTTPServer.swift](../native/H3Spike/Sources/H3cApp/HTTPServer.swift)参照）、
+Network.frameworkやサードパーティ製サーバーは使っていません。別プロセスの
+起動・停止も不要です。このAPIは、アプリの主となる`GenerationViewModel`/
+エンジンのインスタンス（最初のウィンドウが表示するもの）を操作します
+（[AppModels.swift](../native/H3Spike/Sources/H3cApp/AppModels.swift)、
+[GenerationViewModel+API.swift](../native/H3Spike/Sources/H3cApp/GenerationViewModel+API.swift)参照）。
+アプリが起動していれば、ウィンドウをすべて閉じても受け付けます。ウィンドウを
+閉じるとそのプロジェクトも閉じるので、必要なら`POST /api/project/open`で
+開いてください。ジョブは常に1つだけで、そのインスタンスを表示している
+ウィンドウと共有されます — 生成ボタンを押すのと`POST /api/generate`は同じ枠を
+奪い合い、負けた方には明確な`409`が返ります。
+
+別のオリジンのWebページからのPOSTリクエストには`403`が返ります: ブラウザが
+付ける`Origin`ヘッダーが`http://127.0.0.1:8420`・`http://localhost:8420`
+以外のもの、または`Sec-Fetch-Site: cross-site`/`same-site`を持つリクエストは
+拒否されるので、閲覧中のサイトがアプリを操作することはできません。スクリプト
+や`curl`はどちらのヘッダーも送らないので影響を受けません。`GET`リクエストは
+従来どおり応答します。
+
+`Host`ヘッダーが`localhost`かIPアドレス（ポートは問いません）以外の名前の
+リクエストには`403`が返ります — DNSリバインディングでWebページから操作される
+のを防ぐためです（自分のドメイン名を127.0.0.1に向けたページも、`Host`には
+そのドメイン名を送ります）。curlやスクリプト用ライブラリはURLから`Host`を
+設定するので、`http://127.0.0.1:8420`・`http://[::1]:8420`・
+`http://localhost:8420`でそのまま使えます。
+
+リクエストにはすべて、アプリのAPIトークンを`Authorization: Bearer <トークン>`
+として付けてください。付いていない、または違うトークンのリクエストには、
+`GET`も含めてどのエンドポイントも`401`を返します。`127.0.0.1`には自分だけで
+なく、そのMacのすべてのアカウント・すべてのプロセスから接続でき、APIは
+プロンプト・パス・結果を読み出し、あなたの権限でファイルを書き込めるため、
+トークンで自分だけが使えるようにしています。トークンはアプリが起動する
+たびに新しく作られ、自分のアカウントだけが読めるファイル（モード`0600`）
+`~/Library/Application Support/H3cApp/api-token`に書き込まれます。アプリを
+普通に終了するとこのファイルは削除されるので、トークンを控えておかず、
+スクリプトを始めるたびにこのファイルを読んでください。
+**H3cApp > 全体設定…**（⌥⌘,）には、アドレスとトークンがコピー用のボタン
+（curlの例も）とともに表示され、**作り直す…**でトークンをすぐに作り直せます。トークンをコマンド
+ラインやURLに書かないでください。そのMacの他のアカウントは`ps`で
+すべてのプロセスのコマンドラインを読めます。curlでは下の例のように
+ヘッダーを標準入力から渡します（`printf`はシェルの組み込みコマンドなので
+`ps`には出ません）。他の言語のスクリプトでは、ファイルを読んで
+ヘッダーをコードの中で設定してください。
+
+| メソッド | パス | 内容 |
+|---|---|---|
+| `POST` | `/api/generate` | ジョブを開始。JSONボディで現在のドラフトを完全に置き換えます（下記参照）。開始できれば`202`、リクエスト不正なら`400`、ジョブ実行中なら`409`（H3 Prompt Studio のローカルの LLM が GPU を使っているあいだも`409`。下の「GPU の共有」）。`202`の返事には`job_id`（`GET /api/jobs/{id}`で追える）と`state`が入る。本文に`client_request_id`（1〜128文字の依頼側のID）を付けると、同じIDで同じ本文（キーの順は問わない）を送り直したときは新しい生成を始めず、同じジョブを`200`と`"duplicate": true`で返す（返事が届かなかったときに安全に送り直せる）。同じIDで違う本文は`409`。 |
+| `GET` | `/api/status` | エンジン/ジョブの状態、進捗割合、フェーズ/ステージ文言、エラーメッセージ、結果が用意できているか。複数本の生成やつなげて生成の間は、`batch`に`index`・`total`・`chained`と、全体の`elapsed_seconds`・`estimated_remaining_seconds`（今の1本の見積りに、残りの本数分の見積りをこれまでの実際の速さで補正して足したもの）が入る。最上位の`estimated_remaining_seconds`は今の1本の値。`generation_kind`はパネルがつくるもの（`video`か`image`）、`generating_image`は実行中の生成が画像かどうか、`form`はフォームが持っている入力で、動画側の`prompt`・`creation_method`・`image_input_mode`・`first_frame`・`last_frame`・`references`（パス）と、`image`の下に画像側の`prompt`・`size`・`width`・`height`・`count`・`references`（画像の編集で使う参照のパス。プロンプトで呼ぶ順。プロンプトだけからつくるときは空）、`plan`（その編集に必要な量の見積もり。フォームが計算し終えるまでと、参照が無いときは`null`。`verdict`は`ok`・`tight`・`too_large`、ほかに`text_tokens`・`vision_tokens`・`text_token_limit`・`dit_tokens`・`dit_reference_tokens`・`peak_bytes`・`memory_bytes`・`peak_stage`）が入る。 `form_revision`はフォームの版（`POST /api/draft`の`expected_form_revision`に使う）。`job_id`はいま動いているAPIのジョブ（無ければ`null`）。 |
+| `POST` | `/api/cancel` | 実行中のジョブがあれば中止。本文に`{"job_id": "…"}`を付けると、**そのジョブが実行中のときだけ**中止する（無いIDは`404`、終わったジョブや、ほかの生成が動いているときは`409`で何も止めない）。 |
+| `GET` | `/api/jobs` | `POST /api/generate`が受け付けたジョブの記録（新しい順、`limit`で件数、既定50）と`active_job`。`?client_request_id=…`でそのIDのジョブ1件（無ければ`404`）。記録は最後の200件を`~/Library/Application Support/H3cApp/api-jobs.json`に保ち、アプリを起動し直しても残る。 |
+| `GET` | `/api/jobs/{id}` | 1件のジョブ: `job_id`、`client_request_id`、`kind`、`state`（`accepted`・`running`・`completed`・`failed`・`cancelled`・`interrupted`）、`message`、`project_path`、時刻（`created_at`・`started_at`・`finished_at`）、`cancel_requested`、`outputs`（そのジョブでプロジェクトに増えたファイル: `file`・`path`・`joined_clips`）、`result`（見せる1本: つなげて生成ならつないだ動画、ほかは最後の1本）。走っていたジョブはアプリが終わると`interrupted`になる（同じ`client_request_id`は、そのジョブを返し続ける。生成し直すなら新しいIDで）。 |
+| `POST` | `/api/validate` | `POST /api/generate`と同じ動画の本文（`count`も）を、生成せずに検査する。本文の読み取りは`generate`と同じコードで行い、フォーム自身の検査（プロンプト、入力、テキストエンコーダ、続き、カスタムクリップ、LoRAのファイル、pi-H3のステップ数など）を通したあと、**フォームとLoRAの設定を元に戻す**。何も変えず、何も始めない。いつも`200`で、`valid`（`true`/`false`）、`problems`（理由の配列）、読み取りで断られたときは`status`（400など）と`error`、`normalized`（読み取ったあとのフォーム。プロジェクトが保存するドラフトと同じ形）、`memory`（見積もりが済んでいれば`verdict`・`peak_bytes`・`memory_bytes`、まだなら`"unchecked"`）、`form_revision`を返す。画像（`"kind": "image"`）と`from_form`はまだ受けない。 |
+| `POST` | `/api/draft` | 同じ動画の本文を、生成を始めずにフォームへ入れる（ウィンドウで確かめてから生成ボタンを押すため）。`expected_form_revision`（`GET /api/status`の`form_revision`）を付けると、フォームがその後に変わっていたら`409`で何も変えない。本文が読み取りで断られたときも、フォームとLoRAの設定は元のまま（`400`）。生成中は`409`。受け付けると`{"ok": true, "problems", "form", "form_revision"}`（`problems`はフォームの検査の注意で、入れることは妨げない）。 |
+| `GET` | `/api/capabilities` | このアプリとモデルに頼めること: `api_version`（3）、`jobs`（`client_request_id`・同じ要求の重複・ジョブを指定した中止・状態の一覧）、アプリの版とビルド、主なエンドポイント、`validate`・`draft`の対象、動画の秒数・カスタムクリップの秒数・ステップ数・本数の範囲、使用中の動画モデル（名前、`family`、ステップ、**標準のテキストエンコーダ（Qwen3-VL-32B）を実際に持つか**）、画像モデル（P-H3-Imageか、軽量のテキストエンコーダを使えるか）、テキストエンコーダごとの`ready`・`available`（標準は使用中のモデルが持つか）・`can`（文章から、最初・最後の画像、画像の参照、RefMod、参照の動画・音声、続き、つなげて生成、カスタムクリップ、音声の指定のそれぞれ）。 |
+| `GET` | `/api/result/video` | 現在の結果を`video/mp4`としてストリーミング。結果が無いか、次のジョブの`generate()`呼び出しで削除された後は`404`。 |
+| `GET` | `/api/result/image` | プレビューに表示しているプロジェクトの画像を`image/png`で返す。表示していなければ`404`。 |
+| `GET` | `/api/models` | 登録済みH3モデルディレクトリ一覧（id・名前・パス・アクティブかどうか）。 |
+| `GET` | `/api/image-models` | 登録済みの画像モデルのフォルダ（id・名前・パス・使用中か）。画像モデルのフォルダは`transformer/`（MiniMax H3 ImageのDiT）、`vae/`（画像VAEと`config.json`）、`tokenizer/`を持つ。`text_encoder/`（動画モデルと同じもの）は、無ければ登録済みの動画モデルの`FL2VA/text_encoder`を読む。`setup`はアプリ自身がダウンロードするモデルの状態: `phase`（`idle`・`listing`・`downloading`・`copying the text encoder`・`verifying`・`done`・`failed: ...`）、`location`（モデルのフォルダを作る場所）、`directory`（そのフォルダ）、`installed`、`verified`（すべての重みのSHA-256が固定した版と一致）、`repo`、`revision`、`license`、`license_url`、`download_bytes`、ダウンロード中は`downloaded_bytes`／`total_bytes`、`text_encoder`（`own`: モデルのフォルダにある、`shared`: 動画モデルのものをそのまま読む、`needs_choice`: 選んであった動画モデルのものが見つからず、登録済みの動画モデルのものは同じ内容（ファイル全体のSHA-256が一致）と確かめられていないので、選び直すまで読まない、`missing`: 読めるものがない）、`text_encoder_directory`（読むフォルダ。無ければ`null`）、`text_encoder_video_model`（選んである動画モデルのフォルダ。モデルのフォルダの`H3IMAGE_TEXT_ENCODER.json`に、そのテキストエンコーダの各ファイルの大きさ・先頭1MiBのSHA-256・ファイル全体のSHA-256と一緒に記録する。それが見つからない間は、ファイル全体のSHA-256が同じと分かっているほかの登録済み動画モデルのものだけを読む。選んでいなければ`null`）。`phase`には`comparing the text encoder`（共用に切り替える前の照合）と`reading the text encoder`（選んだ動画モデルのテキストエンコーダを全部読んでSHA-256を記録している）もある。 |
+| `POST` | `/api/image-models/add` | `{"path", "name"?}` 画像モデルのフォルダを登録して使用中にする。フォルダが画像モデルでなければ（部品が足りない、transformerが動画モデル）理由付きの`400`。一覧を返す。 |
+| `POST` | `/api/image-models/setup` | `{"confirm_license": true}` 導入画面のボタンと同じ処理を始める。Comfy-Org/MiniMax-H3-Imageの固定した版からMiniMax H3 ImageのDiTとVAEをダウンロードし（約22GB、再開可）、MiniMaxAI/MiniMax-H3-ImageからVAEの設定・トークナイザ・ライセンス本文を取得し、導入済みの動画モデルのテキストエンコーダを使えるようにし（動画モデルと同じボリュームならクローンを作る。別のボリュームなら複製せず、その動画モデルを記録して、そのまま読む）、各ファイルのSHA-256を照合し（一致しないファイルは削除して名前を返す）、記録を重みの隣に書き、モデルを登録する。確認がなければ`400`（MiniMax-H3-Image Community License Agreementが適用される。動画モデルとは別の契約で、EU・英国・韓国・米国ではモデルも生成した画像も使えない）。実行中は`409`。先に動画モデルの導入が必要。`"location"`（省略可）は、モデルのフォルダを作る場所（ほかのディスクなど。導入画面の「保存する場所」）で、`null`ならアプリの標準の場所に戻す。今の場所にすでにモデルのファイルがある場合（先に導入画面で削除する）と、フォルダがない・書き込めない場合は、理由付きの`400`。一覧を返すので、`GET /api/image-models`の`setup.phase`を見て完了を待つ。 |
+| `POST` | `/api/image-models/setup/cancel` | 導入を止める（実行中でなければ`409`）。ダウンロードは続きから再開できる。 |
+| `POST` | `/api/image-models/share-text-encoder` | `{"video_model"?}` MiniMax H3 Imageのテキストエンコーダを動画モデルと共用にする（導入画面の「動画モデルと共用にする…」）。モデルのフォルダにある複製と、同じファイル（名前・大きさ・先頭1MiB）を持つ登録済みの動画モデルのものを、バックグラウンドで全部読んでSHA-256を比べ（`phase`が`comparing the text encoder`）、一致したら複製を削除して動画モデルのものを読むようにする。一致しなければ何も変えず、`phase`が`failed: ...`になる。終われば`phase`は`idle`。複製が容量を占めていない（クローン）か、同じものを持つ動画モデルがなければ`409`。前の切り替えが残した`text_encoder.removing`が、その記録と一致しないまま残っているときも`409`（アプリは記録と一致するものしか削除・復元しない）。すでに動画モデルのものを読んでいる（または`needs_choice`の）モデルでは、`video_model`（登録済みの動画モデルのフォルダ）でどの動画モデルのものを読むかを選ぶ（登録されていない、テキストエンコーダがないなら`400`）。そのファイルをバックグラウンドで全部読んでから記録する（`phase`が`reading the text encoder`。読んだことのあるファイルはすぐ終わる）。中身の違うものを選ぶと、同じシードでも画像が変わる。導入中と、どのウィンドウでも画像の生成中は`409`。照合・記録の間は画像を生成できない。一覧を返す。 |
+| `GET` | `/api/refmods` | RefModの一覧（モデル管理のRefMod）。各ファイルの`id`・`name`・`path`と、ヘッダから`format_version`・`bundle`・`file_name`・`members`（`index`、`kind`はimage/video/audio、`mode`はfull/compressed、`latent_t`/`latent_h`/`latent_w`、`tokens`、`name`、`source`、`pool`、`optimize_steps`、`supported`）。ファイルを読み込み中は`null`、読めないときは`error`も。 |
+| `POST` | `/api/refmods/extract` | `{"path", "name"?, "mode"?, "resolution_cap"?, "latent_frames"?, "max_seconds"?}` 画像・動画・音声のファイルからFullのRefModをRefModフォルダに作る。`mode`は`full`だけ（`compressed`は`400`。H3cAppは圧縮のRefModを作らなくなった。読み込みはできる）、`resolution_cap`は短辺の上限ピクセル（省略時1024）、`latent_frames`は動画から使うコマ数（省略時16）、`max_seconds`は使う音声の秒数（省略時15）。`"path"`の代わりに`"paths": [...]`で2〜32枚の静止画を1つのRefModにまとめる（上流の"stack"。1枚が潜在の1コマになり順に並ぶ。`resolution_cap`の省略時は512。1枚目が画面の大きさを決め、ほかはそれを覆うよう拡大縮小して中央を切り取る）。書く前に`202`で`{"output"}`（できるファイル）を返す。ほかを作成中は`409`。生成が走っていればエンジンの待ち行列でその後に始まり、`GET /api/status`の`refmod_extracting`・`refmod_extract_phase`・`refmod_extract_progress`（その段階の0〜1）・`refmod_extract_name`で進み具合、`message`で結果が分かる。 |
+| `POST` | `/api/refmods/extract/cancel` | 作成中のRefModを止める（なければ`409`）。 |
+| `GET` | `/api/loras` | 登録済みLoRAファイル一覧（id・名前・パス・強さ・推奨ステップ数・オンかどうか、モデル管理で設定したステップの進め方`sampler`と`audio_shift`、ファイルの説明による推奨`recommended_sampling`。ファイルを読み込み中は`null`）。 |
+| `GET` | `/api/upscalers` | 拡大の方法の一覧：`id`・`label`・`available`・`min_scale`・`max_scale`（`scale`に指定できる範囲。動画によってはさらに小さくなる）と、選べないときの`reason`（このMacでは使えない、モデルが入っていない）、生成・キャッシュ作成・取り込みの間だけ待たせるときの`busy_reason`。`swiftVR`にはさらに`model_directory`・`model_installed`（元の重みがあるか）・`original_removed`（変換したあとで元の重みを削除したか）・`cache`（動かすときに読む変換済み`.h3vc`、無ければnull）・`license_accepted`・`setup`（`idle`／`listing`／`downloading`／`verifying`／`converting n/30`／`failed: …`／`done`）と、固定した取得元：`revision`（ダウンロードを固定しているH-oliday/SwiftVRのrevision。モデルカードが重みをApache License 2.0と宣言していた最後のもの）・`declared_license`・`verified`（ここにあるファイルをそのrevisionとSHA-256で照合済みか）・`verified_at`。ダウンロード（約20GB）と変換はアプリ側（動画を拡大 → モデルを準備…、またはモデル管理 → 拡大モデル）か`POST /api/upscalers/swiftVR/setup`で始める。 |
+| `POST` | `/api/upscalers/swiftVR/setup` | `{"confirm_license": true}`で、準備の画面のボタンと同じ流れを始める：固定したrevisionの一覧を取り、足りないファイルをダウンロードし、各ファイルのSHA-256をそのrevisionと照合し（違うファイルは削除して`setup`に名前を出す）、ライセンス本文と記録を重みの隣に保存し、このMac用に変換する。`{"ok", "setup"}`を返す。確認なしは400（アプリが示すライセンスの説明を読んだことの代わり）、すでに動いているとき、または最初の変換の前で生成・キャッシュ作成・取り込みがGPUを使っているときは409。進み具合は`GET /api/upscalers`の`setup`で追える。 |
+| `POST` | `/api/upscalers/swiftVR/remove-original` | 変換したあとで、ダウンロードした元の重み（約20GB）を削除します。変換したキャッシュは残り、SwiftVRはそのまま使えます。`{"ok", "freed_bytes", "cache"}`を返します。元の重みが無いとき、このMac用にまだ変換していないとき、準備の最中は409。変換し直すには、もう一度ダウンロードが必要です。 |
+| `POST` | `/api/upscalers/seedVR2/setup` | `{"confirm_license": true}`で、mlx-community/SeedVR2-3B-mlx-int8の固定したrevisionの一覧を取り、足りないファイル（約4.7GB、中断しても続きから）をダウンロードし、各ファイルのSHA-256をそのrevisionと照合し（違うファイルは削除して`setup`に名前を出す）、Apache License 2.0の本文と記録を重みの隣に保存します。変換はありません（エンジンがそのファイルを読みます）。`{"ok", "setup"}`を返し、確認なしは400、すでに動いているときは409。`seedVR2`と`seedVR2Video`については`GET /api/upscalers`が`model_directory`・`model_installed`・`license_accepted`・`setup`・`revision`・`declared_license`・`verified`・`verified_at`を返し、`seedVR2Video`はさらに動画の切り方`window_frames`（17）・`overlap_frames`（5）・`blend`（`hann`）を返します。 |
+| `POST` | `/api/upscalers/openH3/setup` | `{"confirm_license": true}`で、Efficient-Large-Model/Open-H3-Regenerate-2Kの固定したrevisionの一覧を取り、足りないファイル（結合LoRA FP32 約12.5GB、潜在アップスケーラ 691MB、ライセンス等。中断しても続きから。LoRAフォルダにLightX2V Turbo v1.2の同じ版が無ければそれも1.4GB）をダウンロードし、各ファイルのSHA-256をそのrevisionと照合し（違うファイルは削除して`setup`に名前を出す）、結合LoRAから精緻化の部分（ランク0〜383）だけをBF16で取り出して（`extracting`、約4.2GB）結合ファイルを削除し、記録を保存します。`{"ok", "setup"}`を返し、確認なしは400、すでに動いているときは409。`openH3`については`GET /api/upscalers`が`model_directory`・`model_installed`・`license_accepted`・`setup`（`extracting`を含む）・`revision`・`declared_license`（MiniMax H3 Community License）・`verified`・`verified_at`・`turbo`（使うTurboのパス）・`max_pixels`を返します。 `GET /api/upscalers`の`openH3`には、選べる強さの`strengths`（`id`・`label`・`sigmas`）と`default_strength`も入る。 |
+| `GET` | `/api/text-encoders` | 動画をつくるテキストエンコーダの一覧：`standard`（H3に付属のQwen3-VL-32B。モデルのフォルダにあるもの）と軽量のもの（`qwen3vl-4b`, `qwen3vl-4b-4layer`, `qwen3vl-2b`, `qwen3.5-9b`, `qwen3.5-9b-mlx4`。どれも続きの生成、つなげて生成、音声の指定は使えない。最初・最後の画像と参照画像は読め、RefModも使える（参照の動画・音声は使えない）。MiniMax H3 Imageの参照画像にも使える）。各項目は`id`・`label`・`ready`・`selected`・`takes_images`・`text_to_video_only`（その逆）、軽量のものはさらに`download_bytes`・`missing_bytes`・`components`（`repo`・`revision`・`directory`・`present`・`verified`・`bytes`：固定したrevisionで取るリポジトリ）。上の階層は`selected`・`directory`（置き場所）・`setup`（`idle`／`listing`／`downloading`／`verifying`／`failed: …`／`done`）・`setup_id`・`license_accepted`・`license_notice`。 |
+| `POST` | `/api/text-encoders/setup` | `{"id", "confirm_license": true}`で、その軽量エンコーダについて準備の画面のボタンと同じ流れを始める：固定したrevisionの一覧を取り、足りないファイルをダウンロードし（中断しても続きから）、各ファイルのSHA-256をアプリの記録と照合し（違うファイルは削除して`setup`に名前を出す）、記録を隣に保存する。`{"ok", "setup"}`を返す。ほかの`id`や確認なしは400、準備の最中は409。進み具合は`GET /api/text-encoders`の`setup`で追える。 |
+| `GET` | `/api/project` | 開いているプロジェクト（名前・パス・`untitled`（ウィンドウの無題のプロジェクト。保存するまで Application Support/H3cApp/UntitledProjects に置かれる。0.9以前のものは Untitled のまま）・本数・動画一覧（ファイル・シード・完成日時・生成時間・`continued_from`・`can_continue`、つないだ動画なら`joined_clips`・`planned_clips`。`source_image`は、最初の画像にしたプロジェクトの画像の`asset_id`））。画像は`images`に並ぶ（ファイル・パス・`asset_id`・`width`・`height`・完成日時・ファイルから取り込んだものは`imported_from`・`has_latent`、生成したものは`seed`・`prompt`・生成時間。編集でつくったものは`references`に、もとにした画像が順に入る: `file`、`source_image`（その画像にあたるプロジェクトの画像の`asset_id`）、エンコードした大きさの`width`・`height`、`used_latent`）。`importing_images`は取り込み中か、`displayed_image`はプレビューに出ている画像。 |
+| `POST` | `/api/project/new` | `{"name", "directory"?}` 今のフォームからプロジェクトを作って開く（既定の場所は`~/Movies/H3cApp`）。 |
+| `POST` | `/api/project/open` | `{"path"}` プロジェクトのフォルダを開く。フォームは保存時の状態になる。 |
+| `POST` | `/api/project/close` | 閉じる。ウィンドウは新しい無題のプロジェクトで続く（`{"ok": true, "untitled": true}`）。動画も画像もない無題のプロジェクトは削除される。 |
+| `POST` | `/api/project/save` | `{"name", "directory"?}` 開いている無題のプロジェクトに名前を付ける。フォルダが動画・記録・潜在ファイルごと `directory/name`（既定の directory は `~/Movies/H3cApp`）に移り、プロジェクトがその名前になる。移動を待ってプロジェクトを返す。名前のあるプロジェクトや既にあるフォルダには `400`、生成・拡大・取り込み・書き出し・ほかの移動の間は `409`。 |
+| `POST` | `/api/project/move-video` | `{"video", "project"}` その動画をプロジェクトのフォルダ `project` に移す。記録と潜在ファイル、つなげて生成した動画ならもとの動画のフォルダ（`chains/<名前>`）も一緒に移り、記録が使う入力ファイルは移動先の `references` にコピーされる。移動先で使われている名前には `-2`、`-3`… が付く。移動を待って `{"ok", "project", "video"}`（移動先での名前）を返す。理由付きの `400`（プロジェクトでない、同じプロジェクト）、ファイルの書き込み中は `409`。 |
+| `POST` | `/api/project/restore` | `{"video"}` その動画のリクエストをシード固定でフォームに戻す。 |
+| `POST` | `/api/project/use-as-reference` | `{"video"}` その動画を参照動画としてフォームに追加する。 |
+| `POST` | `/api/project/delete-video` | `{"video"}` 動画と記録をゴミ箱に移す。 |
+| `POST` | `/api/project/join` | `{"video"}` その動画で終わる続きの連なりを、引き継いだ部分のクロスフェードでプロジェクトの`<名前>_joined.mp4`（記録つき）につなぎ、終わったら`{"path", "clips"}`を返す。 |
+| `POST` | `/api/project/upscale-video` | `{"video", "upscaler"?, "scale"?, "strength"?}` そのプロジェクトの動画を拡大した動画（2倍なら`<名前>_x2.mp4`、音声とメタデータはそのまま）をつくる。`scale`は小数第2位までの数値で省略時は2。下限はAIの方法が1（等倍。大きさを変えずに描き直す）、`standard`と`metalFX`が1.1で、上限はその2つが8、ほかの方法が4で、動画によっては一辺4096ピクセル・GPUメモリ・Open-H3の上限1344×768でさらに小さくなり、超えると使える範囲つきの`400`。`upscaler`は`standard`（省略時。大きさの×2と同じ高品質な拡大）、`metalFX`（MetalFXの拡大）、`realESRGANGeneral`・`realESRGANAnime`（Real-ESRGANのAI超解像、アプリに同梱）、`swiftVR`（SwiftVRの一段AI動画超解像。重みを入れて変換してあるときだけ。plans/UPSCALE_PLAN.ja.md 参照）、または`swiftVRFourX`（同じモデルに4倍で復元させ、大きいフレームは重なりを持たせたタイルで処理して、選んだ倍率に縮める。質感が穏やかで元に忠実、時間は約5倍）、`seedVR2`（SeedVR2-3Bで1フレームずつ。最も細部を描き、最も遅い。重みが入っているときだけ。試験的）、`seedVR2Video`（同じモデルに17フレームの窓で動画として描き起こさせ、窓どうしは5フレームを重ねてクロスフェード。ちらつきが減り、時間は約2倍、24GBのMacでは1920×1088まで。試験的）、`openH3`（Open-H3 再生成：その動画の潜在を広げてH3自身が2〜3ステップで描き直す。描き直しの強さは`strength`で`light`（省略時、σ 0.4）、`medium`（σ 0.7）、`strong`（σ 0.909、配布元の手順）から選び、ほかの方法に指定すると`400`。大きさはH3の上限1344×768までに丸められ、潜在ファイルのある生成した動画だけ。`GET /api/upscalers`の`model_installed`が真のときだけ。できない動画や倍率は理由つきの`400`。試験的）。拡大する前に`{"video"}`（付く名前）を返す。一辺が4096ピクセルを超えるときは`400`、ほかの拡大中は`409`。`GET /api/status`（と`GET /api/project`）の`upscaling_video`・`upscale_progress`（0〜1）・`message`で進み具合と結果が分かる。`swiftVR`・`seedVR2`・`seedVR2Video`は、生成・キャッシュ作成・取り込みの間は`409`（GPUを独占するため）。 |
+| `POST` | `/api/upscale-file` | `{"path", "output", "upscaler"?, "scale"?}` どの動画ファイルでも、拡大して`output`（`.mp4`のパス）に書き出す。拡大の方法と倍率は上と同じ。`output`の隣の隠しファイルに書き出し、終わってから置き換えるので、拡大に失敗したり中止したりしても、既にある`output`はそのまま残る。`output`が入力そのもの（`..`やシンボリックリンク、ハードリンクでの別名も含む）なら`400`。別のサイトのWebページから送られたもの（別の`Origin`、または`Sec-Fetch-Site: cross-site`/`same-site`）には`403`を返す。スクリプトや`curl`は影響を受けない。`409`は上と同じ。すぐに返り、進み具合と結果は上と同じく分かる。 |
+| `POST` | `/api/upscale/cancel` | 実行中の拡大を止める。書きかけのファイルは消す。実行中でなければ`409`。 |
+| `POST` | `/api/project/import-video` | `{"path", "size_profile"?, "carry_frames"?, "crop_position"?}` ほかで作った動画の続きをつくるため、その動画を、動画の大きさに近い大きさ（`size_profile`が`"current"`なら今の大きさ、大きさの名前ならその大きさ）と24fpsに変換してプロジェクトに取り込み、フォームをその続きにする。`carry_frames`は引き継ぐコマ数（22・39・56、省略時22）。`crop_position`（`[x, y]`、それぞれ0〜1、省略時`[0.5, 0.5]`）は、縦横比が違うときに残す部分の位置（`[0, 0.5]`で左端）。取り込む前に`{"video"}`（付く名前）を返し、変換が終わると`GET /api/project`に並んで`continue_from`に使える。 |
+| `POST` | `/api/kind` | `{"kind": "video" \| "image"}` パネルがつくるものを切り替える。プロンプトと設定は動画と画像で別々に保たれる。 |
+| `POST` | `/api/project/import-image` | `{"path"}` または `{"paths": [...]}` 画像ファイルを、開いているプロジェクトの画像として取り込む（プロジェクトの`images/`。開いていなければ無題のプロジェクトを始める）。PNGはそのまま、ほかの形式は向きを正してPNGに変換し、元のメタデータを引き継ぐ。それぞれに取り込み元のファイル名を書いた記録が付き、AI生成の印は付けない。すぐに`{"ok", "count"}`を返し、取り込みが終わると`GET /api/project`に並ぶ（実行中は`importing_images`、読めなかったファイルは`message`）。 |
+| `POST` | `/api/project/show-image` | `{"image"}` その画像（`GET /api/project`の`images`にあるファイル名）をプレビューに表示する。 |
+| `POST` | `/api/window/show` | `{"panel"}`で、ウィンドウの上にシートを出す。`"advanced_settings"`（詳細設定。`"section"`にタブ、`"basic"`（基本）・`"speed"`（速さ）・`"lora"`（追加モデル））か`"model_manager"`（モデル管理。`"section"`に`"models"`・`"images"`・`"loras"`・`"refmods"`・`"upscalers"`）。`"text_encoder_setup"`（テキストエンコーダの準備。`"section"`に`GET /api/text-encoders`の軽量のもの）か`"model_download"`（モデルのダウンロード。`"section"`に`GET /api/text-encoders`の軽量のものを渡すと、標準のテキストエンコーダを入れず、それを選んだ状態で開く）。`"none"`でシートを閉じる。ウィンドウを撮影するスクリプト用。 |
+| `POST` | `/api/project/use-image` | `{"image", "as"}` その画像を動画のフォームに渡す。生成は始めない。`"as": "first_frame"`で最初の画像にする（動画のプロンプトが空なら画像のプロンプトを入れる）、`"last_frame"`で最後の画像にする、`"reference"`で参照画像に追加する（使用中のモデルにRef2VAがなければ応答に`warning`が付く）。パネルは動画に切り替わり、画像はほかの入力と同じくプロジェクトの`references`へ、記録と一緒にコピーされる。画像の編集に使う場合は、`"edit"`でその画像を画像フォームのただ1枚の参照にし（大きさは画像に合わせる。画像のプロンプトが空なら`Edit <Picture 1>. `を入れる）、`"edit_reference"`で画像フォームの参照に追加する。パネルは画像に切り替わる。 |
+| `POST` | `/api/project/delete-image` | `{"image"}` 画像と記録、潜在ファイルをゴミ箱に移動する。 |
+| `POST` | `/api/project/upscale-image` | `{"image", "method"?, "factor"?, "strength"?}` 高解像度化: その画像を大きくした新しい画像をプロジェクトにつくる。`method`は`redraw`（省略時。使用中の画像モデルで描き直す。画像の生成として進み、`GET /api/status`の`generating_image`と途中の様子で分かる）か、`standard`・`metalFX`・`realESRGANGeneral`・`realESRGANAnime`・`swiftVR`・`swiftVRFourX`・`seedVR2`（拡大として進み、`GET /api/project`の`upscaling_video`・`upscale_progress`で分かる。`POST /api/upscale/cancel`で止まる）。`factor`は1〜8（省略時2。描き直しは約8メガピクセルまで、ほかは一辺4096ピクセルまで）、`strength`は描き直しの`gentle`・`standard`（省略時）・`strong`。始めると`202`、始められないときは理由付きの`400`か`409`。新しい画像の記録には`upscaledFrom`・`upscaler`・`upscaleFactor`（描き直しは`upscaleStrength`も）が入る。 |
+| `POST` | `/api/project/move-image` | `{"image", "project"}` その画像を、記録と潜在ファイルごとプロジェクトのフォルダ`project`へ移す（同じ名前があれば`-2`、`-3`…が付く）。移動を待って`{"ok", "project", "image"}`を返す。失敗は理由付きの`400`、ファイルの書き込み中は`409`。 |
+
+`POST /api/generate`のボディフィールド（`prompt`以外はすべて省略可）:
+
+| フィールド | 既定値 | 備考 |
+|---|---|---|
+| `prompt` | — | 必須。 |
+| `size_profile` | `"square"` | プリセット`<形>-<大きさ>`（形は`square`・`landscape`・`portrait`、大きさは`small`・`medium`・`large`）。2倍に拡大した出力は末尾に`-x2`（例: `landscape-large-x2`は960×544を1920×1088に拡大）。または完成サイズを表す`custom-<幅>x<高さ>`／`custom-<幅>x<高さ>-x2`（32の倍数。`-x2`はその半分で生成するため64の倍数）。生成するサイズは60万ピクセル以下で1辺256〜1344。以前の名前`smallSquare`、`square`、`landscapeNative`、`landscapeUpscaled`、`portraitNative`、`portraitUpscaled`もそのまま使え、対応する小・中のプリセットを表します（[GenerationModels.swift](../native/H3Spike/Sources/H3cApp/GenerationModels.swift)の`SizeProfile`参照）。 |
+| `seconds` | `5` | 1〜15。 |
+| `steps` | `20`、またはオンにした最初のTurbo LoRAの推奨ステップ数。HyperFlow H3 Flash のモデルでは `6` | 2〜40。使用中のモデルが HyperFlow H3 Flash（[GGUF](GGUF.ja.md#hyperflow-h3-flash)）のときは 4・6・8 だけで、LoRA、`quality` 以外の速度、1 以外の `reuse`、50 以外の `dit_layers`、`sampler: "renoise"`、3 以外の `audio_shift` には理由付きの `400` を返します。 |
+| `reuse` | `2` | 1〜3。高速・最速ではこの値にかかわらず1で動く。 |
+| `compute_mode` | このGPUでのアプリの既定値 | `attentionCache`、`resident`、`ssdStreaming`のいずれか。 |
+| `speed_mode` | `"quality"` | `quality`、`fast`、`fastest`のいずれか（[速度モード](TECHNICAL.ja.md#速度モード)参照）。 |
+| `dit_layers` | `50` | 35〜50。減らすと音声が壊れることがある。 |
+| `dit_layer_order` | `"hyperflow"` | 層数が50未満のとき、どのブロックから省くか。`hyperflow`か`h3tiny`（[速度モード](TECHNICAL.ja.md#速度モード)参照）。HyperFlow H3 Flash のモデルでは`hyperflow`のみ。 |
+| `fast_attention` | `false` | `true`で[高速モード](TECHNICAL.ja.md#高速モード試験的)（詳細設定の「注意の計算」の「高速（int8）」）。使えない環境では`400`。 |
+| `sol_attention` | `false` | `true`で[Sol-Attn](TECHNICAL.ja.md#sol-attn試験的)（「注意の計算」の「Sol-Attn（疎）」）。`fast_attention`と同時には指定できない（`400`）。使えない環境では`400`。 |
+| `sol_tau` | `0.5` | Sol-Attnの間引きの強さ。`0.5`（やや速い）か`1.0`（速い）。 |
+| `text_encoder` | `"standard"` | `standard`（H3に付属のもの）か、`GET /api/text-encoders`の軽量のもの（`qwen3vl-4b`, `qwen3vl-4b-4layer`, `qwen3vl-2b`, `qwen3.5-9b`, `qwen3.5-9b-mlx4`）。準備が済んでいて、そのエンコーダが読めるもの（`takes_images`）だけのときに使える（ほかは理由つきの`409`）。動画の記録に残る。 |
+| `seed` | ランダム | 0〜18446744073709551615。数値か10進数の文字列（JSONの数値を倍精度で扱うクライアントでも、文字列なら大きなシードが丸められない）。 |
+| `first_frame_path` / `last_frame_path` | なし | FL2VAのアンカー。`reference_paths`とは併用不可。 |
+| `frame_latents` | `false` | `true`にすると、最初・最後の画像を再エンコードせず、その画像が生成されたときの潜在で条件付けする。対象は、このアプリで生成した画像（またはプロジェクトの`references`にあるその複製）で、大きさが動画の生成キャンバスとちょうど同じものだけ。ほかの画像は通常どおりエンコードする。VAEのエンコード（768×768で約6秒）を省けるが、最初のフレームが元の画像に近づくわけではない。試験的。 |
+| `seconds` / `chained` / `chain_clip_seconds` | `5` / `false` / `7` | 1〜15秒は1回の生成で、16〜90秒（`"chained": true`なら15秒も）はつなげて生成（5秒か7秒の動画をつなぐ）で、つないだ動画1本をつくる。つなげて生成には、開いているプロジェクトと`count` 1が必要。 |
+| `clip_prompts` | なし | つなげて生成のときだけ使う。文字列の配列で、1本目から順に、その動画で`prompt`の後ろに足す指示（空の文字列や足りない分は`prompt`だけでつくる）。 |
+| `clip_references` | なし | 参照画像を使うつなげて生成のときだけ。true/falseの配列で、1本目から順に、その動画に参照画像を使うか（足りない分は使う）。 |
+| `clips` | なし | カスタムクリップ。1本ずつのオブジェクトの配列で、`seconds`（3〜15、省略時7）、`prompt`（`prompt`の後ろに足す指示）、2本目からは`images`（`same`／`references`／`frames`）、`reference_paths`、`first_frame_path`（その画像から始めてカットでつなぐ）、`last_frame_path`、`audio`（`carry_on`／`file`／`none`）、`audio_path`、`audio_offset`。1本目はリクエスト自体の画像とリップシンクでつくる。開いているプロジェクトが必要。 |
+| `continue_from` | なし | 続きを作る元の動画（`GET /api/project`のファイル名、開いているプロジェクトの動画）。最後の22コマとその音を引き継ぐ。同じ大きさが必要で、最初・最後の画像とは併用不可（参照画像は使える）。拡大した動画は、元の動画の大きさで続きをつくり、できた動画を同じ方法・倍率で拡大して、その続きになる拡大した動画もつくる（そのあいだは`GET /api/status`の`upscaling_video`が真）。つないだ長さとは併用不可。 |
+| `forced_audio_path` / `forced_audio_offset` | なし / `0` | 音声に合わせる（リップシンク）。このファイルの音声（音声ファイル、または動画の音）を`forced_audio_offset`秒目から使い、生成のあいだ音として固定して、映像だけをそれに合わせてつくる。出来上がった動画の音は、この音声そのもの。どの作り方とも併用できる。 |
+| `reference_paths` | `[]` | 順序付きのRef2VA参照。画像/動画/音声はパスごとに自動判定し、`.safetensors`のパスはRefMod（保存した参照の潜在。`GET /api/refmods`参照）。RefModは`{"path", "strength"?, "member"?}`のオブジェクトでも指定でき、`strength`は0より大きく1以下（省略時1）、`member`はバンドルのメンバー番号（0始まり。バンドルでは必須、単体ファイルでは省略時の`-1`）。音声パスを含める場合、画像か動画かRefModを最低1つ含める必要あり。 |
+| `loras` | `[]` | このジョブで重ねるLoRA。`GET /api/loras`の名前、または`{"name": ..., "strength": 0.8}`形式（強さは学習時の効き具合に対する倍率。省略するとそのLoRAの保存済みの強さ）。オブジェクトには`"sampler"`（`"auto"`・`"euler"`・`"renoise"`）と`"audio_shift"`（0は自動）も書け、強さと同じくそのLoRAの設定として保存される。`loras`を省略すると、ウィンドウ側でオンにしていてもこのジョブではLoRAなし扱いになる。 pi-H3のアダプタ（Lakonik/pi-H3の`pi_h3_*_dwd_adapter_int8_convrot.safetensors`、または`pi_h3_*_adapter/diffusion_pytorch_model.safetensors`。後者はフォルダの名前で一覧に出る）を重ねたときは、`steps`はそのアダプタ用のステップ数（2か4。一覧の推奨ステップ数で、ファイル名から入る）だけで、それ以外は生成を始める前に理由つきの`409`を返す。`speed_mode`と`reuse`は使われず、毎ステップを省略なしで計算し、動画の記録には`quality`とreuse 1が残る。 |
+| `sampler` / `audio_shift` | LoRAの設定に従う | [ステップの進め方と音声シフト](TECHNICAL.ja.md#ステップの進め方と音声シフト)を、このジョブだけ上書きする（`"auto"`・`"euler"`・`"renoise"`、0は自動）。比較テスト用。 |
+| `lora_name` / `lora_scale` | なし | `loras`の旧・単一LoRA形式。`loras`を指定した場合は無視される。 |
+| `count` | `1` | 1〜20。シードを変えて続けて生成する本数。2以上はプロジェクトを開いているときだけ。 |
+| `from_form` | `false` | `true`でフォームの今の状態から生成する（`/api/project/restore`の後など）。併用できるのは`count`（と`kind`）だけ。 |
+| `kind` | `"video"` | つくるもの。`"image"`は使用中の画像モデルで静止画をつくり、専用の小さな本文を取る: `prompt`（必須）、`image_size`（`<幅>x<高さ>`。それぞれ32の倍数で256〜4096。アプリの「カスタム…」と同じ範囲。または`square-standard`・`landscape-large`・`portrait-standard`・`square-xl`などのプリセット名。省略時はフォームの値）、`seed`、`count`（1〜20。1枚目が`seed`を使い、2枚目以降は乱数）。`references`を付けると画像の編集になる: 16枚までの画像の配列で、画像ファイルのフルパスか、開いているプロジェクトの画像のファイル名（`GET /api/project`に並ぶ名前）を並べる。プロンプトでは並べた順に`<Picture 1>`、`<Picture 2>`…と呼ぶ（例: `Edit <Picture 1>. Replace the cup with the bird from <Picture 2>. Keep everything else.`）。プロジェクトの外のファイルは、先にプロジェクトの`references`へコピーされる。画像の長辺は短辺の12.25倍まで。テキストエンコーダが受けるのは全部で16384トークンで、正方形の画像1枚が約1024トークンなので、正方形なら15枚まで。収まらない編集（トークン数か、このMacのメモリ）は、開始時に理由付きで断られる。`references`が無ければ、フォームに何が入っていてもプロンプトだけから画像をつくる。`reference_short_edge`（512〜2048、省略時1024）は、参照を画像モデル用にエンコードするときの短辺の上限。小さい画像は1024まで拡大する。2048にすると大きい画像の細部が残るが、時間は数倍になる。`reference_latents`（`true`/`false`、省略時`true`）は、参照がこのアプリで生成した画像で、そのままの大きさで使い、ファイルが生成時から変わっていない場合に、画像をエンコードせず保存してある潜在を使う。`false`ならすべての参照をエンコードする。`text_encoder`（省略時`standard`。動画モデルと共用するQwen3-VL-32B）で、MiniMax H3 Imageに`GET /api/text-encoders`の軽量のテキストエンコーダを使う（P-H3-Imageでは使えない）。`references`と組み合わせられるのは、画像を読める`qwen3.5-9b`と`qwen3.5-9b-mlx4`だけ。フォームの値（`GET /api/status`の`form.image.text_encoder`）と各画像の記録に残る。画像は開いているプロジェクト（なければ無題のプロジェクトを始める）に記録と潜在ファイル付きで保存され、`GET /api/project`に並ぶ。画像モデルが登録されていなければ理由付きの`409`。`kind`を省略すると動画をつくり、パネルも動画に切り替わる。 |
+
+範囲外の値や型の違う値（整数の項目に`true`、`"5"`、`2.5`など）は、使える
+範囲を示した`400`になります。黙って範囲内に収めたり丸めたりはしません。
+
+```sh
+TOKEN_FILE="$HOME/Library/Application Support/H3cApp/api-token"
+
+printf 'Authorization: Bearer %s\n' "$(cat "$TOKEN_FILE")" |
+  curl -X POST http://127.0.0.1:8420/api/generate -H @- -H "Content-Type: application/json" -d '{
+  "prompt": "A red fox walks through fresh snow in a pine forest.",
+  "size_profile": "square", "seconds": 5, "steps": 20
+}'
+
+printf 'Authorization: Bearer %s\n' "$(cat "$TOKEN_FILE")" | curl -H @- http://127.0.0.1:8420/api/status
+printf 'Authorization: Bearer %s\n' "$(cat "$TOKEN_FILE")" | curl -H @- http://127.0.0.1:8420/api/result/video -o fox.mp4
+```
+
+標準入力はヘッダーに使うので、ファイルに入れたボディは`-d @ファイル名`で
+送ります。
+
+```sh
+TOKEN_FILE="$HOME/Library/Application Support/H3cApp/api-token"
+printf 'Authorization: Bearer %s\n' "$(cat "$TOKEN_FILE")" |
+  curl -X POST http://127.0.0.1:8420/api/generate -H @- -H "Content-Type: application/json" -d @request.json
+```
+
+### ほかの機器から使う
+
+**全体設定 > 同じネットワークのほかの機器からAPIを使えるようにする**を
+オンにしない限り、APIは`127.0.0.1`でしか受け付けません。オンにすると、
+Macのネットワークのアドレス（`http://192.168.1.5:8420`や
+`http://<名前>.local:8420`など、全体設定に表示されます）でも受け付けるので、
+同じネットワークのほかのMacやスマートフォンから、同じトークンで使えます。
+オンのあいだ、トークンはアプリを終了しても変わりません（ほかの機器は
+トークンのファイルを読めないため）。オフに戻すとトークンは作り直されるので、
+ほかの機器に渡したトークンは使えなくなります。macOSが一度、H3cAppが外部から
+の接続を受け付けてよいか尋ねることがあります。
+
+通信は暗号化されない素のHTTPです。同じネットワークの機器なら、行き来する
+トークン・プロンプト・動画を読み取れます。自宅など信頼できるネットワーク
+でだけ使ってください。それ以外の場所では、SSHのトンネル
+（`ssh -L 8420:127.0.0.1:8420 <ユーザー名>@<Mac名>.local`、Mac側で
+「リモートログイン」をオン）を使えば、APIは`127.0.0.1`のままで使えます。
+リクエストの中のパスは、H3cAppが動いているMacの上のパスです。
+1つの接続がリクエストを送り終えるまでの時間は最大30秒、本文は最大1MBで、
+同時に扱う接続は32本までです。
+
+## GPU の共有（H3 Prompt Studio のローカルの LLM）
+
+H3cApp と H3 Prompt Studio のローカルの LLM（`h3_llm_worker`）は、`~/Library/Application Support/H3cApp/gpu.lock` を `flock(2)` で取り合って GPU を分ける。ワーカーは重みを読む前にこのファイルを排他で取り、終わるまで持つ。H3cApp は生成・クリップの結合・拡大・RefMod の作成のあいだ共有で持つ（ウィンドウどうしは止め合わない）。ワーカーが持っているあいだ、H3cApp は生成・拡大・RefMod を始めず、理由を返す（API では`409`、`POST /api/validate`では`problems`）。H3cApp が持っているあいだ、ワーカーは読み込まずに`gpu_busy`で終わる。どちらのプロセスが落ちても、ロックはカーネルが外す。ファイルの中身（ワーカーの`pid`など）は、だれが持っているかを示すためだけのもの。

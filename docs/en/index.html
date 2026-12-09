@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en" data-alt-href="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="../assets/js/lang.js"></script>
+  <title>H3cApp — Picture it. Move it. Hear it. All on your Mac.</title>
+  <meta name="description" content="H3cApp is a macOS app that makes still images from text and short videos with sound from text and images on your Apple Silicon Mac, using the MiniMax H3 video model and its image models. How to download, install, get the model and make a first video.">
+  <link rel="canonical" href="https://junzokamahara.github.io/H3cApp/en/">
+  <link rel="alternate" hreflang="ja" href="https://junzokamahara.github.io/H3cApp/">
+  <link rel="alternate" hreflang="en" href="https://junzokamahara.github.io/H3cApp/en/">
+  <link rel="alternate" hreflang="x-default" href="https://junzokamahara.github.io/H3cApp/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="og:site_name" content="H3cApp">
+  <meta property="og:title" content="H3cApp — Picture it. Move it. Hear it. All on your Mac.">
+  <meta property="og:description" content="A macOS app that makes still images from text and short videos with sound from text and images on Apple Silicon. A ready-to-use app: no Python, PyTorch or ComfyUI setup.">
+  <meta property="og:url" content="https://junzokamahara.github.io/H3cApp/en/">
+  <meta property="og:image" content="https://junzokamahara.github.io/H3cApp/assets/images/og-image-en.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./"><img src="../assets/images/favicon-64.png" alt="" width="32" height="32">H3cApp</a>
+      <nav class="site-nav" aria-label="Site">
+        <ul>
+          <li><a href="#examples">Examples</a></li>
+          <li><a href="#requirements">Requirements</a></li>
+          <li><a href="getting-started.html">Getting started</a></li>
+          <li><a href="guide.html">Guide</a></li>
+          <li><a href="image.html">Images</a></li>
+          <li><a href="gguf.html">GGUF</a></li>
+          <li><a href="faq.html">Troubleshooting</a></li>
+          <li><a href="https://github.com/JunzoKamahara/H3cApp">GitHub</a></li>
+          <li class="lang-switch"><a href="../?lang=ja" hreflang="ja" lang="ja">日本語</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">H3cApp for macOS</p>
+        <h1 id="hero-title"><span class="phrase">Picture it.</span> <span class="phrase">Move it.</span> <span class="phrase">Hear it.</span><br><span class="phrase">All on your Mac.</span></h1>
+        <p class="lead">H3cApp is a macOS app built on MiniMax H3, a video generation model by MiniMax, and its image models. It draws still images from text, then turns them, or text alone, into short videos with motion and sound. Since v0.10.0 it also makes and edits still images. Generation runs on your Apple Silicon Mac. It is a ready-to-use app, so there is no Python, PyTorch or ComfyUI environment to set up.</p>
+        <p class="powered">Powered by <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a> — an independent app, not an official MiniMax product.</p>
+        <div class="cta-row">
+          <a class="button button-primary" href="https://github.com/JunzoKamahara/H3cApp/releases/download/v0.13.2/H3cApp-0.13.2.dmg">Download the latest version</a>
+          <a class="button button-secondary" href="getting-started.html">How to get started</a>
+        </div>
+        <p class="cta-note">For Apple Silicon Macs with macOS 15 Sequoia or later. The MiniMax H3 model is a separate download (about 144 GB and up for the official model, or about 35–45 GB as a <a href="gguf.html">quantized model (GGUF)</a>; <a href="choose-model.html">which to choose</a>) and comes under MiniMax H3's own license. Still images need an image model as well (about 10–29 GB).</p>
+      </div>
+      <figure class="hero-shot">
+        <img src="../assets/images/app-window-en.jpg" width="1520" height="1001" alt="The H3cApp window in English. The preview shows a generated landscape video of a person playing guitar in a stone plaza at dusk, with Export Video…, Settings Used…, Use as Reference and Show in Finder buttons above it, and the collapsed prompt panel with a summary line, Continue and the up-arrow generate button below.">
+        <figcaption>The real H3cApp v0.13.0 window, showing a video made from the guitar player prompt (the panel shrinks while generating).</figcaption>
+      </figure>
+    </section>
+
+    <section class="section updates" id="updates" aria-labelledby="updates-title">
+      <h2 id="updates-title">Updates</h2>
+      <ul class="update-list">
+        <li><a href="https://github.com/JunzoKamahara/H3cApp/releases/tag/v0.13.2"><strong>v0.13.2</strong><span class="update-date"> (<time datetime="2026-12-05">December 5, 2026</time>) </span>pi-H3 1.5: files whose names start with <code>pi_h3_1_5_</code> sample with 1.5’s spacing (in the five scenes tried, no broken picture or sound, in the same time as 1.0)</a></li>
+        <li><a href="https://github.com/JunzoKamahara/H3cApp/releases/tag/v0.13.1"><strong>v0.13.1</strong><span class="update-date"> (<time datetime="2026-11-30">November 30, 2026</time>) </span>a smaller layer count can leave out blocks in H3-Tiny’s order, which keeps the blocks the audio depends on (in the scenes tried, the audio and the reference pictures held down to 43 layers, with the denoising about 15% shorter)</a></li>
+        <li><a href="https://github.com/JunzoKamahara/H3cApp/releases/tag/v0.13.0"><strong>v0.13.0</strong><span class="update-date"> (<time datetime="2026-11-29">November 29, 2026</time>) </span>experimental light text encoders (Qwen3-VL-4B and 2B with a key, Qwen3.5-9B with a projection and LoRA) that take the place of Qwen3-VL-32B for videos from text and pictures and for MiniMax H3 Image, also offered by the model download wizard; less low rumble in pi-H3’s sound</a></li>
+      </ul>
+      <p class="small"><a href="updates.html">All updates (every version)</a></p>
+    </section>
+
+    <section class="section" id="examples" aria-labelledby="examples-title">
+      <h2 id="examples-title">Examples</h2>
+      <h3 id="examples-videos">Videos</h3>
+      <p>These videos were generated with H3cApp v0.4.4 (model: MiniMax H3) from the prompts below. All of them have sound; press play to hear it (nothing plays automatically).</p>
+      <div class="examples">
+        <figure class="example">
+          <div class="media">
+            <video controls playsinline preload="none" width="512" height="512" poster="../assets/video/ex2-poster.jpg" aria-label="Example 2: a cat playing with a ball of yarn on a wooden floor (512×512)">
+              <source src="../assets/video/ex2.mp4" type="video/mp4">
+              <a href="../assets/video/ex2.mp4">Open the video file</a>
+            </video>
+          </div>
+          <figcaption>
+            <p class="spec">Square, Medium (512×512), 5 s, with sound</p>
+            <p class="small muted">From text, 20 steps, speed “Standard”, seed 7. Took 5 min 59 s (M5, 24 GB).</p>
+            <p class="prompt">A small orange cat plays with a ball of yarn on a wooden floor in soft afternoon light. Static camera, gentle movement. Soft room ambience, no speech, no music.</p>
+          </figcaption>
+        </figure>
+        <figure class="example">
+          <div class="media">
+            <video controls playsinline preload="none" width="1344" height="768" poster="../assets/video/ex3-poster.jpg" aria-label="Example 3: a street musician playing guitar in a stone plaza at dusk (landscape, upscaled 2x)">
+              <source src="../assets/video/ex3.mp4" type="video/mp4">
+              <a href="../assets/video/ex3.mp4">Open the video file</a>
+            </video>
+          </div>
+          <figcaption>
+            <p class="spec">Landscape, Medium (generated at 672×384, upscaled 2x to 1344×768), 5 s, with sound</p>
+            <p class="small muted">From text, 20 steps, speed “Standard”, seed 7. Took 6 min 9 s (M5, 24 GB). The 2x upscale is high-quality resampling after generation.</p>
+            <p class="prompt">A street musician plays an acoustic guitar in a quiet stone plaza at dusk, warm lights in the windows behind him. Slow push-in camera. Gentle guitar melody, distant footsteps, no speech.</p>
+          </figcaption>
+        </figure>
+        <figure class="example">
+          <div class="media">
+            <video controls playsinline preload="none" width="256" height="256" poster="../assets/video/ex1-poster.jpg" aria-label="Example 1: the same prompt as example 2 at Square, Small (256×256)">
+              <source src="../assets/video/ex1.mp4" type="video/mp4">
+              <a href="../assets/video/ex1.mp4">Open the video file</a>
+            </video>
+          </div>
+          <figcaption>
+            <p class="spec">Square, Small (256×256), 5 s, with sound</p>
+            <p class="small muted">Same prompt, seed and settings as the first cat, only the size set to Small. This is the first setting tried in <a href="getting-started.html#first-video">Getting started</a>; details are rougher. Took 1 min 44 s (M5, 24 GB).</p>
+          </figcaption>
+        </figure>
+      </div>
+      <p class="small muted">The videos are re-encoded for the web. The same prompt and seed can give different results on another Mac or with other settings. The author also has <a href="https://youtu.be/PZrm470rGo0">a video on YouTube</a> (external site).</p>
+      <h3 id="examples-images">Still images</h3>
+      <p>AI-generated by v0.10.0's image generation (model: P-H3-Image, Powered by MiniMax H3). The second picture is the first one changed by an instruction. Shrunk to JPEG for the page.</p>
+      <div class="examples">
+        <figure class="example">
+          <div class="media media-still"><img src="../assets/image/teapot.jpg" width="1024" height="1024" loading="lazy" alt="A yellow enamel teapot and a white cup on a blue wooden table, with a small handwritten sign reading OPEN leaning against the teapot."></div>
+          <figcaption>
+            <p class="spec">From text · 1024×1024</p>
+            <p class="small muted">8 steps, seed 1. Took 35 s (M5, 24 GB).</p>
+          </figcaption>
+        </figure>
+        <figure class="example">
+          <div class="media media-still"><img src="../assets/image/teapot-edit.jpg" width="1024" height="1024" loading="lazy" alt="The first picture edited: the white cup is now a small green ceramic bird; everything else is unchanged."></div>
+          <figcaption>
+            <p class="spec">Edit of the first picture · 1024×1024</p>
+            <p class="small muted">“Replace the white cup with a small green ceramic bird; keep the teapot, the sign and the table.” Took 2 min 17 s (M5, 24 GB).</p>
+          </figcaption>
+        </figure>
+        <figure class="example">
+          <div class="media media-still"><img src="../assets/image/fisherman.jpg" width="960" height="1292" loading="lazy" alt="Close-up profile of an elderly fisherman in a navy knit cap on a harbor at dawn."></div>
+          <figcaption>
+            <p class="spec">From text · Extra Large (2496×3360, about 8 megapixels)</p>
+            <p class="small muted">8 steps, seed 7. Took 3 min 58 s (M5, 24 GB).</p>
+          </figcaption>
+        </figure>
+      </div>
+      <p class="small"><a href="image.html#examples">See the prompts and a crop at full size</a></p>
+    </section>
+
+    <section class="section" id="features" aria-labelledby="features-title">
+      <h2 id="features-title">What you can do</h2>
+      <ul class="features">
+        <li>
+          <h3>Turn text into video</h3>
+          <p>From a text prompt, H3cApp makes a video (MP4) with matching picture and sound. Lengths run from 1 to 15 seconds in one generation; joined generation makes longer videos from clips one after another. Landscape, square or portrait.</p>
+          <p class="small"><a href="getting-started.html#first-video">Make your first video</a></p>
+        </li>
+        <li>
+          <h3>Draw and edit still images</h3>
+          <p>Make still images from text, and change your own or generated pictures with instructions such as “replace the cup with a small bird” (from v0.10.0). Pictures go up to 8 megapixels, and the one you like can become the first frame of a video.</p>
+          <p class="small"><a href="image.html">Making and editing still images</a></p>
+        </li>
+        <li>
+          <h3>Bring an image to life</h3>
+          <p>Start a video from a first (and optionally last) image, or make a new video that takes after reference images, videos and audio.</p>
+          <p class="small"><a href="guide.html#images">Using images</a></p>
+        </li>
+        <li>
+          <h3>Try several takes of the same idea</h3>
+          <p>With a project, generate several videos in a row with different seeds, and bring back the settings of the one you like later.</p>
+          <p class="small"><a href="guide.html#projects">Projects and batches</a></p>
+        </li>
+        <li>
+          <h3>Match a voice or song</h3>
+          <p>Pick an audio file of a voice or a song, and the picture, such as mouth movements, is made to match it (lip sync). The video's sound is that audio itself.</p>
+          <p class="small"><a href="guide.html#lipsync">Matching audio</a></p>
+        </li>
+        <li>
+          <h3>Continue and go longer</h3>
+          <p>Make a clip that carries on from a finished video, or join short clips one after another into a longer video, with each clip's length, directions, images and lip-sync audio set one by one.</p>
+          <p class="small"><a href="guide.html#continue">Continuing a video</a> · <a href="guide.html#chain">Joined generation</a></p>
+        </li>
+        <li>
+          <h3>Add-on models (LoRA)</h3>
+          <p>Stack LoRAs made for MiniMax H3, such as Turbo LoRAs that generate in far fewer steps, or pi-H3, which generates in 2 or 4. You don't need any to make videos.</p>
+          <p class="small"><a href="guide.html#lora">Using LoRAs</a> · <a href="pi-h3.html">Using pi-H3</a></p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="section" id="requirements" aria-labelledby="req-title">
+      <h2 id="req-title">Will it run on my Mac?</h2>
+      <p>Check the supported system and free disk space before you download. The AI model in particular is very large and is downloaded separately from the app.</p>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr>
+              <th scope="row">Mac</th>
+              <td>A Mac with Apple Silicon (an M-series chip). Intel Macs are not supported.</td>
+            </tr>
+            <tr>
+              <th scope="row">macOS</th>
+              <td>macOS 15 Sequoia or later</td>
+            </tr>
+            <tr>
+              <th scope="row">With an M5-class GPU</th>
+              <td>The fastest compute mode, “Fast (int8 cache)”, and the “Fast (int8)” and “Sol-Attn (sparse)” choices of “Attention (experimental)” are available.</td>
+            </tr>
+            <tr>
+              <th scope="row">Other Apple Silicon</th>
+              <td>Runs with “Low memory (SSD streaming)” or “Resident (for plenty of memory, no cache)”. Speed and memory needs depend on the Mac and the settings, and are not M5-equivalent.</td>
+            </tr>
+            <tr>
+              <th scope="row">Memory</th>
+              <td>The author tested on an M5 with 24 GB of memory (512×512 up to 15 s fit in 24 GB). Less memory has not been tested.</td>
+            </tr>
+            <tr>
+              <th scope="row">App</th>
+              <td>DMG (signed and notarized)</td>
+            </tr>
+            <tr>
+              <th scope="row">AI model (from text, first/last image)</th>
+              <td>About 45 GB for the recommended GGUF set (about 35 GB smaller, from about 22 GB with a <a href="settings.html#text-encoder">light text encoder</a>); the official model (FL2VA) is about 144.1 GB. Needed first (<a href="choose-model.html">Which model to choose</a>).</td>
+            </tr>
+            <tr>
+              <th scope="row">AI model (reference images, videos, audio)</th>
+              <td>MiniMax H3 Ref2VA: another 11–21 GB or so in GGUF, or another 144.1 GB or so for the official model (about 288.1 GB in total). Add it when you need it.</td>
+            </tr>
+            <tr>
+              <th scope="row">AI model (still images, from v0.10.0)</th>
+              <td>MiniMax H3 Image: about 22 GB (install the video model first; it reads the video model's text encoder or a light text encoder). P-H3-Image: about 29 GB, or about 10 GB using the video model. Add one when you need it.</td>
+            </tr>
+            <tr>
+              <th scope="row">Other space</th>
+              <td>About 19.3 GB per int8 cache (when used on an M5-class Mac), generated videos, copies of reference files, and working space.</td>
+            </tr>
+          </tbody>
+          <caption>As of November 29, 2026, version 0.13.0. Model sizes are the totals of the Hugging Face file listing.</caption>
+        </table>
+      </div>
+      <div class="warn" id="model-license">
+        <p><strong>Mind the model's license.</strong> MiniMax H3, the model that generates the videos, comes under its own, somewhat unusual license, the MiniMax H3 Community License, separate from the app's MIT License. It differs from typical open-source licenses: for example, it only applies in certain regions. Before downloading and using the model, read the <a href="faq.html#license">key points of the license</a> and the <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE">full license</a>.</p>
+      </div>
+      <p class="small">Downloading the model the first time needs an internet connection; generating videos runs on your Mac. See <a href="getting-started.html#models">Getting the model</a> for details.</p>
+    </section>
+
+    <section class="section" id="flow" aria-labelledby="flow-title">
+      <h2 id="flow-title">How it goes</h2>
+      <ol class="flow">
+        <li>
+          <h3>Install the app</h3>
+          <p>Download the DMG from the GitHub releases page and drag H3cApp into Applications.</p>
+          <p class="small"><a href="getting-started.html#install">Installing</a></p>
+        </li>
+        <li>
+          <h3>Get the model</h3>
+          <p>From the window shown at first launch, download the model (about 45 GB for the recommended GGUF set). Depending on your connection this can take several hours or more. An interrupted download resumes. Not sure which to choose? See <a href="choose-model.html">Which model to choose</a>.</p>
+          <p class="small"><a href="getting-started.html#models">Getting the model</a></p>
+        </li>
+        <li>
+          <h3>Make a video</h3>
+          <p>Make one small 5-second video, play it, and save it.</p>
+          <p class="small"><a href="getting-started.html#first-video">Your first video</a></p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="section" id="performance" aria-labelledby="perf-title">
+      <h2 id="perf-title">How long it takes</h2>
+      <p>Measured on the author's Mac. Other settings change both the time and the result.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Video length</th>
+              <th scope="col">Speed “Standard”</th>
+              <th scope="col">Speed “Fastest” + Attention “Fast (int8)”</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">5 s</th><td class="num">5 min 59 s</td><td class="num">2 min 38 s</td></tr>
+            <tr><th scope="row">10 s</th><td class="num">15 min 56 s</td><td class="num">5 min 39 s</td></tr>
+            <tr><th scope="row">15 s</th><td class="num">30 min 08 s</td><td class="num">9 min 25 s</td></tr>
+          </tbody>
+          <caption>M5, 24 GB / square 512×512 / from text / 20 steps / compute mode “Fast (int8 cache)” / prompt “A cat playing with a ball of yarn.”, seed 7 / one run per setting (measured October 2–3, 2026). Time from pressing generate to the finished file; the model download is not included. “Standard” and “Fastest” skip different amounts of work, so this does not compare the same output.</caption>
+        </table>
+      </div>
+      <p class="small">Other sizes and speed settings are in the technical reference's <a href="https://github.com/JunzoKamahara/H3cApp/blob/main/docs/TECHNICAL.md#measured-generation-times">measured generation times</a>.</p>
+    </section>
+
+    <section class="section" id="download" aria-labelledby="dl-title">
+      <h2 id="dl-title">Download</h2>
+      <p>The latest version is on the GitHub releases page. As of December 5, 2026, the latest is v0.13.2 (released December 5, 2026). “Download the latest version” downloads its DMG (<code>H3cApp-0.13.2.dmg</code>) directly.</p>
+      <div class="cta-row">
+        <a class="button button-primary" href="https://github.com/JunzoKamahara/H3cApp/releases/download/v0.13.2/H3cApp-0.13.2.dmg">Download the latest version</a>
+        <a class="button button-secondary" href="getting-started.html#install">Installing</a>
+      </div>
+      <div class="note">
+        <p>To pick it from the releases page instead, choose the <strong>.dmg</strong> file, such as <code>H3cApp-0.13.2.dmg</code>, under <strong>Assets</strong> on the <a href="https://github.com/JunzoKamahara/H3cApp/releases/latest">latest release page</a>. “Source code (zip)” and “Source code (tar.gz)” are for developers and are not used for a normal install.</p>
+      </div>
+      <p class="small">See each release's notes for what changed.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="https://github.com/JunzoKamahara/H3cApp">GitHub</a></li>
+        <li><a href="https://github.com/JunzoKamahara/H3cApp/issues">Report a problem (Issues)</a></li>
+        <li><a href="https://github.com/JunzoKamahara/H3cApp/blob/main/README.md">README</a></li>
+        <li><a href="faq.html#license">License</a></li>
+        <li><a href="../?lang=ja" hreflang="ja" lang="ja">日本語</a></li>
+      </ul>
+      <p>H3cApp by Junzo Kamahara, Faculty of Data Science, Osaka Seikei University</p>
+      <p class="small muted">H3cApp is a macOS app based on <a href="https://github.com/antirez/h3.c">h3.c</a> by Salvatore Sanfilippo (antirez) (MIT License). Videos are generated with <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax H3</a>, a video generation model by MiniMax, which comes under its own license, the MiniMax H3 Community License.</p>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js" defer></script>
+</body>
+</html>
