@@ -36,7 +36,7 @@ pass `token_reduction`/`use_int8_row_fc2` at all before this. Small effort.
 ## 2. Turbo LoRA step presets
 
 4/8 steps — the user has FL2V turbo 4step v1.1/v1.2, 8step v1.0 and
-`minimax_h3_ref2v_turbo_4step_v0.1` in `~/Documents/work/h3c/lora`. Add a
+`minimax_h3_ref2v_turbo_4step_v0.1` in `~/H3MacPi-work/lora`. Add a
 "recommended steps" field per LoRA entry. H3 is CFG-free already.
 
 **Status: done** — see item summary above.

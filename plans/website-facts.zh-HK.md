@@ -185,14 +185,11 @@ v0.4.4 應用並加上 `-AppleLanguages (en)`，重新生成同一個臨時項�
 從發行版應用重做，請透過 API（`"kind": "image"`）以相同提示詞、尺寸和種子
 生成。
 
-外部：作者的 YouTube 影片 https://youtu.be/PZrm470rGo0（《奔跑的少女 2》，
-頻道 OSU-DS-kamahara；根據 oEmbed 於 2026-10-10 為公開；未觀看內容，
-因此僅作連結，不描述為 H3MacPi 的輸出）。note 的
-截圖（assets.st-note.com，較舊的介面）未使用。
+外部：note 的截圖（assets.st-note.com，較舊的介面）未使用。
 
 ## 許可證
 
-- 應用：MIT（`LICENSE`，版權 Salvatore Sanfilippo）；基於 antirez/h3.c。
+- 應用：MIT（`LICENSE`，版權 qg-hs）；推理引擎基於 antirez/h3.c（Salvatore Sanfilippo，MIT）。
   第三方宣告見 `THIRD_PARTY_NOTICES.md`（ccv，BSD-3-Clause）。
 - 模型：MiniMax H3 Community License
   （https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE，問答見

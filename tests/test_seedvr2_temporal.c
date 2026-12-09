@@ -6,7 +6,7 @@
  *
  * H3_SEEDVR2_DIR      the MLX int8 model (default: as tests/test_seedvr2.c)
  * H3_SEEDVR2_TEMPORAL_FIXTURES   the folder with sv2t_T{1,5,9,17}_256.safetensors
- *                     (default ~/Documents/work/h3c/seedvr2-temporal/fixtures)
+ *                     (default ~/H3MacPi-work/seedvr2-temporal/fixtures)
  * H3_SEEDVR2_STRICT=1 a missing model or fixture fails instead of skipping,
  *                     so "make test" passing is not mistaken for "verified".
  * H3_SV2_TEST_VAE_F32=1 forces the F32 (MPSGraph, M1-M4) VAE path (the

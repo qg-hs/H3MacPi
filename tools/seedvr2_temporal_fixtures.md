@@ -36,7 +36,7 @@ part of the app, which has no Python.
 
 ## Inputs
 
-`~/Documents/work/h3c/seedvr2-temporal/`:
+`~/H3MacPi-work/seedvr2-temporal/`:
 
 - `frames-256/001.png …` 256×256 RGB, from an app generation
   (`20261104-134101_seed203.mp4`, an anime runner), scaled to 448×256 and
@@ -112,6 +112,6 @@ SEEDVR_REPO=~/src/SeedVR MFLUX_MAPPING=~/src/mflux/src/mflux/models/seedvr2/weig
 SEEDVR_COMMIT=e4de8c2 MFLUX_COMMIT=ab162f3 \
 python -I tools/dump_seedvr2_temporal_fixture.py \
     --model "$HOME/Library/Application Support/H3MacPi/Upscalers/SeedVR2" \
-    --frames ~/Documents/work/h3c/seedvr2-temporal/frames-256 --frames-count 17 \
-    --out ~/Documents/work/h3c/seedvr2-temporal/fixtures/sv2t_T17_256.safetensors
+    --frames ~/H3MacPi-work/seedvr2-temporal/frames-256 --frames-count 17 \
+    --out ~/H3MacPi-work/seedvr2-temporal/fixtures/sv2t_T17_256.safetensors
 ```

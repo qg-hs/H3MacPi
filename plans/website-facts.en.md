@@ -189,14 +189,11 @@ comes under the MiniMax H3 Community License). Generation times are the
 command line's wall-clock times. To redo them from the released app, generate
 with the same prompt, size and seed through the API (`"kind": "image"`).
 
-External: author's YouTube video https://youtu.be/PZrm470rGo0 ("Running Girl 2",
-channel OSU-DS-kamahara; public per oEmbed 2026-10-10; content not viewed,
-so it is only linked, not described as an H3MacPi output). The note
-screenshot (assets.st-note.com, older UI) is not used.
+External: the note screenshot (assets.st-note.com, older UI) is not used.
 
 ## Licenses
 
-- App: MIT (`LICENSE`, copyright Salvatore Sanfilippo); based on antirez/h3.c.
+- App: MIT (`LICENSE`, copyright qg-hs); the inference engine is based on antirez/h3.c (Salvatore Sanfilippo, MIT).
   Third-party notices in `THIRD_PARTY_NOTICES.md` (ccv, BSD-3-Clause).
 - Model: MiniMax H3 Community License
   (https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE, Q&A at

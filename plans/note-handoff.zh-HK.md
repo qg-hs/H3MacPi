@@ -97,8 +97,8 @@ M5、記憶體 24GB／正方形 512×512／從文字／20 步／計算方式“�
 | 橫版、中 672×384 | 10 分 16 秒〜10 分 20 秒（3 條） | 2 分 57 秒〜3 分 05 秒（6 條） | 2 分 57 秒〜3 分 05 秒（6 條） |
 
 - 橫版、小的 DMAD 是在比 Turbo 更晚的時間段測量的（同一時間段的 Turbo 為 1 分 27 秒）。差異並非 LoRA 不同所致。
-- 出處：~/Documents/work/h3c/dmad-test/REPORT.md 與 runs.log。外觀與聲音的比較也在 REPORT.md 中（細節 Turbo 更好，破綻更少的是 DMAD，DMAD 的音樂小 6〜11dB。聲音僅為數值，未用耳確認）。
-- 彙總此內容的文章原稿：~/Documents/work/h3c/note-article-H3MacPi-speed.md
+- 出處：~/H3MacPi-work/dmad-test/REPORT.md 與 runs.log。外觀與聲音的比較也在 REPORT.md 中（細節 Turbo 更好，破綻更少的是 DMAD，DMAD 的音樂小 6〜11dB。聲音僅為數值，未用耳確認）。
+- 彙總此內容的文章原稿：~/H3MacPi-work/note-article-H3MacPi-speed.md
 
 v0.4.4 這次製作的生成示例（同一 M5、24GB、20 步、標準、種子 7）：
 - 256×256、5 秒：1 分 44 秒（104 秒）
@@ -115,9 +115,8 @@ v0.4.4 這次製作的生成示例（同一 M5、24GB、20 步、標準、種子
 | `docs/assets/images/app-window.jpg` | v0.4.4 的實際視窗（v0.4.7 也是同一畫面） | v0.4.4 實機畫面 | “H3MacPi 的畫面” |
 | `docs/assets/images/app-lora.jpg` | 模型管理器的 LoRA 標籤頁。已註冊 Turbo 和 DMAD，“步進方式”為自動（Euler）／自動（re-noise） | v0.4.7 實機畫面（淺色模式） | “可按 LoRA 選擇步進方式和音訊偏移（v0.4.7）” |
 | `docs/assets/images/app-advanced.jpg` | 高階設定（已恢復預設狀態） | v0.4.4 實機畫面（v0.4.7 也相同） | “高階設定畫面” |
-| ~/Documents/work/h3c/note-figures/01_speed-chart.png | 製作 1 條 5 秒影片所需時間的圖表（20 步／Turbo／DMAD，橫版、小和中） | 2026年10月13日實測的中位數 | “M5、24GB、5 秒、從文字。從生成按鈕到完成（中位數）” |
+| ~/H3MacPi-work/note-figures/01_speed-chart.png | 製作 1 條 5 秒影片所需時間的圖表（20 步／Turbo／DMAD，橫版、小和中） | 2026年10月13日實測的中位數 | “M5、24GB、5 秒、從文字。從生成按鈕到完成（中位數）” |
 | 應用圖示 | `native/H3MacPi/Packaging/AppIcon.icns` | 倉庫 | — |
-| YouTube“奔跑的少女2” | https://youtu.be/PZrm470rGo0 | 作者的頻道（已確認公開。內容未觀看） | 使用時請作者確認內容 |
 
 各影片的提示詞在 `docs/index.html` 的生成示例中。
 

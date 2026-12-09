@@ -18,7 +18,7 @@ T2V/Ref2V 加速工作的待辦清單，於 2026-09-27 商定，附有每項工�
 
 ## 2. Turbo LoRA 步數預設
 
-4/8 步——使用者在 `~/Documents/work/h3c/lora` 中有 FL2V turbo 4step v1.1/v1.2、8step v1.0 和 `minimax_h3_ref2v_turbo_4step_v0.1`。為每個 LoRA 條目新增 "recommended steps" 欄位。H3 本身已經無需 CFG。
+4/8 步——使用者在 `~/H3MacPi-work/lora` 中有 FL2V turbo 4step v1.1/v1.2、8step v1.0 和 `minimax_h3_ref2v_turbo_4step_v0.1`。為每個 LoRA 條目新增 "recommended steps" 欄位。H3 本身已經無需 CFG。
 
 **狀態：已完成** — 見上文的條目總結。
 

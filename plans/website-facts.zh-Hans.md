@@ -185,14 +185,11 @@ v0.4.4 应用并加上 `-AppleLanguages (en)`，重新生成同一个临时项�
 从发行版应用重做，请通过 API（`"kind": "image"`）以相同提示词、尺寸和种子
 生成。
 
-外部：作者的 YouTube 视频 https://youtu.be/PZrm470rGo0（《奔跑的少女 2》，
-频道 OSU-DS-kamahara；根据 oEmbed 于 2026-10-10 为公开；未观看内容，
-因此仅作链接，不描述为 H3MacPi 的输出）。note 的
-截图（assets.st-note.com，较旧的界面）未使用。
+外部：note 的截图（assets.st-note.com，较旧的界面）未使用。
 
 ## 许可证
 
-- 应用：MIT（`LICENSE`，版权 Salvatore Sanfilippo）；基于 antirez/h3.c。
+- 应用：MIT（`LICENSE`，版权 qg-hs）；推理引擎基于 antirez/h3.c（Salvatore Sanfilippo，MIT）。
   第三方声明见 `THIRD_PARTY_NOTICES.md`（ccv，BSD-3-Clause）。
 - 模型：MiniMax H3 Community License
   （https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE，问答见

@@ -848,7 +848,7 @@ int8 linear 至少需要 128 行，因此 token 行補齊到 128（`h3_vsr_wan.c
 
 重新考慮的條件：在 Apple Silicon 上**作為影片**驗證過的實現（5 幀或更多分段在 1344×768 下裝進 24 GB，時間 VAE 與官方一致），或目標變為復原退化的真實素材。即使那時，採用 `seedvr2-mlx-swift` 也意味著解決其缺失的 LICENSE 檔案和 mlx-swift 依賴（構建需要 Metal Toolchain；偏離應用的 C/Metal 設計）。權重的 Apache-2.0 已確認；許可證不是障礙。
 
-遺留：`~/models/seedvr2/SeedVR2-3B-mlx-int8` 中的 INT8 權重（4.7 GB，已記錄 SHA-256）、移植的克隆和評估驅動（臨時），`~/Documents/work/h3c/seedvr2-eval/` 中的輸出和對比圖（人臉片段留在本地）。本 Mac 上安裝了 Xcode 的 Metal Toolchain（839 MB）。
+遺留：`~/models/seedvr2/SeedVR2-3B-mlx-int8` 中的 INT8 權重（4.7 GB，已記錄 SHA-256）、移植的克隆和評估驅動（臨時），`~/H3MacPi-work/seedvr2-eval/` 中的輸出和對比圖（人臉片段留在本地）。本 Mac 上安裝了 Xcode 的 Metal Toolchain（839 MB）。
 
 ### 附錄 A.7：引擎中的 SeedVR2-3B（2026-11-01，M5 24 GB，分支 seedvr2-tier）
 
@@ -900,7 +900,7 @@ E 復現了移植的輸出（第 60 幀，`seedvr2-eval/cmp_engine_f60.png`：�
 
 **決策。** 作為實驗性方法與 SwiftVR 並列釋出在分支上，面板中寫明時間和漂移。任何地方都不是預設。後續工作按預期收益排序：(1) M5 上 VAE 用 TensorOps tap 卷積（`h3_gpu_vsr_tapconv_bf16`，BF16 啟用）——編碼 + 解碼的 4.2 s 應降到約 1 s；(2) transformer 中更少的圖啟動（1.9 s 是 CPU 編碼）；(3) M5 上按行 int8 的 linear（質量待測：匯出已是 8 位）；(4) 人臉之外的片段（動漫、風景、暗部）再決定“細節優先”是否應成為預設；(5) 1920×1088 的記憶體（約 2 倍啟用，加權重 15 GB）和 16 GB Mac，目前 `h3_seedvr2_check_requirements` 會拒絕。
 
-遺留：`~/Documents/work/h3c/seedvr2-eval/` 增加了 `cmp_engine_f60.png`、`metrics-E_engine_seedvr2.json`、`E_engine_seedvr2_1344x768.mp4` 和 512×288 參考輸入；移植的 dump 工具（`Sources/DumpRun`，帶 VAE 階段鉤子）在本會話的臨時克隆中，不屬於倉庫。
+遺留：`~/H3MacPi-work/seedvr2-eval/` 增加了 `cmp_engine_f60.png`、`metrics-E_engine_seedvr2.json`、`E_engine_seedvr2_1344x768.mp4` 和 512×288 參考輸入；移植的 dump 工具（`Sources/DumpRun`，帶 VAE 階段鉤子）在本會話的臨時克隆中，不屬於倉庫。
 
 **速度工作（同一天，M5 24 GB，672×384 → 1344×768）。**
 
@@ -1002,7 +1002,7 @@ E 復現了移植的輸出（第 60 幀，`seedvr2-eval/cmp_engine_f60.png`：�
 | Apple Silicon 實現 | `ltx-video-swift-mlx`（MIT）只生成，沒有 Refine 路徑（影片作為條件），即使 INT4 加 Gemma 也需要約 38 GB |
 | 移植估計 | 每步從 SSD 讀取 DiT 的 21.5 GB int8 權重（約每步 4 s，可隱藏在計算下），條件預計算。臨時磁碟：原始加快取約 65 GB |
 
-**方法。** 與附錄 A.3 相同的三個片段（face-real-webcam、leopard-man、anime-face）縮小一半為 33 幀輸入（重新編碼為 H.264 crf 8，因此本表中的 SwiftVR 數字與 A.3 略有不同；表中每種方法共享相同輸入）。應用的六種方法在 M5 上執行；LTX 透過 redetail 在 RTX 機器上執行（`--cached-cond --scale 2.0 --guide-strength 1.0`），全部 2x。指標為 A.3 的（`tools/quality_metrics.py`：相對源的 PSNR / LPIPS、無參考 MUSIQ / MANIQA、幀間差、人臉裁剪）。比較套件位於 `~/Documents/work/h3c/ltx-refine-eval/`（`README.md`、`compare.sh`、`report.md`；人臉片段保留在本地）。
+**方法。** 與附錄 A.3 相同的三個片段（face-real-webcam、leopard-man、anime-face）縮小一半為 33 幀輸入（重新編碼為 H.264 crf 8，因此本表中的 SwiftVR 數字與 A.3 略有不同；表中每種方法共享相同輸入）。應用的六種方法在 M5 上執行；LTX 透過 redetail 在 RTX 機器上執行（`--cached-cond --scale 2.0 --guide-strength 1.0`），全部 2x。指標為 A.3 的（`tools/quality_metrics.py`：相對源的 PSNR / LPIPS、無參考 MUSIQ / MANIQA、幀間差、人臉裁剪）。比較套件位於 `~/H3MacPi-work/ltx-refine-eval/`（`README.md`、`compare.sh`、`report.md`；人臉片段保留在本地）。
 
 **結果。**
 
@@ -1029,7 +1029,7 @@ E 復現了移植的輸出（第 60 幀，`seedvr2-eval/cmp_engine_f60.png`：�
 
 重新考慮的條件：釋出小型（5B 級）LTX 家族 Refine 模型，或目標改為復原退化的真實素材，此時 LTX 的保真度最重要。
 
-遺留：`~/Documents/work/h3c/ltx-refine-eval/` 中的比較套件（三個輸入、應用的六個輸出、三個 RTX 輸出及日誌、`report.md`、`README.md` 中的結果節）和指標 venv（python3.12、torch 2.15、pyiqa 0.1.16，在會話暫存區）。
+遺留：`~/H3MacPi-work/ltx-refine-eval/` 中的比較套件（三個輸入、應用的六個輸出、三個 RTX 輸出及日誌、`report.md`、`README.md` 中的結果節）和指標 venv（python3.12、torch 2.15、pyiqa 0.1.16，在會話暫存區）。
 
 ### 附錄 A.10：多幀 SeedVR2（時間 VAE 和 DiT），第 5 階段質量比較（2026-11-07，M5 24 GB，main 44b219f）
 
@@ -1037,7 +1037,7 @@ E 復現了移植的輸出（第 60 幀，`seedvr2-eval/cmp_engine_f60.png`：�
 
 **方法。** 8 個 41 幀片段（場景切換：豹人 10 幀後接校園 23 幀，33 幀，在第 10 幀切換）。2x 輸出尺寸的源影片是真值（gt）；輸入是 ffmpeg bicubic 1/2 縮小，再 2x 放大。主片段：campus（平移背景，1344x768）、leopard-man（毛髮，1344x768）、face-real-webcam（真實人臉，1344x768，僅本地）、face-photo-tall（生成人臉，768x1344）。次要：skin-face（544x960）、dog（快速運動，768x768）、anime-runner（672x384）、scene-cut。條件：SwiftVR（int8）、逐幀（`--frames`，每幀一個噪聲）、視窗 5 / 17 / 29（`--window N --overlap 1 --blend 0`，後一個視窗獲勝），以及帶 5 幀 Hann 交叉淡化的視窗 17（`--window 17 --overlap 5 --blend 1`，下文“17+overlap”）。種子 42。
 
-指標（`tools/quality_temporal.py`，僅開發用）：真值的光流（RAFT large，torchvision 0.29.2，1 MP 片段在半尺寸估計，前後向一致性掩碼），第 t+1 幀 warped 回 t，平均絕對差 = **warp 誤差**（所有條件使用相同光流和掩碼；真值自身的值是下限）。跨視窗邊界的幀對（所屬視窗改變；交叉淡化時，觸及重疊的幀對）與內部幀對分開。在人臉/毛髮裁剪上同樣處理（`crops.txt`）。還測量相鄰幀差（閃爍）、PSNR/SSIM/LPIPS、MUSIQ/MANIQA、時間（`/usr/bin/time -l`，檢查無睡眠和其他任務）、峰值活動 GPU 記憶體（`H3_SV2_TRACE=1`）和 footprint。完整表格：`~/Documents/work/h3c/seedvr2-temporal-eval/report-tables.md`，由 `tools/quality_temporal_report.py` 收集。
+指標（`tools/quality_temporal.py`，僅開發用）：真值的光流（RAFT large，torchvision 0.29.2，1 MP 片段在半尺寸估計，前後向一致性掩碼），第 t+1 幀 warped 回 t，平均絕對差 = **warp 誤差**（所有條件使用相同光流和掩碼；真值自身的值是下限）。跨視窗邊界的幀對（所屬視窗改變；交叉淡化時，觸及重疊的幀對）與內部幀對分開。在人臉/毛髮裁剪上同樣處理（`crops.txt`）。還測量相鄰幀差（閃爍）、PSNR/SSIM/LPIPS、MUSIQ/MANIQA、時間（`/usr/bin/time -l`，檢查無睡眠和其他任務）、峰值活動 GPU 記憶體（`H3_SV2_TRACE=1`）和 footprint。完整表格：`~/H3MacPi-work/seedvr2-temporal-eval/report-tables.md`，由 `tools/quality_temporal_report.py` 收集。
 
 **結果（warp 誤差，越低越穩定）。**
 
@@ -1077,7 +1077,7 @@ E 復現了移植的輸出（第 60 幀，`seedvr2-eval/cmp_engine_f60.png`：�
 
 未決：相對 10% 線的測量噪聲（每個片段一個種子、一次執行）未檢查。5 以外的重疊（9、13）、1920x1088（48 GB Mac）和 M2 級 Mac（F32 路徑）的時間未測量。某些片段相鄰幀差更高的原因未確定。
 
-遺留：`~/Documents/work/h3c/seedvr2-temporal-eval/`（`make_set.sh`、`run_all.sh`、`run_metrics.py`、`make_videos.py`、`report-tables.md`、`report.md`、`set-v2/<clip>/`{gt.raw, in/, out/<condition>/, metrics-*.json, sheet-*.png, crops.txt}、`videos/<clip>-crop{,-slow}.mp4` = gt | SwiftVR | 逐幀 | w17 | 17+overlap 並排裁剪，正常和 1/4 速度；face-real-webcam 保留在本地）。指標：`tools/quality_temporal.py` 和 `tools/quality_temporal_report.py`（僅開發用，venv 在暫存區）。
+遺留：`~/H3MacPi-work/seedvr2-temporal-eval/`（`make_set.sh`、`run_all.sh`、`run_metrics.py`、`make_videos.py`、`report-tables.md`、`report.md`、`set-v2/<clip>/`{gt.raw, in/, out/<condition>/, metrics-*.json, sheet-*.png, crops.txt}、`videos/<clip>-crop{,-slow}.mp4` = gt | SwiftVR | 逐幀 | w17 | 17+overlap 並排裁剪，正常和 1/4 速度；face-real-webcam 保留在本地）。指標：`tools/quality_temporal.py` 和 `tools/quality_temporal_report.py`（僅開發用，venv 在暫存區）。
 
 **實現（第 6 階段，2026-11-07，分支 seedvr2-video-app）。** 放大器中加入了“SeedVR2 影片（減少閃爍；非常慢，實驗性）”（`VideoUpscaler.seedVR2Video`）。配置固定為視窗 17、重疊 5、Hann 交叉淡化（`SeedVR2VideoWindow.standard`；開發環境變數 `H3_SV2_VIDEO_WINDOW` / `H3_SV2_VIDEO_OVERLAP` / `H3_SV2_VIDEO_BLEND` 可嘗試另一個有效配置），種子是逐幀路徑的 42，預設放大器不變。面板的尺寸檢查透過 `h3_seedvr2_video_output_fits` 在不載入模型的情況下執行（`h3_seedvr2_inspect_dir` 現在返回 `block_bytes`，塊的 BF16 引數，6.66 GB 對實測 6.67 GB），因此 24 GB Mac 最高提供 1344×768。影片長度不傳給會話（0）；結尾由把最後一個視窗移回最終幀的規則處理。記錄儲存 `upscaleWindowFrames` / `upscaleOverlapFrames` / `upscaleBlend`（顯示為“SeedVR2 影片視窗：17 幀（5 幀共享，交叉淡化）”），`GET /api/upscalers` 報告 `window_frames` / `overlap_frames` / `blend`，`upscaler` 值為 `seedVR2Video`。續寫以相同方式放大。時間估計現在是每處理幀每百萬像素 8.0 s（網格路徑；F32 為 18）。指南、API.md、THIRD_PARTY_NOTICES 和 ja/en 本地化已更新。
 

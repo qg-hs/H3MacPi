@@ -99,8 +99,8 @@ With a 4-step LoRA (October 13, 2026; M5, 24 GB; 5 s; from text; int8 cache; spe
 | Landscape medium 672×384 | 10 min 16 s–10 min 20 s (3 runs) | 2 min 57 s–3 min 05 s (6 runs) | 2 min 57 s–3 min 05 s (6 runs) |
 
 - Landscape small DMAD was measured in a later time slot than Turbo (Turbo in the same slot was 1 min 27 s). The difference is not due to the LoRA.
-- Sources: ~/Documents/work/h3c/dmad-test/REPORT.md and runs.log. REPORT.md also has a visual and audio comparison (Turbo has more detail, DMAD breaks down less, DMAD's music is 6–11 dB quieter. Audio was checked numerically only, not by ear).
-- Draft article summarizing this: ~/Documents/work/h3c/note-article-H3MacPi-speed.md
+- Sources: ~/H3MacPi-work/dmad-test/REPORT.md and runs.log. REPORT.md also has a visual and audio comparison (Turbo has more detail, DMAD breaks down less, DMAD's music is 6–11 dB quieter. Audio was checked numerically only, not by ear).
+- Draft article summarizing this: ~/H3MacPi-work/note-article-H3MacPi-speed.md
 
 Examples made this time with v0.4.4 (same M5, 24 GB, 20 steps, Standard, seed 7):
 - 256×256, 5 s: 1 min 44 s (104 s)
@@ -117,9 +117,8 @@ Examples made this time with v0.4.4 (same M5, 24 GB, 20 steps, Standard, seed 7)
 | `docs/assets/images/app-window.jpg` | The actual v0.4.4 window (same screen in v0.4.7) | Actual v0.4.4 screen | "The H3MacPi screen" |
 | `docs/assets/images/app-lora.jpg` | The LoRA tab of Model Manager. Turbo and DMAD are registered, and "step schedule" is Auto (Euler) / Auto (re-noise) | Actual v0.4.7 screen (light mode) | "Step schedule and audio shift can be chosen per LoRA (v0.4.7)" |
 | `docs/assets/images/app-advanced.jpg` | Advanced Settings (after resetting to defaults) | Actual v0.4.4 screen (same in v0.4.7) | "The Advanced Settings screen" |
-| ~/Documents/work/h3c/note-figures/01_speed-chart.png | Graph of the time to make one 5 s video (20 steps / Turbo / DMAD, landscape small and medium) | Median of the October 13, 2026 measurements | "M5, 24 GB, 5 s, from text. From the generate button to the finished file (median)" |
+| ~/H3MacPi-work/note-figures/01_speed-chart.png | Graph of the time to make one 5 s video (20 steps / Turbo / DMAD, landscape small and medium) | Median of the October 13, 2026 measurements | "M5, 24 GB, 5 s, from text. From the generate button to the finished file (median)" |
 | App icon | `native/H3MacPi/Packaging/AppIcon.icns` | Repository | — |
-| YouTube "Running Girl 2" | https://youtu.be/PZrm470rGo0 | The author's channel (confirmed public; content not watched) | If used, the author should check the content |
 
 The prompt for each video is in the examples on `docs/index.html`.
 
